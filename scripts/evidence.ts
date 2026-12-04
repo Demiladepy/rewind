@@ -15,7 +15,7 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { closeAll } from "../packages/eve-rewind/extension/lib/db.ts";
 import { list } from "../packages/eve-rewind/extension/lib/journal.ts";
 import { apiLog } from "../packages/eve-rewind/extension/lib/simulator.ts";
@@ -575,6 +575,15 @@ const SIDES: Side[] = ["plain", "rewind"];
 const PLAIN_WRITES = new Set(["set_status", "set_assignee", "set_priority", "set_labels", "comment", "delete_comment"]);
 const isWrite = (name: string) => PLAIN_WRITES.has(name) || (name.startsWith("rewind__linear_") && !/get_issue|search_issues|workspace/.test(name)) || name === "rewind__undo";
 
+/**
+ * eve start keeps workflow state on disk and resumes unfinished turns when it starts. A trial must
+ * not inherit an earlier trial's turn, so each one starts both apps from an empty local world. (The
+ * crash trials restart the server within a trial, on the same world, as intended.)
+ */
+function freshWorld() {
+  for (const app of ["sprint-ops", "plain-ops"]) for (const f of ["world.db", "world.db-wal", "world.db-shm"]) rmSync(`${ROOT}apps/${app}/.eve/.workflow-data/${f}`, { force: true });
+}
+
 function modelServer(side: Side, extra: Record<string, string> = {}) {
   if (!LINEAR()) throw new Error("model-* scenarios run against real Linear: pass --linear");
   if (!process.env.AI_GATEWAY_API_KEY) throw new Error("Set AI_GATEWAY_API_KEY");
@@ -669,6 +678,7 @@ async function modelUndo() {
       const p = `${side}-${n}`;
       await run.carry();
       await WS.reset();
+      freshWorld();
       const server = modelServer(side);
       try {
         const c = new Conversation(await server.ready);
@@ -724,6 +734,7 @@ async function modelCrash() {
       const p = `${side}-${n}`;
       await run.carry();
       await WS.reset();
+      freshWorld();
       const a = modelServer(side, { REWIND_FAULT: fault });
       const c = new Conversation(await a.ready);
       let died = false;
