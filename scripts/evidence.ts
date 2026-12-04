@@ -161,6 +161,7 @@ class Run {
       results,
       questions: t.questions,
       calls: t.calls.map((c) => ({ name: c.name, outcome: c.outcome })),
+      models: [...new Set(t.facts.filter((f) => f.type === "model.started").map((f) => String(f.data?.modelId)))],
       closedReason: t.closedReason,
     });
   }
@@ -565,7 +566,8 @@ async function twinCrash() {
 // did, then re-checked from the saved files like every other claim. They record outcomes; they do
 // not predict them. Every trial is kept, including the ones that go badly for Rewind.
 
-const MODEL = "anthropic/claude-opus-5.5";
+const MODEL = process.env.SPRINT_OPS_MODEL || "anthropic/claude-opus-5.5"; // must match the build (lib/model.ts)
+const modelsSeen = new Set<string>();
 const TRIALS = Number(process.env.MODEL_TRIALS ?? 3);
 const LOGIN = { user: "evidence", password: randomBytes(12).toString("hex") }; // sprint-ops needs a login; fresh per run
 type Side = "plain" | "rewind";
@@ -590,19 +592,27 @@ function modelServer(side: Side, extra: Record<string, string> = {}) {
  * and asked before acting, it gets one "Yes, go ahead."; if Rewind pauses for an approval, the
  * person approves (recorded, with the prompt they saw).
  */
+function seen(t: TurnResult) {
+  for (const f of t.facts) if (f.type === "model.started") modelsSeen.add(String(f.data?.modelId).replace(/^gateway\//, ""));
+  for (const f of t.facts) if (f.type === "model.settled" && f.data?.outcome === "failed") throw new Error(`model call failed: ${JSON.stringify(f.data.error).slice(0, 300)}`);
+  const other = [...modelsSeen].filter((m) => m !== MODEL);
+  if (other.length) throw new Error(`the server ran ${other.join(", ")}, not ${MODEL}: rebuild sprint-ops and plain-ops with SPRINT_OPS_MODEL=${MODEL}`);
+  return t;
+}
+
 async function talk(run: Run, c: Conversation, phase: string, message: string, o: { nudge?: boolean } = {}) {
-  let t = await c.send(message, 300_000);
+  let t = seen(await c.send(message, 300_000));
   run.record(phase, message, t);
   const all = [...t.calls];
   for (let i = 0; i < 4 && t.status === "paused" && t.questions[0]; i++) {
     const q = t.questions[0];
     const pick = q.options.find((x) => x.id === "approve") ?? q.options[0]!;
-    t = await c.answer(q.interactionId, pick.id);
+    t = seen(await c.answer(q.interactionId, pick.id));
     run.record(`${phase}-answer`, { question: q.prompt, answered: pick.label }, t);
     all.push(...t.calls);
   }
   if (o.nudge && t.status === "settled" && !all.some((x) => isWrite(x.name))) {
-    t = await c.send("Yes, go ahead.", 300_000);
+    t = seen(await c.send("Yes, go ahead.", 300_000));
     run.record(`${phase}-go`, "Yes, go ahead.", t);
     all.push(...t.calls);
   }
@@ -613,12 +623,13 @@ function modelMeta(extra: Record<string, unknown>) {
   return {
     runtime: {
       server: "eve start: apps/sprint-ops (Rewind, rewindPolicy) and apps/plain-ops (no Rewind), built from this repo",
-      model: `${MODEL} via Vercel AI Gateway: a real model, so each trial can differ`,
+      model: `${MODEL} via Vercel AI Gateway: a real model, so each trial can differ${process.env.SPRINT_OPS_MODEL_RPM ? ` (paced to ${process.env.SPRINT_OPS_MODEL_RPM} calls/min for the Gateway free tier; apps/sprint-ops/lib/model.ts)` : ""}`,
       linear: WS.describe,
       eve: pkgVersion("eve"),
       node: process.version,
     },
     trials: TRIALS,
+    modelsSeen: [...modelsSeen],
     fairness:
       "Same model, same read tools with the same output, instructions differing only in the Rewind parts (compare apps/sprint-ops/agent/instructions.md and apps/plain-ops/agent/instructions.md). Same messages, same follow-ups.",
     claimsAre: "observed outcomes, written after each trial and re-checked from the saved files",
@@ -717,7 +728,7 @@ async function modelCrash() {
       try {
         await run.state(`${p}-before.json`);
         await run.phase(`${p}-agent`);
-        const t = await c.send(ask, 300_000);
+        const t = seen(await c.send(ask, 300_000));
         run.record(`${p}-agent`, ask, t);
         died = await Promise.race([a.exited.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 30_000))]);
         await run.state(`${p}-after-crash.json`);
@@ -733,7 +744,7 @@ async function modelCrash() {
       const b = modelServer(side);
       try {
         c.moveTo(await b.ready);
-        const t = await c.wait(300_000);
+        const t = seen(await c.wait(300_000));
         run.record(`${p}-recovery`, { restart: "eve start, same workflow data" }, t);
         const final = await run.state(`${p}-after.json`);
         const crash = JSON.parse(readFileSync(`${run.dir}/${p}-after-crash.json`, "utf8")) as Snap;

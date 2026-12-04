@@ -1,4 +1,5 @@
 import rewind from "@demilade/eve-rewind";
+import { MODEL_CONTEXT, MODEL_ID } from "../../lib/model";
 
 const env = process.env;
 
@@ -13,5 +14,5 @@ export default rewind({
   blastRadius: { maxWritesPerTurnWithoutApproval: 10 }, // a config choice, not a measured value
   timeline: { accessCode: env.REWIND_TIMELINE_CODE || undefined },
   // Adds rewind__explainer: a read-only subagent that summarises the agent's changes for a person.
-  explainer: { model: "anthropic/claude-opus-5.5", modelContextWindowTokens: 1_000_000 },
+  explainer: { model: MODEL_ID, ...(MODEL_CONTEXT ? { modelContextWindowTokens: MODEL_CONTEXT } : {}) },
 });

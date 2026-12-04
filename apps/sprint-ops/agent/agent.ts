@@ -1,12 +1,12 @@
 import { defineAgent } from "eve";
 import { rewindPolicy } from "@demilade/eve-rewind/policy";
+import { MODEL, MODEL_CONTEXT } from "../lib/model";
 
 export default defineAgent({
-  // AI Gateway id for Claude Opus 5.5. Check it against the Gateway's model list on first deploy.
-  model: "anthropic/claude-opus-5.5",
-  // Claude Opus 5.5's context window per Anthropic's model reference (1M tokens). Set here so the
-  // build does not depend on reaching the Gateway's model catalog.
-  modelContextWindowTokens: 1_000_000,
+  // AI Gateway model id: Claude Opus 5.5 unless SPRINT_OPS_MODEL says otherwise (lib/model.ts).
+  model: MODEL,
+  // Set so the build does not depend on reaching the Gateway's model catalog.
+  ...(MODEL_CONTEXT ? { modelContextWindowTokens: MODEL_CONTEXT } : {}),
   // Rewind's policy: reads and reversible writes run (up to the blast radius), irreversible
   // actions and tools Rewind has no adapter for need a person's approval.
   approval: rewindPolicy(),

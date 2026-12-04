@@ -9,57 +9,80 @@ the repo: every key and password lives in the Vercel project's environment varia
 
 ---
 
-## 1. AI Gateway: add a card (this blocks the real-model runs today)
+## 1. AI Gateway: which model
 
-The key works, but every model call is refused with `customer_verification_required`: "To use free
-AI Gateway credit, add a credit card in the Vercel dashboard". Open the Vercel dashboard → AI
-Gateway → add a card. The free credit is still what gets used; the card is a verification step.
+With a card on file, the free tier works, but **no Claude model is on it** (checked 2026-12-04:
+every `anthropic/*` id answers "Free tier users do not have access to this model"). Two options:
 
-Then tell me, and I'll run the real-model evidence (`model-undo`, `model-crash`: Claude with and
-without Rewind on your RWD team, 3 trials each side).
+- **Buy AI Gateway credit** (Vercel dashboard → AI Gateway → top up). Then leave `SPRINT_OPS_MODEL`
+  unset: the agent uses Claude Opus 5.5. Recommended for the hosted demo.
+- **Stay on the free tier**: set `SPRINT_OPS_MODEL=openai/gpt-5-mini` and `SPRINT_OPS_MODEL_RPM=4`.
+  The free tier allows 5 model requests a minute; with `SPRINT_OPS_MODEL_RPM` the agent spaces its
+  calls and waits out a 429 instead of failing, so replies are slow (several seconds per step).
 
-## 2. Database: Neon through the Vercel Marketplace
+The model is chosen when the app is built, so set these before deploying (Vercel env vars apply to
+builds).
+
+## 2. Database: Neon
 
 Rewind's journal needs Postgres. On Vercel, eve's own workflow state uses Vercel Workflow, so this
 database is only for Rewind.
 
-1. Vercel dashboard → your team → **Storage** → **Create Database** → **Neon** (free plan).
-2. Connect it to the sprint-ops project once that exists (step 3). Vercel adds `DATABASE_URL` and
-   similar variables.
-3. Add `REWIND_DATABASE_URL` with the same value as `DATABASE_URL` (the pooled one is fine).
-   Rewind creates its tables on first use.
+"Integration already installed" means the Neon integration is already on your Vercel team, so
+don't install it again; create a database from it:
+
+1. Vercel dashboard → **Storage** (top tabs of your team). If a Neon database is listed, open it;
+   otherwise **Create Database** → **Neon** → pick a region → **Continue**.
+2. On the database page, **Connect Project** → choose the sprint-ops project (create the project
+   first, step 3a). Vercel adds `DATABASE_URL` and related variables to it.
+3. Add `REWIND_DATABASE_URL` with the same value as `DATABASE_URL`. Rewind creates its tables on
+   first use.
+
+If the dashboard keeps refusing: create a free project at neon.tech, copy its connection string
+(Dashboard → Connect), and paste it as `REWIND_DATABASE_URL` yourself. Rewind only needs the URL.
 
 ## 3. Vercel project for apps/sprint-ops
 
-From your machine, in a clone of the repo:
+The build checks `REWIND_DATABASE_URL`, so the order matters: create and link the project, set the
+variables, then deploy. From your machine, in a clone of the repo:
+
+**3a.** Install and link (creates the project if needed):
 
 ```bash
 pnpm install
 ```
 
 ```bash
-cd apps/sprint-ops && npx eve deploy
+cd apps/sprint-ops && npx eve link
 ```
 
-`eve deploy` links or creates a Vercel project, deploys to production and pulls its environment
-(eve docs: guides/deployment/vercel). If Vercel asks for the root directory, it is `apps/sprint-ops`.
-It is a pnpm workspace, and the Rewind package builds on install (`prepare`). I have built this app
-locally but not deployed it to Vercel, so tell me if the build fails there and paste the log.
+If Vercel asks for the root directory, it is `apps/sprint-ops`. It is a pnpm workspace; the Rewind
+package builds on install (`prepare`).
 
-Environment variables (Vercel → Project → Settings → Environment Variables, Production):
+**3b.** Environment variables (Vercel → Project → Settings → Environment Variables, Production):
 
 | Name | Value |
 |---|---|
 | `REWIND_DATABASE_URL` | Neon connection string (step 2) |
 | `LINEAR_API_KEY` | a **new** Linear key (rotate the one used in development) |
-| `AI_GATEWAY_API_KEY` | not needed on Vercel (the deployment authenticates to AI Gateway itself); set it only if model calls fail |
+| `SPRINT_OPS_MODEL` / `SPRINT_OPS_MODEL_RPM` | only for the free tier (step 1) |
 | `SPRINT_OPS_USER` / `SPRINT_OPS_PASSWORD` | the demo login; give these to the judges in the submission notes only |
 | `REWIND_TIMELINE_CODE` | any random string of 4+ characters; the demo page sets it as a cookie after login |
 | `RESEND_API_KEY` / `EMAIL_FROM` | step 5; without them email goes to Rewind's email simulator |
 
-Redeploy after setting them (`npx eve deploy` again). Then open `/demo`, log in, and try the
-suggested prompts. If a judge's session goes wrong, "New conversation" starts clean; to put the
-Linear team back, run `LINEAR_API_KEY=... LINEAR_TEAM_KEY=RWD node scripts/seed-linear.ts`.
+On Vercel the deployment authenticates to AI Gateway by itself; `AI_GATEWAY_API_KEY` is only needed
+when running elsewhere.
+
+**3c.** Deploy:
+
+```bash
+npx eve deploy
+```
+
+I have built and run this app locally (including `/demo`) but not deployed it to Vercel, so if the
+build fails there, paste me the log. Then open `/demo`, log in, and try the suggested prompts.
+"New conversation" starts clean; to put the Linear team back, run
+`LINEAR_API_KEY=... LINEAR_TEAM_KEY=RWD node scripts/seed-linear.ts`.
 
 ## 4. Slack (optional: the plan's video B)
 
@@ -82,7 +105,10 @@ The `/demo` page is enough for judging; Slack is for the video.
 
 ## 5. Resend (real email)
 
-1. resend.com → API Keys → create one with sending access.
+Checked 2026-12-04 with your key: Rewind's Resend adapter delivered to Resend's test inbox, and a
+second send with the same idempotency key returned the same message id (no second email).
+
+1. resend.com → API Keys → create one with sending access (done).
 2. Without a verified domain, Resend sends only from `onboarding@resend.dev`, and only to the email
    address that owns the Resend account. So set `EMAIL_FROM` to `Rewind demo <onboarding@resend.dev>`.
 3. When you demo the email, type your own address in the chat ("email me at …"). It goes to the
@@ -102,4 +128,4 @@ install from the repo.
 
 ## After the challenge
 
-Rotate the Linear key and the AI Gateway key that were pasted into chat during development.
+Rotate the Linear, AI Gateway and Resend keys that were pasted into chat during development.
