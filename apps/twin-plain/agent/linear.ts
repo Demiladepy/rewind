@@ -13,7 +13,7 @@ let port: Promise<LinearPort> | null = null;
 export function linear(): Promise<LinearPort> {
   port ??= process.env.TWIN_LINEAR_API_KEY
     ? realLinear(process.env.TWIN_LINEAR_API_KEY)
-    : connect(process.env.REWIND_DATABASE_URL!).then(simulatorLinear);
+    : connect((process.env.REWIND_DATABASE_URL || process.env.DATABASE_URL)!).then(simulatorLinear);
   return port;
 }
 

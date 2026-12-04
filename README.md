@@ -290,8 +290,10 @@ runs. Small, deterministic sets: "no failures seen", not
   idempotency key.)
 - Undo of a created issue archives it; Linear keeps it in history.
 - The blast-radius limit (default 10 writes per turn) is a setting, not a measured safe value.
-- Tested end to end against real Linear (one demo team, one member, see above). Slack and a hosted
-  Postgres are not yet tested end to end. Resend was checked by hand on 2026-12-04, outside a saved
+- Tested end to end against real Linear (one demo team, one member, see above). Slack is not yet tested end
+  to end. Hosted Postgres: `pnpm demo` ran end to end on Neon on 2026-12-04, by hand and outside a
+  saved run, through the WebSocket driver (`REWIND_DATABASE_DRIVER=neon-websocket`); the default `pg`
+  driver against Neon is untested until the first Vercel deploy. Resend was checked by hand on 2026-12-04, outside a saved
   run: the adapter delivered to Resend's test inbox, and a second send with the same key returned the
   same message id.
 - The real-model runs use one model (gpt-5-mini) and 3 trials per side per flow: a sign of

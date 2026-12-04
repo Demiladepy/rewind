@@ -6,7 +6,7 @@ import { SIM_SCHEMA, exportSimulator, humanEdit, loadFixture, type SprintFixture
 import { list } from "../../../packages/eve-rewind/extension/lib/journal.ts";
 import type { IssueFields } from "../../../packages/eve-rewind/extension/lib/types.ts";
 
-const URL_ = process.env.REWIND_DATABASE_URL!;
+const URL_ = (process.env.REWIND_DATABASE_URL || process.env.DATABASE_URL)!;
 const fixture: SprintFixture = JSON.parse(readFileSync(resolve(process.cwd(), "../../fixtures/sprint.json"), "utf8"));
 
 async function db() {

@@ -19,7 +19,7 @@ Rules that apply to everything below:
 3. **Check any API name not listed as resolved in section 22 against the installed docs** in `node_modules/eve/docs/` before code depends on it. Those docs match the installed version; eve.dev tracks `main`.
 4. **Honest limits ship with the product.** If something cannot be undone, we say so on screen and in the README.
 5. **Runtime:** eve 1.7.0 requires **Node 24 or later**. Set it locally, in CI, and in the Vercel project settings.
-6. **Build-time config:** `eve build` validates Rewind's extension config. Missing `LINEAR_API_KEY` or `REWIND_DATABASE_URL` fails the build, so set them in every environment that builds (local, Preview, Production), not only at runtime.
+6. **Build-time config:** `eve build` validates Rewind's extension config. Missing `LINEAR_API_KEY` or a database URL (`REWIND_DATABASE_URL`, or `DATABASE_URL` as Neon sets it) fails the build, so set them in every environment that builds (local, Preview, Production), not only at runtime.
 
 ---
 
@@ -646,10 +646,13 @@ Our edge: deeper use of eve (agent-level policy, durable workflow undo, hooks, e
     5 requests a minute; the model is chosen by `SPRINT_OPS_MODEL` (apps/sprint-ops/lib/model.ts).
 15. Resend checked with a real key (by hand, 2026-12-04): delivered, and the idempotency key holds.
 16. Hosted demo page `/demo` on sprint-ops (chat, live timeline, approvals as buttons) behind a login.
+17. Postgres provider: Neon (`neon.ts`, pooled `DATABASE_URL`). The apps fall back to `DATABASE_URL`;
+    `pg` with `attachDatabasePool` on Vercel, or `REWIND_DATABASE_DRIVER=neon-websocket` where TCP 5432
+    is blocked. `pnpm demo` ran end to end on Neon over the WebSocket driver (2026-12-04, by hand).
 
 **Still open:**
 1. Slack channel setup through Vercel Connect, and how approval buttons render for agent-level `"user-approval"` (needs the owner's Vercel and Slack accounts).
-2. Postgres provider (Neon via Vercel Marketplace) and pooled connections from the app runtime.
+2. The `pg` driver against Neon from Vercel's runtime (TCP; untested until the first deploy).
 3. Real-model runs with Claude (needs AI Gateway credit).
 4. The first Vercel deploy (docs/deploy.md).
 

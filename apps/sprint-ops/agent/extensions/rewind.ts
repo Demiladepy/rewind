@@ -1,10 +1,11 @@
 import rewind from "@demilade/eve-rewind";
+import { DATABASE_URL } from "../../lib/database";
 import { MODEL_CONTEXT, MODEL_ID } from "../../lib/model";
 
 const env = process.env;
 
 export default rewind({
-  journal: { databaseUrl: env.REWIND_DATABASE_URL! },
+  journal: { databaseUrl: DATABASE_URL! },
   // Real Linear when a key is set. Without one, a Postgres simulator seeded from
   // fixtures/sprint.json, so the agent runs locally with no Linear account. The timeline shows
   // which source is live.

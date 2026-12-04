@@ -3,7 +3,7 @@ import rewind from "@demilade/eve-rewind";
 // The evidence runs point the harness at a real Linear team by setting HARNESS_LINEAR_API_KEY
 // (scripts/evidence.ts --linear). Without it, the built-in simulator is used.
 export default rewind({
-  journal: { databaseUrl: process.env.REWIND_DATABASE_URL! },
+  journal: { databaseUrl: (process.env.REWIND_DATABASE_URL || process.env.DATABASE_URL)! },
   linear: process.env.HARNESS_LINEAR_API_KEY ? { apiKey: process.env.HARNESS_LINEAR_API_KEY } : { simulator: true },
   email: { simulator: true },
   blastRadius: { maxWritesPerTurnWithoutApproval: 5 },

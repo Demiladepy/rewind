@@ -28,22 +28,33 @@ builds).
 Rewind's journal needs Postgres. On Vercel, eve's own workflow state uses Vercel Workflow, so this
 database is only for Rewind.
 
-"Integration already installed" means the Neon integration is already on your Vercel team, so
-don't install it again; create a database from it:
+The repo is linked to a Neon project: `neon.ts` at the root, and `.neon` (gitignored) holding the
+org, project and branch (`production`). `neon deploy` applies `neon.ts` and pulls the branch's
+variables into `.env.local` (gitignored): `DATABASE_URL` (pooled, `-pooler` host) and
+`DATABASE_URL_UNPOOLED` (direct).
 
-1. Vercel dashboard → **Storage** (top tabs of your team). If a Neon database is listed, open it;
-   otherwise **Create Database** → **Neon** → pick a region → **Continue**.
-2. On the database page, **Connect Project** → choose the sprint-ops project (create the project
-   first, step 3a). Vercel adds `DATABASE_URL` and related variables to it.
-3. Add `REWIND_DATABASE_URL` with the same value as `DATABASE_URL`. Rewind creates its tables on
-   first use.
+The apps read `REWIND_DATABASE_URL` and, if it is unset, `DATABASE_URL`, so the Neon variables are
+enough. Use the pooled URL for the app. Rewind creates its tables on first use; its migration lock
+is transaction-scoped (`pg_advisory_xact_lock`), so it works through the pooler.
 
-If the dashboard keeps refusing: create a free project at neon.tech, copy its connection string
-(Dashboard → Connect), and paste it as `REWIND_DATABASE_URL` yourself. Rewind only needs the URL.
+Driver (`REWIND_DATABASE_DRIVER`):
+- `pg` (default) for Vercel: node-postgres over TCP. When `VERCEL` is set, the pool is passed to
+  `attachDatabasePool` from `@vercel/functions`, so Fluid compute closes idle connections before a
+  function suspends.
+- `neon-websocket` where outbound TCP to port 5432 is blocked: `@neondatabase/serverless`, the
+  same Postgres protocol over a WebSocket on port 443.
+
+On Vercel, give the project the database one of two ways:
+1. **Neon integration** ("Integration already installed" means it is on your team; don't install
+   it again). Vercel → **Storage** → open the Neon database, or **Create Database** → **Neon** →
+   **Connect Project** → the sprint-ops project (create it first, step 3a). Vercel adds
+   `DATABASE_URL` and related variables.
+2. **By hand:** copy `DATABASE_URL` from `.env.local` (or `neon connection-string --pooled`) into
+   the project's environment variables.
 
 ## 3. Vercel project for apps/sprint-ops
 
-The build checks `REWIND_DATABASE_URL`, so the order matters: create and link the project, set the
+The build checks the database URL (`REWIND_DATABASE_URL` or `DATABASE_URL`), so the order matters: create and link the project, set the
 variables, then deploy. From your machine, in a clone of the repo:
 
 **3a.** Install and link (creates the project if needed):
@@ -63,7 +74,7 @@ package builds on install (`prepare`).
 
 | Name | Value |
 |---|---|
-| `REWIND_DATABASE_URL` | Neon connection string (step 2) |
+| `DATABASE_URL` (or `REWIND_DATABASE_URL`) | Neon pooled connection string (step 2); the integration sets `DATABASE_URL` |
 | `LINEAR_API_KEY` | a **new** Linear key (rotate the one used in development) |
 | `SPRINT_OPS_MODEL` / `SPRINT_OPS_MODEL_RPM` | only for the free tier (step 1) |
 | `SPRINT_OPS_USER` / `SPRINT_OPS_PASSWORD` | the demo login; give these to the judges in the submission notes only |

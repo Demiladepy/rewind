@@ -13,7 +13,7 @@ export type PolicyDecision = "user-approval" | undefined;
 export interface RewindPolicyOptions extends ClassifyOptions {
   /** Reversible/compensable writes allowed per turn before a person must approve. Default 10. */
   maxWritesPerTurnWithoutApproval?: number;
-  /** Journal database. Defaults to process.env.REWIND_DATABASE_URL. */
+  /** Journal database. Defaults to process.env.REWIND_DATABASE_URL, then DATABASE_URL (as Neon sets it). */
   databaseUrl?: string;
   /** Override how journalled writes are counted (tests). */
   writesThisTurn?: (session: PolicyContext["session"], signal?: AbortSignal) => Promise<number>;
@@ -42,7 +42,7 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
 
   async function journalled(session: PolicyContext["session"], signal?: AbortSignal): Promise<number> {
     if (opts.writesThisTurn) return opts.writesThisTurn(session, signal);
-    const url = opts.databaseUrl ?? process.env.REWIND_DATABASE_URL;
+    const url = opts.databaseUrl ?? (process.env.REWIND_DATABASE_URL || process.env.DATABASE_URL);
     if (!url) return 0;
     const [{ connect }, { writesThisTurn }] = await Promise.all([
       import("../extension/lib/db.ts"),

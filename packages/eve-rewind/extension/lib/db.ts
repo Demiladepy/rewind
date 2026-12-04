@@ -55,17 +55,51 @@ create table if not exists rewind_calls (
 const pools = new Map<string, Promise<Db>>();
 const migrated = new Map<string, Promise<void>>();
 
-/** One pooled connection per database URL per process. Imports `pg` lazily to keep bundles small. */
+type Q = { query(text: string, params?: unknown[]): Promise<{ rows: unknown[]; rowCount: number | null }> };
+type Pool = Q & {
+  connect(): Promise<Q & { release(): void }>;
+  end(): Promise<void>;
+  on(event: "error", fn: (err: Error) => void): unknown;
+};
+
+/**
+ * Which Postgres driver to use, from `REWIND_DATABASE_DRIVER`:
+ * - `pg` (default): node-postgres over TCP. On Vercel the pool is handed to `attachDatabasePool`
+ *   from `@vercel/functions`, so Fluid compute closes idle connections before a function suspends.
+ * - `neon-websocket`: `@neondatabase/serverless`, the same Postgres protocol over a WebSocket on
+ *   port 443. For Neon, where outbound TCP to 5432 is not available.
+ */
+export function databaseDriver(): "pg" | "neon-websocket" {
+  const d = process.env.REWIND_DATABASE_DRIVER ?? "pg";
+  if (d !== "pg" && d !== "neon-websocket") throw new Error(`REWIND_DATABASE_DRIVER must be "pg" or "neon-websocket", got "${d}"`);
+  return d;
+}
+
+async function createPool(url: string): Promise<Pool> {
+  const opts = { connectionString: url, max: 5, idleTimeoutMillis: 10_000 };
+  if (databaseDriver() === "neon-websocket") {
+    const { Pool, neonConfig } = await import("@neondatabase/serverless");
+    neonConfig.webSocketConstructor ??= globalThis.WebSocket;
+    return new Pool(opts) as unknown as Pool;
+  }
+  const { default: pg } = await import("pg");
+  const pool = new pg.Pool(opts);
+  if (process.env.VERCEL) {
+    const { attachDatabasePool } = await import("@vercel/functions");
+    attachDatabasePool(pool);
+  }
+  return pool as unknown as Pool;
+}
+
+/** One pooled connection per database URL per process. Imports the driver lazily to keep bundles small. */
 export function connect(url: string): Promise<Db> {
   let p = pools.get(url);
   if (!p) {
     p = (async () => {
-      const { default: pg } = await import("pg");
-      const pool = new pg.Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000 });
+      const pool = await createPool(url);
       pool.on("error", () => {
         // An idle client died (e.g. serverless Postgres scaled to zero). The pool replaces it.
       });
-      type Q = { query(text: string, params?: unknown[]): Promise<{ rows: unknown[]; rowCount: number | null }> };
       const wrap = (q: Q): Db => ({
         async query(text, params) {
           const res = await q.query(text, params as unknown[]);
