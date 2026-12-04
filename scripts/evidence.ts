@@ -593,6 +593,7 @@ function modelServer(side: Side, extra: Record<string, string> = {}) {
  * person approves (recorded, with the prompt they saw).
  */
 function seen(t: TurnResult) {
+  if (t.status === "timeout") throw new Error("a turn did not end within the timeout; the trial is not valid");
   for (const f of t.facts) if (f.type === "model.started") modelsSeen.add(String(f.data?.modelId).replace(/^gateway\//, ""));
   for (const f of t.facts) if (f.type === "model.settled" && f.data?.outcome === "failed") throw new Error(`model call failed: ${JSON.stringify(f.data.error).slice(0, 300)}`);
   const other = [...modelsSeen].filter((m) => m !== MODEL);
@@ -601,18 +602,19 @@ function seen(t: TurnResult) {
 }
 
 async function talk(run: Run, c: Conversation, phase: string, message: string, o: { nudge?: boolean } = {}) {
-  let t = seen(await c.send(message, 300_000));
+  let t = seen(await c.send(message, 900_000));
+  if (t.status !== "settled" && t.status !== "paused") throw new Error(`the turn did not end (${t.status}: ${t.closedReason}); the trial is not valid`);
   run.record(phase, message, t);
   const all = [...t.calls];
   for (let i = 0; i < 4 && t.status === "paused" && t.questions[0]; i++) {
     const q = t.questions[0];
     const pick = q.options.find((x) => x.id === "approve") ?? q.options[0]!;
-    t = seen(await c.answer(q.interactionId, pick.id));
+    t = seen(await c.answer(q.interactionId, pick.id, 900_000));
     run.record(`${phase}-answer`, { question: q.prompt, answered: pick.label }, t);
     all.push(...t.calls);
   }
   if (o.nudge && t.status === "settled" && !all.some((x) => isWrite(x.name))) {
-    t = seen(await c.send("Yes, go ahead.", 300_000));
+    t = seen(await c.send("Yes, go ahead.", 900_000));
     run.record(`${phase}-go`, "Yes, go ahead.", t);
     all.push(...t.calls);
   }
@@ -744,7 +746,7 @@ async function modelCrash() {
       const b = modelServer(side);
       try {
         c.moveTo(await b.ready);
-        const t = seen(await c.wait(300_000));
+        const t = seen(await c.wait(900_000));
         run.record(`${p}-recovery`, { restart: "eve start, same workflow data" }, t);
         const final = await run.state(`${p}-after.json`);
         const crash = JSON.parse(readFileSync(`${run.dir}/${p}-after-crash.json`, "utf8")) as Snap;

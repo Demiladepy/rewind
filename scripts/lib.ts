@@ -128,34 +128,42 @@ export async function untilTurn(base: string, sessionId: string, o: { skip?: num
   let status: TurnResult["status"] = "timeout";
   let closedReason: string | undefined;
   let endedTurn: string | null = null;
+  let lines = 0; // stored lines read so far: the cursor for a reconnect
   try {
-    const res = await fetch(`${base}/eve/v1/session/${sessionId}/stream`, { signal: ctrl.signal, headers: authHeader() });
-    if (!res.ok) throw new Error(`stream ${res.status}: ${await res.text()}`);
-    const reader = res.body!.getReader();
-    const dec = new TextDecoder();
-    let buf = "";
+    // eve ends a quiet stream's lease ({"$eve":"stream.lease-ended"}); the reader reconnects from
+    // its cursor. Only "stream.ended", a dead server or the timeout ends the read.
     outer: for (;;) {
-      const { value, done } = await reader.read();
-      if (done) {
-        status = "stream-closed";
-        closedReason = "stream ended";
-        break;
-      }
-      buf += dec.decode(value, { stream: true });
-      let i;
-      while ((i = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, i).trim();
-        buf = buf.slice(i + 1);
-        if (!line) continue;
-        const rec = JSON.parse(line);
-        for (const f of rec.facts ?? []) {
-          facts.push({ ...f, at: rec.at });
-          if (f.type === "turn.settled" || f.type === "turn.paused") {
-            endings += 1;
-            if (endings > (o.skip ?? 0)) {
-              status = f.type === "turn.settled" ? "settled" : "paused";
-              endedTurn = f.data?.turnId ?? f.scope?.turnId ?? null;
-              break outer;
+      const res = await fetch(`${base}/eve/v1/session/${sessionId}/stream?startIndex=${lines}`, { signal: ctrl.signal, headers: authHeader() });
+      if (!res.ok) throw new Error(`stream ${res.status}: ${await res.text()}`);
+      const reader = res.body!.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) continue outer; // lease ended: reconnect from the cursor
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (!line) continue;
+          const rec = JSON.parse(line);
+          if (rec.$eve === "stream.ended") {
+            status = "stream-closed";
+            closedReason = "stream ended";
+            break outer;
+          }
+          if (!Array.isArray(rec.facts)) continue;
+          lines += 1;
+          for (const f of rec.facts) {
+            facts.push({ ...f, at: rec.at });
+            if (f.type === "turn.settled" || f.type === "turn.paused") {
+              endings += 1;
+              if (endings > (o.skip ?? 0)) {
+                status = f.type === "turn.settled" ? "settled" : "paused";
+                endedTurn = f.data?.turnId ?? f.scope?.turnId ?? null;
+                break outer;
+              }
             }
           }
         }
@@ -210,9 +218,9 @@ export class Conversation {
     else await post(`${this.base}/eve/v1/session/${this.id}`, { message });
     return this.wait(timeoutMs);
   }
-  async answer(interactionId: string, optionId: string) {
+  async answer(interactionId: string, optionId: string, timeoutMs = 60_000) {
     await post(`${this.base}/eve/v1/session/${this.id}`, { answers: [{ interactionId, optionId }] });
-    return this.wait();
+    return this.wait(timeoutMs);
   }
   /** Wait for the next turn ending on this session (also used after a restart). */
   async wait(timeoutMs = 60_000) {
