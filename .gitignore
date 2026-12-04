@@ -1,0 +1,6 @@
+node_modules
+dist
+.eve
+.env*
+!.env.example
+.vercel

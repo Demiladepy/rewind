@@ -1,0 +1,90 @@
+[
+  {
+    "id": "changed",
+    "says": "the bad turn changed the workspace",
+    "type": "state-differs",
+    "a": "before.json",
+    "b": "after.json"
+  },
+  {
+    "id": "agent-writes",
+    "says": "the bad turn made 5 API writes",
+    "type": "api-count",
+    "phase": "agent",
+    "equals": 5
+  },
+  {
+    "id": "comment-posted",
+    "says": "the agent's comment is on ENG-1",
+    "type": "comment-count",
+    "file": "after.json",
+    "issue": "ENG-1",
+    "equals": 1
+  },
+  {
+    "id": "undo-reported",
+    "says": "undo reports 5 undone",
+    "type": "transcript",
+    "phase": "undo",
+    "path": "results.0.output.undone",
+    "equals": 5
+  },
+  {
+    "id": "undo-failed",
+    "says": "undo reports 0 failed",
+    "type": "transcript",
+    "phase": "undo",
+    "path": "results.0.output.failed",
+    "equals": 0
+  },
+  {
+    "id": "undo-writes",
+    "says": "undo made exactly 5 API writes (4 field restores, 1 comment delete)",
+    "type": "api-count",
+    "phase": "undo",
+    "equals": 5
+  },
+  {
+    "id": "undo-comment-call",
+    "says": "undo deleted the comment with one API call",
+    "type": "api-count",
+    "phase": "undo",
+    "op": "commentDelete",
+    "equals": 1
+  },
+  {
+    "id": "undo-comment",
+    "says": "the agent's comment is gone from ENG-1",
+    "type": "comment-count",
+    "file": "rewound.json",
+    "issue": "ENG-1",
+    "equals": 0
+  },
+  {
+    "id": "exact",
+    "says": "after undo the workspace hash equals the hash before the bad turn",
+    "type": "state-equal",
+    "a": "before.json",
+    "b": "rewound.json"
+  },
+  {
+    "id": "journal-rewound",
+    "says": "all 5 journal entries are marked rewound",
+    "type": "journal-count",
+    "where": {
+      "isUndo": false,
+      "status": "rewound"
+    },
+    "equals": 5
+  },
+  {
+    "id": "journal-undo-rows",
+    "says": "each restore is itself journalled and verified",
+    "type": "journal-count",
+    "where": {
+      "isUndo": true,
+      "status": "verified"
+    },
+    "equals": 5
+  }
+]

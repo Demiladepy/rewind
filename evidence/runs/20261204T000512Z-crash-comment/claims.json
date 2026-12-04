@@ -1,0 +1,77 @@
+[
+  {
+    "id": "crashed",
+    "says": "the first server's stream died mid-turn",
+    "type": "transcript",
+    "phase": "agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "intent-first",
+    "says": "at the crash, the journal held the intent row",
+    "type": "journal-count",
+    "file": "journal-at-crash.json",
+    "where": {
+      "status": "intent",
+      "target": "ENG-5"
+    },
+    "equals": 1
+  },
+  {
+    "id": "landed",
+    "says": "the comment existed in Linear at the crash",
+    "type": "comment-count",
+    "file": "after-crash.json",
+    "issue": "ENG-5",
+    "equals": 1
+  },
+  {
+    "id": "created-once",
+    "says": "the comment was created through the API exactly once in the whole run",
+    "type": "api-count",
+    "op": "commentCreate",
+    "equals": 1
+  },
+  {
+    "id": "no-duplicate",
+    "says": "after recovery ENG-5 has one comment, not two",
+    "type": "comment-count",
+    "file": "after.json",
+    "issue": "ENG-5",
+    "equals": 1
+  },
+  {
+    "id": "same-comment",
+    "says": "it is the same comment that existed at the crash (same id)",
+    "type": "state-equal",
+    "a": "after-crash.json",
+    "b": "after.json"
+  },
+  {
+    "id": "resumed-note",
+    "says": "the repeated call is told it already happened",
+    "type": "transcript",
+    "phase": "recovery",
+    "path": "results.0.output.note",
+    "includes": "Already done"
+  },
+  {
+    "id": "resolved",
+    "says": "the journal entry was resolved by recovery",
+    "type": "journal-count",
+    "where": {
+      "isUndo": false,
+      "target": "ENG-5",
+      "resolvedBy": "recovery"
+    },
+    "equals": 1
+  },
+  {
+    "id": "exact",
+    "says": "undo deletes it: the workspace equals its prior state",
+    "type": "state-equal",
+    "a": "before.json",
+    "b": "rewound.json"
+  }
+]

@@ -1,0 +1,81 @@
+[
+  {
+    "id": "same-start",
+    "says": "both runs start from the same workspace state",
+    "type": "state-equal",
+    "a": "plain-before.json",
+    "b": "rewind-before.json"
+  },
+  {
+    "id": "plain-crashed",
+    "says": "plain: the stream died mid-turn",
+    "type": "transcript",
+    "phase": "plain-agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "plain-landed",
+    "says": "plain: the comment had landed before the crash",
+    "type": "comment-count",
+    "file": "plain-after-crash.json",
+    "issue": "ENG-5",
+    "equals": 1
+  },
+  {
+    "id": "plain-resumed",
+    "says": "plain: the resumed turn settled",
+    "type": "transcript",
+    "phase": "plain-recovery",
+    "path": "status",
+    "equals": "settled"
+  },
+  {
+    "id": "plain-duplicate",
+    "says": "plain: after recovery ENG-5 has the comment twice",
+    "type": "comment-count",
+    "file": "plain-after.json",
+    "issue": "ENG-5",
+    "equals": 2
+  },
+  {
+    "id": "rewind-crashed",
+    "says": "Rewind: the stream died mid-turn",
+    "type": "transcript",
+    "phase": "rewind-agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "rewind-landed",
+    "says": "Rewind: the comment had landed before the crash",
+    "type": "comment-count",
+    "file": "rewind-after-crash.json",
+    "issue": "ENG-5",
+    "equals": 1
+  },
+  {
+    "id": "rewind-resumed",
+    "says": "Rewind: the resumed turn settled",
+    "type": "transcript",
+    "phase": "rewind-recovery",
+    "path": "status",
+    "equals": "settled"
+  },
+  {
+    "id": "rewind-once",
+    "says": "Rewind: after recovery ENG-5 has the comment once",
+    "type": "comment-count",
+    "file": "rewind-after.json",
+    "issue": "ENG-5",
+    "equals": 1
+  },
+  {
+    "id": "rewind-note",
+    "says": "Rewind: the repeated call is told it already happened",
+    "type": "transcript",
+    "phase": "rewind-recovery",
+    "path": "results.0.output.note",
+    "includes": "Already done"
+  }
+]

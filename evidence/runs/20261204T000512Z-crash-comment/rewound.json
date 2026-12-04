@@ -1,0 +1,144 @@
+{
+  "live": {
+    "issues": [
+      {
+        "identifier": "ENG-1",
+        "title": "Checkout button misaligned on Safari",
+        "stateId": "sim_state_inprogress",
+        "assigneeId": "sim_user_dana",
+        "labelIds": [
+          "sim_label_bug"
+        ],
+        "priority": 2,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-10",
+        "title": "Search results pagination bug",
+        "stateId": "sim_state_inprogress",
+        "assigneeId": "sim_user_priya",
+        "labelIds": [
+          "sim_label_bug"
+        ],
+        "priority": 1,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-11",
+        "title": "Spike: offline mode",
+        "stateId": "sim_state_backlog",
+        "assigneeId": "sim_user_leo",
+        "labelIds": [
+          "sim_label_feature",
+          "sim_label_stale"
+        ],
+        "priority": 0,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-12",
+        "title": "Write sprint retro notes",
+        "stateId": "sim_state_todo",
+        "assigneeId": "sim_user_leo",
+        "labelIds": [
+          "sim_label_chore"
+        ],
+        "priority": 4,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-2",
+        "title": "Rate-limit the export endpoint",
+        "stateId": "sim_state_todo",
+        "assigneeId": "sim_user_dana",
+        "labelIds": [
+          "sim_label_feature"
+        ],
+        "priority": 2,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-3",
+        "title": "Migrate cron jobs to queues",
+        "stateId": "sim_state_inprogress",
+        "assigneeId": "sim_user_dana",
+        "labelIds": [
+          "sim_label_chore"
+        ],
+        "priority": 3,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-4",
+        "title": "Old onboarding experiment cleanup",
+        "stateId": "sim_state_backlog",
+        "assigneeId": "sim_user_dana",
+        "labelIds": [
+          "sim_label_chore",
+          "sim_label_stale"
+        ],
+        "priority": 4,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-5",
+        "title": "Investigate flaky auth test",
+        "stateId": "sim_state_todo",
+        "assigneeId": "sim_user_dana",
+        "labelIds": [
+          "sim_label_bug"
+        ],
+        "priority": 3,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-6",
+        "title": "Draft API deprecation notice",
+        "stateId": "sim_state_review",
+        "assigneeId": "sim_user_dana",
+        "labelIds": [
+          "sim_label_feature"
+        ],
+        "priority": 3,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-7",
+        "title": "Dark mode for settings page",
+        "stateId": "sim_state_backlog",
+        "assigneeId": "sim_user_sam",
+        "labelIds": [
+          "sim_label_feature",
+          "sim_label_needsdesign"
+        ],
+        "priority": 4,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-8",
+        "title": "Upgrade Postgres client",
+        "stateId": "sim_state_todo",
+        "assigneeId": "sim_user_sam",
+        "labelIds": [
+          "sim_label_chore"
+        ],
+        "priority": 3,
+        "archived": false
+      },
+      {
+        "identifier": "ENG-9",
+        "title": "Legacy PDF export (unused)",
+        "stateId": "sim_state_backlog",
+        "assigneeId": null,
+        "labelIds": [
+          "sim_label_stale"
+        ],
+        "priority": 0,
+        "archived": false
+      }
+    ],
+    "comments": []
+  },
+  "traces": [],
+  "hash": "a69275f536cf9dd4d05b63acce4f1196b6a0d18eb1f50d8218d49defa446774e"
+}

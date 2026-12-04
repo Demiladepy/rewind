@@ -1,0 +1,43 @@
+{
+  "$comment": "Fictional demo workspace. All names are invented. Used by the simulator, the seed script, tests and evals.",
+  "team": { "key": "ENG", "name": "Engineering" },
+  "states": [
+    { "key": "backlog", "name": "Backlog", "type": "backlog" },
+    { "key": "todo", "name": "Todo", "type": "unstarted" },
+    { "key": "inprogress", "name": "In Progress", "type": "started" },
+    { "key": "review", "name": "In Review", "type": "started" },
+    { "key": "done", "name": "Done", "type": "completed" },
+    { "key": "canceled", "name": "Canceled", "type": "canceled" }
+  ],
+  "users": [
+    { "key": "dana", "name": "Dana Reyes" },
+    { "key": "sam", "name": "Sam Okoro" },
+    { "key": "priya", "name": "Priya Nair" },
+    { "key": "leo", "name": "Leo Park" }
+  ],
+  "labelGroups": [
+    { "key": "type", "name": "Type", "labels": [
+      { "key": "bug", "name": "Defect" },
+      { "key": "feature", "name": "Enhancement" },
+      { "key": "chore", "name": "Chore" }
+    ] }
+  ],
+  "labels": [
+    { "key": "stale", "name": "stale" },
+    { "key": "needsdesign", "name": "needs-design" }
+  ],
+  "issues": [
+    { "key": "i1", "title": "Checkout button misaligned on Safari", "state": "inprogress", "assignee": "dana", "labels": ["bug"], "priority": 2 },
+    { "key": "i2", "title": "Rate-limit the export endpoint", "state": "todo", "assignee": "dana", "labels": ["feature"], "priority": 2 },
+    { "key": "i3", "title": "Migrate cron jobs to queues", "state": "inprogress", "assignee": "dana", "labels": ["chore"], "priority": 3 },
+    { "key": "i4", "title": "Old onboarding experiment cleanup", "state": "backlog", "assignee": "dana", "labels": ["chore", "stale"], "priority": 4 },
+    { "key": "i5", "title": "Investigate flaky auth test", "state": "todo", "assignee": "dana", "labels": ["bug"], "priority": 3 },
+    { "key": "i6", "title": "Draft API deprecation notice", "state": "review", "assignee": "dana", "labels": ["feature"], "priority": 3 },
+    { "key": "i7", "title": "Dark mode for settings page", "state": "backlog", "assignee": "sam", "labels": ["feature", "needsdesign"], "priority": 4 },
+    { "key": "i8", "title": "Upgrade Postgres client", "state": "todo", "assignee": "sam", "labels": ["chore"], "priority": 3 },
+    { "key": "i9", "title": "Legacy PDF export (unused)", "state": "backlog", "assignee": null, "labels": ["stale"], "priority": 0 },
+    { "key": "i10", "title": "Search results pagination bug", "state": "inprogress", "assignee": "priya", "labels": ["bug"], "priority": 1 },
+    { "key": "i11", "title": "Spike: offline mode", "state": "backlog", "assignee": "leo", "labels": ["feature", "stale"], "priority": 0 },
+    { "key": "i12", "title": "Write sprint retro notes", "state": "todo", "assignee": "leo", "labels": ["chore"], "priority": 4 }
+  ]
+}

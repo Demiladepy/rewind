@@ -1,0 +1,20 @@
+{
+  "name": "rewind",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm --filter @demilade/eve-rewind build && pnpm --filter rewind-harness --filter rewind-twin-plain --filter sprint-ops build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @demilade/eve-rewind test",
+    "eval": "pnpm --filter rewind-harness eval",
+    "evidence": "node scripts/evidence.ts",
+    "reverify": "node scripts/reverify.ts evidence/runs",
+    "seed": "node scripts/seed-linear.ts",
+    "reset-sim": "node scripts/reset-sim.ts",
+    "export-state": "node scripts/export-state.ts"
+  }
+}

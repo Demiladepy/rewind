@@ -1,0 +1,256 @@
+# Rewind
+
+**Agents make changes. Rewind makes them undoable.**
+
+Rewind is an [eve](https://eve.dev) extension. It journals every write an agent makes before the write
+happens, undoes it on request (by turn, by entry, or "since 3pm"), refuses to overwrite a person's
+later edit, and after a crash tells the agent the truth about what landed, so a write is never repeated.
+
+It is a community project built for the eve Builder Challenge. It is not made, endorsed or supported by
+Vercel or the eve team.
+
+---
+
+## The 60-second tour
+
+1. **Two pieces to adopt it.** Mount the extension (`agent/extensions/rewind.ts`) and set
+   `approval: rewindPolicy()` in `defineAgent`.
+2. **One rule.** Reads run. Reversible writes run freely, up to a per-turn limit. Irreversible actions
+   (email) need a person. Tools Rewind has no adapter for fail closed: they need a person too.
+3. **Undo is exact, on real Linear.** A bad 5-write turn, then "undo": the workspace hash matches the
+   hash from before the turn. [Real Linear](evidence/runs/20261204T000547Z-linear-bulk-undo/verifier.txt) ·
+   [simulator](evidence/runs/20261204T000512Z-bulk-undo/verifier.txt).
+4. **People win.** If a teammate edits an issue after the agent did, undo stops and asks; their edit is
+   kept and nothing is written to that issue. [Real Linear](evidence/runs/20261204T000547Z-linear-conflict/verifier.txt).
+5. **Crashes don't duplicate.** The server is killed right after Linear accepted a write, before anything
+   was recorded. The restarted server resumes the turn and eve tells the model the call may not have
+   run. When the model calls again, Rewind answers from its journal and the live state: it landed, here
+   is the entry. The change reached Linear once; recovery made no write.
+   [Real Linear](evidence/runs/20261204T000547Z-linear-crash-recovery/verifier.txt) ·
+   [comment variant](evidence/runs/20261204T000547Z-linear-crash-comment/verifier.txt).
+6. **Same turn, without Rewind.** The twin runs replay the same turns with plain Linear write tools.
+   Asked to undo, the plain agent can delete its comment but cannot restore 4 of the 5 changes: nothing
+   it was told records the old values. After the same crash, the plain agent posts the comment
+   twice; with Rewind, once. [Undo twin](evidence/runs/20261204T000547Z-linear-twin-undo/verifier.txt) ·
+   [crash twin](evidence/runs/20261204T000547Z-linear-twin-crash/verifier.txt).
+7. **Every claim is re-checkable.** `pnpm reverify` re-derives all 122 claims from the saved files with
+   no model, no database, no network and no Rewind code.
+
+---
+
+## Why
+
+eve is durable: a session survives restarts, and steps checkpoint. But its own docs say what durability
+cannot promise for the outside world:
+
+> Recovery doesn't make external effects exactly-once: [...] A call reported as interrupted may have
+> taken effect, and the model can call the tool again.
+> — [Execution model and durability](https://eve.dev/docs/concepts/execution-model-and-durability)
+
+We watched it happen. After a crash, eve 1.7.0 tells the model:
+
+> An infrastructure failure interrupted your previous attempt at this step before its results were
+> saved. [...] The call may or may not have taken effect. Before repeating a call that changes anything
+> outside this conversation, check whether it already took effect.
+
+Rewind is that check, done by code, not by the model's judgment. It also adds what the agent world is
+missing for ordinary mistakes: a precise undo.
+
+Related: [vercel/eve#5841](https://github.com/vercel/eve/issues/5841),
+[vercel/eve#3055](https://github.com/vercel/eve/pull/3055) (turn rollback exploration),
+[vercel/eve#145](https://github.com/vercel/eve/issues/145) (agent-level approval).
+
+---
+
+## How it works
+
+```
+ person ── Slack / web chat / HTTP ──► eve agent ── approval: rewindPolicy() ──┐
+                                           │                                   │ reads: pass
+                                           │                                   │ reversible: pass up to N per turn
+                                           ▼                                   │ irreversible, unknown: ask a person
+                                  rewind extension (mounted as rewind__*)  ◄───┘
+                                   tools/  linear_* writes, send_email, history, undo (workflow tool)
+                                   hooks/  audit: records every call, flags unknown tools
+                                   subagents/  explainer: summarises changes for a person (optional)
+                                   instructions/  recovery report before each turn
+                                   channels/  /eve/v1/rewind timeline
+                                           │
+                     ┌─────────────────────┼─────────────────────┐
+                     ▼                     ▼                     ▼
+              Postgres journal       Linear (SDK)          Resend (email)
+```
+
+**Every write** (`extension/lib/write.ts`):
+
+1. read the before-state of exactly the fields it will touch;
+2. insert an `intent` row in Postgres, keyed `session:turn:call`, **before** the external call;
+3. make the call;
+4. read the live value back and mark the row `verified`, or `drifted` if Linear holds something else
+   (for example, an automation changed it in between). If Linear rejects the call (say, two labels from
+   one exclusive group), the error goes back to the model and the row is `not_applied`.
+
+**Undo** (`extension/lib/undo.ts`, run by the `undo` workflow tool) walks entries newest first. For each
+field it compares the live value with what the agent wrote. It restores only what is still the agent's.
+On a difference it stops and asks the person (keep their edit, overwrite, or stop). Every undo is itself
+journalled, so an interrupted undo recovers like any write.
+
+**Recovery** (`extension/lib/recover.ts`): an `intent` row from a dead process means "attempted, outcome
+unknown". Rewind reads the live system: landed → `verified`, did not land → `not_applied`, can't tell →
+`unknown` and says so. The result reaches the model two ways: a recovery report before the next model
+call, and the tool's own answer if the model repeats the call.
+
+**Explainer** (`extension/subagents/explainer/`, optional): with `explainer: { model }` in the mount,
+the agent gets `rewind__explainer`, a read-only subagent. Its one tool returns journal entries, each
+re-checked against the live workspace (still as the agent left it, changed since, back to before,
+gone); its model turns those facts into a short summary such as "6 changes, 4 can be undone, 2 were
+edited by someone since".
+
+**Classes** (`extension/lib/classify.ts`):
+
+| Class | Tools | Undo |
+|---|---|---|
+| reversible | status, assignee, labels, priority | exact restore |
+| compensable | comment, create issue | delete / archive; people may already have been notified |
+| irreversible | send email | none; Rewind shows exactly what was sent |
+| unknown | any tool without a Rewind adapter | none; the policy requires a person's approval |
+
+---
+
+## Install
+
+Requirements: Node 24+, eve 1.7.0, Postgres.
+
+The package is not published to npm yet. Use it from this workspace. `eve build` validates the mount
+config, so set `REWIND_DATABASE_URL` when building (the value is read again at runtime, not stored in
+the build output):
+
+```ts
+// agent/extensions/rewind.ts
+import rewind from "@demilade/eve-rewind";
+
+export default rewind({
+  journal: { databaseUrl: process.env.REWIND_DATABASE_URL! },
+  linear: { apiKey: process.env.LINEAR_API_KEY! }, // or { simulator: true }
+  email: { resend: { apiKey: process.env.RESEND_API_KEY!, from: process.env.EMAIL_FROM! } }, // optional
+  blastRadius: { maxWritesPerTurnWithoutApproval: 10 }, // a config choice, not a measured value
+  timeline: { accessCode: process.env.REWIND_TIMELINE_CODE }, // required to open the timeline in production
+  // optional; set modelContextWindowTokens if the build can't read the AI Gateway catalog
+  explainer: { model: "anthropic/claude-opus-5.5", modelContextWindowTokens: 1_000_000 },
+});
+```
+
+```ts
+// agent/agent.ts
+import { defineAgent } from "eve";
+import { rewindPolicy } from "@demilade/eve-rewind/policy";
+
+export default defineAgent({ model: "...", approval: rewindPolicy() });
+```
+
+The timeline is served at `/eve/v1/rewind?code=<access code>`.
+
+### Run the demo agent locally (no Linear account needed)
+
+```bash
+pnpm install && REWIND_DATABASE_URL=postgres://... pnpm build
+```
+
+```bash
+REWIND_DATABASE_URL=postgres://... pnpm reset-sim
+```
+
+```bash
+cd apps/sprint-ops && cp .env.example .env.local && npx eve dev
+```
+
+Without `LINEAR_API_KEY`, `apps/sprint-ops` uses the built-in simulator seeded from
+`fixtures/sprint.json` (a fictional team). It needs an AI Gateway connection for the model.
+
+To use a real Linear team, seed a separate demo team first (it never touches other teams' issues):
+
+```bash
+LINEAR_API_KEY=... LINEAR_TEAM_KEY=RWD LINEAR_USERS="dana=me" pnpm seed --dry-run --create-team "Rewind Demo"
+```
+
+Then run it without `--dry-run`, and set `LINEAR_API_KEY` for the agent.
+
+---
+
+## Evals and evidence
+
+Everything below was produced by `pnpm evidence` (`scripts/evidence.ts`) on 2026-12-04 and is saved
+under [`evidence/runs/`](evidence/runs). Re-check it:
+
+```bash
+pnpm reverify
+```
+
+**Against real Linear** (team RWD, seeded by `scripts/seed-linear.ts`; `node scripts/evidence.ts --linear`):
+
+| Run | What happened | Claims |
+|---|---|---|
+| [bulk-undo](evidence/runs/20261204T000547Z-linear-bulk-undo) | 5 writes (2 status, 1 priority, 1 labels, 1 comment), then undo: Linear's history shows 4 issue updates each way, the comment is gone, workspace hash equal to before | 10/10 |
+| [conflict](evidence/runs/20261204T000547Z-linear-conflict) | a direct API edit (standing in for a teammate) changes RWD-1 after the agent; undo pauses and asks; the edit is kept; 1 write (RWD-2), 0 to RWD-1 | 9/9 |
+| [crash-recovery](evidence/runs/20261204T000547Z-linear-crash-recovery) | server exits after Linear accepted a status change; restarted server resumes; Linear's history shows the update once and nothing from recovery; undo restores exactly | 11/11 |
+| [crash-comment](evidence/runs/20261204T000547Z-linear-crash-comment) | same, for a comment: one comment on the issue (the same id) after recovery, undo deletes it | 8/8 |
+| [twin-undo](evidence/runs/20261204T000547Z-linear-twin-undo) | same bad turn with plain tools and with Rewind: plain undo restores 0 of 4 field changes (deletes the comment); Rewind restores all 5, hash equal | 11/11 |
+| [twin-crash](evidence/runs/20261204T000547Z-linear-twin-crash) | same crash with a plain comment tool and with Rewind: 2 comments vs 1 | 10/10 |
+
+**Against the simulator** (deterministic, logs every API call including comments):
+
+| Run | What happened | Claims |
+|---|---|---|
+| [bulk-undo](evidence/runs/20261204T000512Z-bulk-undo) | as above; 5 API writes, then exactly 5 restore calls (4 updates, 1 comment delete) | 11/11 |
+| [conflict](evidence/runs/20261204T000512Z-conflict) | as above | 8/8 |
+| [crash-recovery](evidence/runs/20261204T000512Z-crash-recovery) | as above; 1 API write in the run, 0 during recovery | 11/11 |
+| [crash-comment](evidence/runs/20261204T000512Z-crash-comment) | as above; `commentCreate` called once in the whole run | 9/9 |
+| [twin-undo](evidence/runs/20261204T000512Z-twin-undo) | as above | 11/11 |
+| [twin-crash](evidence/runs/20261204T000512Z-twin-crash) | as above | 10/10 |
+| [suite](evidence/runs/20261204T000512Z-suite) | 37 engine and policy tests, 10 eve evals (54 gates) | 3/3 |
+
+**What these runs use.** A real `eve start` server (eve 1.7.0), its HTTP channel, workflow recovery and
+the Rewind extension as built. The model is a script (`apps/harness/agent/script.ts`) that replays tool
+calls and decides nothing. Each crash is a real `process.exit` at a fault point (`REWIND_FAULT`), not a
+mock. On real Linear, the API log is Linear's own issue history, read back by the run, not Rewind's
+journal. The twin's control is `apps/twin-plain`: the same runtime and script, plain write tools that
+return what Linear's mutations return, and no Rewind.
+
+**What they do not show.** How a real model behaves with Rewind. In the twin crash, the script repeats
+the call after eve's "may or may not have taken effect" notice; a careful model might check first (that
+check is what Rewind does in code). A careful plain agent could also read each issue before writing
+and keep the old values; the twin's plain tools don't. Resend, Slack and the explainer's own summaries
+(it needs a real model) are not in these runs. Small, deterministic sets: "no failures seen", not
+"never fails".
+
+---
+
+## Limits
+
+- Rewind restores state, not notifications. A comment can be deleted; the email it triggered was sent.
+- Only tools with a Rewind adapter are undoable. Everything else goes to a person for approval.
+- Email is irreversible by design. With Resend, a crash mid-send can only be reported as `unknown`:
+  Resend can't be asked whether a key was sent. (The send itself uses Rewind's key as Resend's
+  idempotency key.)
+- Undo of a created issue archives it; Linear keeps it in history.
+- The blast-radius limit (default 10 writes per turn) is a setting, not a measured safe value.
+- Tested end to end against real Linear (one demo team, one member, see above). Resend, Slack and a
+  hosted Postgres are not yet tested end to end.
+- Undo compares values, not authors: any later change, by a person or an automation, counts as someone
+  else's edit, and undo asks before touching it.
+
+## Repository
+
+```
+packages/eve-rewind/   the extension and rewindPolicy() (tests in test/)
+apps/sprint-ops/       demo agent: Claude via AI Gateway, Linear or the simulator
+apps/harness/          scripted-model agent for evals and evidence
+apps/twin-plain/       the twin-run's control: same scripted agent, plain Linear tools, no Rewind
+scripts/               evidence.ts, reverify.ts, linear-live.ts, export-state.ts, seed-linear.ts, reset-sim.ts
+evidence/runs/         saved runs
+fixtures/sprint.json   the fictional demo team
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

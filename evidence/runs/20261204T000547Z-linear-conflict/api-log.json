@@ -1,0 +1,50 @@
+[
+  {
+    "seq": 1,
+    "op": "issueUpdate",
+    "target": "RWD-2",
+    "detail": {
+      "fromPriority": 2,
+      "toPriority": 1
+    },
+    "at": "2026-12-04T00:06:37.356Z",
+    "linearId": "d6d63290-abdb-42ef-b89b-f5697e7382cd",
+    "phase": "agent"
+  },
+  {
+    "seq": 2,
+    "op": "issueUpdate",
+    "target": "RWD-1",
+    "detail": {
+      "fromPriority": 2,
+      "toPriority": 1
+    },
+    "at": "2026-12-04T00:06:37.878Z",
+    "linearId": "3b44aaa9-b984-4631-843c-4fdf76a4e68b",
+    "phase": "agent"
+  },
+  {
+    "seq": 3,
+    "op": "issueUpdate",
+    "target": "RWD-1",
+    "detail": {
+      "fromPriority": 1,
+      "toPriority": 4
+    },
+    "at": "2026-12-04T00:06:43.334Z",
+    "linearId": "bebbfe9f-6686-4997-887c-e3867bb11c77",
+    "phase": "teammate"
+  },
+  {
+    "seq": 4,
+    "op": "issueUpdate",
+    "target": "RWD-2",
+    "detail": {
+      "fromPriority": 1,
+      "toPriority": 2
+    },
+    "at": "2026-12-04T00:06:50.688Z",
+    "linearId": "609dcdcb-d0ed-4cba-8c92-1109994fa987",
+    "phase": "undo"
+  }
+]

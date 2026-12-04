@@ -1,0 +1,15 @@
+Rewind evidence verifier: 20261204T000547Z-linear-bulk-undo
+claims: 10
+
+PASS  changed: the bad turn changed the workspace  [before.json a0f690484a9c3b2b vs after.json f840ab158a9507f6]
+PASS  agent-writes: Linear's history shows 4 issue updates from the bad turn (the 5th write, a comment, is not in issue history)  [4 call(s)]
+PASS  comment-posted: the agent's comment is on RWD-1  [1 comment(s)]
+PASS  undo-reported: undo reports 5 undone  [5]
+PASS  undo-failed: undo reports 0 failed  [0]
+PASS  undo-writes: undo made exactly 4 issue updates (the 4 field restores)  [4 call(s)]
+PASS  undo-comment: the agent's comment is gone from RWD-1  [0 comment(s)]
+PASS  exact: after undo the workspace hash equals the hash before the bad turn  [before.json a0f690484a9c3b2b vs rewound.json a0f690484a9c3b2b]
+PASS  journal-rewound: all 5 journal entries are marked rewound  [5 row(s)]
+PASS  journal-undo-rows: each restore is itself journalled and verified  [5 row(s)]
+
+all 10 claims hold

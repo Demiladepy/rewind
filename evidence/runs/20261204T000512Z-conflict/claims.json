@@ -1,0 +1,69 @@
+[
+  {
+    "id": "paused",
+    "says": "undo paused to ask the person instead of overwriting",
+    "type": "transcript",
+    "phase": "undo-asks",
+    "path": "status",
+    "equals": "paused"
+  },
+  {
+    "id": "question",
+    "says": "the question names the teammate's value (Low)",
+    "type": "transcript",
+    "phase": "undo-asks",
+    "path": "questions.0.prompt",
+    "includes": "now Low"
+  },
+  {
+    "id": "kept",
+    "says": "the teammate's edit on ENG-1 survived",
+    "type": "field",
+    "file": "rewound.json",
+    "issue": "ENG-1",
+    "field": "priority",
+    "equals": 4
+  },
+  {
+    "id": "restored",
+    "says": "ENG-2 went back to High",
+    "type": "field",
+    "file": "rewound.json",
+    "issue": "ENG-2",
+    "field": "priority",
+    "equals": 2
+  },
+  {
+    "id": "no-write-1",
+    "says": "undo made no write to ENG-1",
+    "type": "api-count",
+    "phase": "undo",
+    "target": "sim_issue_ENG-1",
+    "equals": 0
+  },
+  {
+    "id": "one-write",
+    "says": "undo made exactly 1 write (ENG-2)",
+    "type": "api-count",
+    "phase": "undo",
+    "equals": 1
+  },
+  {
+    "id": "counts",
+    "says": "undo reports 1 later edit kept",
+    "type": "transcript",
+    "phase": "undo-answered",
+    "path": "results.0.output.keptLaterEdits",
+    "equals": 1
+  },
+  {
+    "id": "skipped",
+    "says": "the journal records ENG-1 as skipped by the person",
+    "type": "journal-count",
+    "where": {
+      "target": "ENG-1",
+      "status": "rewind_skipped"
+    },
+    "equals": 1
+  }
+]

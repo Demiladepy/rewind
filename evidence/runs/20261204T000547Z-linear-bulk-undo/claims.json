@@ -1,0 +1,82 @@
+[
+  {
+    "id": "changed",
+    "says": "the bad turn changed the workspace",
+    "type": "state-differs",
+    "a": "before.json",
+    "b": "after.json"
+  },
+  {
+    "id": "agent-writes",
+    "says": "Linear's history shows 4 issue updates from the bad turn (the 5th write, a comment, is not in issue history)",
+    "type": "api-count",
+    "phase": "agent",
+    "equals": 4
+  },
+  {
+    "id": "comment-posted",
+    "says": "the agent's comment is on RWD-1",
+    "type": "comment-count",
+    "file": "after.json",
+    "issue": "RWD-1",
+    "equals": 1
+  },
+  {
+    "id": "undo-reported",
+    "says": "undo reports 5 undone",
+    "type": "transcript",
+    "phase": "undo",
+    "path": "results.0.output.undone",
+    "equals": 5
+  },
+  {
+    "id": "undo-failed",
+    "says": "undo reports 0 failed",
+    "type": "transcript",
+    "phase": "undo",
+    "path": "results.0.output.failed",
+    "equals": 0
+  },
+  {
+    "id": "undo-writes",
+    "says": "undo made exactly 4 issue updates (the 4 field restores)",
+    "type": "api-count",
+    "phase": "undo",
+    "equals": 4
+  },
+  {
+    "id": "undo-comment",
+    "says": "the agent's comment is gone from RWD-1",
+    "type": "comment-count",
+    "file": "rewound.json",
+    "issue": "RWD-1",
+    "equals": 0
+  },
+  {
+    "id": "exact",
+    "says": "after undo the workspace hash equals the hash before the bad turn",
+    "type": "state-equal",
+    "a": "before.json",
+    "b": "rewound.json"
+  },
+  {
+    "id": "journal-rewound",
+    "says": "all 5 journal entries are marked rewound",
+    "type": "journal-count",
+    "where": {
+      "isUndo": false,
+      "status": "rewound"
+    },
+    "equals": 5
+  },
+  {
+    "id": "journal-undo-rows",
+    "says": "each restore is itself journalled and verified",
+    "type": "journal-count",
+    "where": {
+      "isUndo": true,
+      "status": "verified"
+    },
+    "equals": 5
+  }
+]

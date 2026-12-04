@@ -1,0 +1,17 @@
+import rewind from "@demilade/eve-rewind";
+
+const env = process.env;
+
+export default rewind({
+  journal: { databaseUrl: env.REWIND_DATABASE_URL! },
+  // Real Linear when a key is set. Without one, a Postgres simulator seeded from
+  // fixtures/sprint.json, so the agent runs locally with no Linear account. The timeline shows
+  // which source is live.
+  linear: env.LINEAR_API_KEY ? { apiKey: env.LINEAR_API_KEY } : { simulator: true },
+  // Email is irreversible: the policy always asks a person before a send.
+  email: env.RESEND_API_KEY && env.EMAIL_FROM ? { resend: { apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM } } : { simulator: true },
+  blastRadius: { maxWritesPerTurnWithoutApproval: 10 }, // a config choice, not a measured value
+  timeline: { accessCode: env.REWIND_TIMELINE_CODE || undefined },
+  // Adds rewind__explainer: a read-only subagent that summarises the agent's changes for a person.
+  explainer: { model: "anthropic/claude-opus-5.5", modelContextWindowTokens: 1_000_000 },
+});

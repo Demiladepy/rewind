@@ -1,0 +1,16 @@
+Rewind evidence verifier: 20261204T000547Z-linear-twin-undo
+claims: 11
+
+PASS  same-start: both runs start from the same workspace state  [plain-before.json a0f690484a9c3b2b vs rewind-before.json a0f690484a9c3b2b]
+PASS  plain-writes: the plain turn reached Linear as many times as the Rewind turn  [4 call(s)]
+PASS  rewind-writes: (the Rewind turn's count)  [4 call(s)]
+PASS  plain-changed: without Rewind, the workspace after 'undo' is not the workspace before  [plain-before.json a0f690484a9c3b2b vs plain-rewound.json b1caae2c8db6b44e]
+PASS  plain-left-1: without Rewind, RWD-1 stays Canceled  ["Canceled"]
+PASS  plain-left-3: without Rewind, RWD-3 stays Canceled  ["Canceled"]
+PASS  plain-left-5: without Rewind, RWD-5 stays Urgent  [1]
+PASS  plain-left-6: without Rewind, RWD-6 keeps the wrong labels  [["Chore","stale"]]
+PASS  plain-comment: without Rewind, the comment could be deleted (its id came back)  [0 comment(s)]
+PASS  rewind-exact: with Rewind, the workspace after undo equals the workspace before  [rewind-before.json a0f690484a9c3b2b vs rewind-rewound.json a0f690484a9c3b2b]
+PASS  rewind-undone: with Rewind, undo reports 5 undone  [5]
+
+all 11 claims hold

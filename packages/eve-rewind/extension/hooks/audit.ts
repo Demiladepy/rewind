@@ -1,0 +1,45 @@
+/**
+ * Records every settled call to a tool that can change the world, including tools Rewind has no
+ * adapter for. Rewind's own writes are journalled in full by the tools; this adds the calls Rewind
+ * cannot undo (connection and MCP tools, email), so the timeline shows them honestly.
+ */
+import { call } from "eve/events";
+import { defineHook } from "eve/hooks";
+import { BUILTIN_TOOLS, REWIND_TOOLS, type ReversibilityClass } from "../lib/classify.ts";
+import { recordCall } from "../lib/journal.ts";
+import { deps } from "../lib/runtime.ts";
+
+function classOf(name: string): ReversibilityClass {
+  const sep = name.lastIndexOf("__");
+  const suffix = sep >= 0 ? name.slice(sep + 2) : name;
+  if (sep >= 0 && REWIND_TOOLS[suffix]) return REWIND_TOOLS[suffix]!;
+  return BUILTIN_TOOLS[name] ?? (name.startsWith("eve__") ? "read" : "unknown");
+}
+
+export default defineHook({
+  events: {
+    async "call.settled"(event, ctx) {
+      const c = call(ctx.view, event.data.callId);
+      if (!c || c.kind !== "tool") return;
+      const cls = classOf(c.name);
+      if (cls === "read" || cls === "sandbox" || cls === "restore") return;
+      const cleared = c.clearedBy as { policy?: string; interactionId?: string } | undefined;
+      try {
+        const d = await deps();
+        await recordCall(d.db, {
+          sessionId: ctx.session.id,
+          callId: c.callId,
+          turnId: c.turnId ?? null,
+          tool: c.name,
+          class: cls,
+          outcome: c.outcome ?? c.state,
+          clearedBy: cleared?.interactionId ? "person" : cleared?.policy ? "policy" : null,
+          input: c.input ?? null,
+        });
+      } catch (err) {
+        // Auditing must never break a turn. The journal itself is written by the tools.
+        console.error("[rewind] audit hook could not record a call", err);
+      }
+    },
+  },
+});

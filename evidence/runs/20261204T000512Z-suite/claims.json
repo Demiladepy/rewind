@@ -1,0 +1,23 @@
+[
+  {
+    "id": "tests-ran",
+    "says": "the engine and policy tests ran",
+    "type": "log-matches",
+    "file": "tests.log",
+    "pattern": "^ℹ tests [1-9]\\d*$"
+  },
+  {
+    "id": "tests-pass",
+    "says": "no engine or policy test failed",
+    "type": "log-matches",
+    "file": "tests.log",
+    "pattern": "^ℹ fail 0$"
+  },
+  {
+    "id": "evals-pass",
+    "says": "every eve eval passed",
+    "type": "log-matches",
+    "file": "evals.log",
+    "pattern": "^Results: (\\d+) passed \\(\\1 total\\)$"
+  }
+]

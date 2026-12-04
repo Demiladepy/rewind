@@ -1,0 +1,93 @@
+[
+  {
+    "id": "crashed",
+    "says": "the first server's stream died mid-turn",
+    "type": "transcript",
+    "phase": "agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "intent-first",
+    "says": "at the crash, the journal held the intent row (written before the API call)",
+    "type": "journal-count",
+    "file": "journal-at-crash.json",
+    "where": {
+      "status": "intent",
+      "target": "RWD-3"
+    },
+    "equals": 1
+  },
+  {
+    "id": "landed",
+    "says": "the write had landed in Linear before the crash",
+    "type": "field",
+    "file": "after-crash.json",
+    "issue": "RWD-3",
+    "field": "state",
+    "equals": "Done"
+  },
+  {
+    "id": "one-write",
+    "says": "the original write reached Linear once",
+    "type": "api-count",
+    "phase": "agent",
+    "equals": 1
+  },
+  {
+    "id": "no-repeat",
+    "says": "recovery made no write: the change was not repeated",
+    "type": "api-count",
+    "phase": "recovery",
+    "equals": 0
+  },
+  {
+    "id": "resumed",
+    "says": "the resumed turn settled on the new server",
+    "type": "transcript",
+    "phase": "recovery",
+    "path": "status",
+    "equals": "settled"
+  },
+  {
+    "id": "told-model",
+    "says": "the model was given Rewind's recovery report: the write LANDED",
+    "type": "reply-includes",
+    "phase": "recovery",
+    "text": "RWD-3 status: In Progress → Done: it LANDED"
+  },
+  {
+    "id": "tool-status",
+    "says": "the repeated call is answered with the earlier, verified entry",
+    "type": "transcript",
+    "phase": "recovery",
+    "path": "results.0.output.status",
+    "equals": "verified"
+  },
+  {
+    "id": "tool-note",
+    "says": "and told plainly that it already happened",
+    "type": "transcript",
+    "phase": "recovery",
+    "path": "results.0.output.note",
+    "includes": "Already done"
+  },
+  {
+    "id": "resolved",
+    "says": "the journal entry was resolved by recovery, not by a second write",
+    "type": "journal-count",
+    "where": {
+      "isUndo": false,
+      "target": "RWD-3",
+      "resolvedBy": "recovery"
+    },
+    "equals": 1
+  },
+  {
+    "id": "exact",
+    "says": "undo after recovery returns the exact prior state",
+    "type": "state-equal",
+    "a": "before.json",
+    "b": "rewound.json"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "name": "@demilade/eve-rewind",
+  "version": "0.0.0",
+  "type": "module",
+  "eve": {
+    "extension": {
+      "source": "./extension",
+      "dist": "./dist/extension"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    },
+    "./tools": {
+      "types": "./dist/tools/index.d.ts",
+      "default": "./dist/tools/index.mjs"
+    },
+    "./policy": {
+      "types": "./dist/policy/index.d.ts",
+      "default": "./dist/policy/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "eve extension build && node scripts/build-policy.mjs",
+    "prepare": "eve extension build && node scripts/build-policy.mjs",
+    "typecheck": "tsc",
+    "test": "node --test --test-concurrency=1 test/*.test.ts"
+  },
+  "dependencies": {
+    "@linear/sdk": "104.1.0",
+    "pg": "^8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.x",
+    "@types/pg": "^8.23.1",
+    "eve": "1.7.0",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "eve": "*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "description": "Journal, gate, and undo the real-world changes an eve agent makes.",
+  "license": "MIT"
+}

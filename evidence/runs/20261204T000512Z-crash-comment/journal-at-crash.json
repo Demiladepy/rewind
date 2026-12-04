@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ac51d96a-9d8a-4b2e-9a2b-ca23c6d13b0c",
+    "sessionId": "wrun_01M8Z5XCAC66YK3WX081CMNEXP",
+    "turnId": "turn_0",
+    "callId": "mock-tool-call-1-0-1-1",
+    "tool": "rewind__linear_comment",
+    "class": "compensable",
+    "target": "ENG-5",
+    "summary": "ENG-5 comment added: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "status": "intent",
+    "resolvedBy": null,
+    "isUndo": false,
+    "rewindOf": null,
+    "note": null,
+    "createdAt": "2026-12-04T00:05:23.158Z"
+  }
+]

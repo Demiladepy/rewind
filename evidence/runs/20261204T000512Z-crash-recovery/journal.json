@@ -1,0 +1,34 @@
+[
+  {
+    "id": "6bcd14d3-25ef-4ead-b012-4546bb374dcc",
+    "sessionId": "wrun_01M8Z5X8FC617FFQXS6RESPE10",
+    "turnId": "turn_0",
+    "callId": "mock-tool-call-1-0-1-1",
+    "tool": "rewind__linear_set_status",
+    "class": "reversible",
+    "target": "ENG-3",
+    "summary": "ENG-3 status: In Progress → Done",
+    "status": "rewound",
+    "resolvedBy": "recovery",
+    "isUndo": false,
+    "rewindOf": null,
+    "note": "Interrupted before its outcome was recorded. Rewind read the live system: the write landed.",
+    "createdAt": "2026-12-04T00:05:19.311Z"
+  },
+  {
+    "id": "ebd6546a-c5f2-4369-940d-19df738051d4",
+    "sessionId": "wrun_01M8Z5X8FC617FFQXS6RESPE10",
+    "turnId": "turn_1",
+    "callId": "mock-tool-call-4-1-1-2",
+    "tool": "undo",
+    "class": "reversible",
+    "target": "ENG-3",
+    "summary": "undo: ENG-3 status: Done → In Progress",
+    "status": "verified",
+    "resolvedBy": null,
+    "isUndo": true,
+    "rewindOf": "6bcd14d3-25ef-4ead-b012-4546bb374dcc",
+    "note": null,
+    "createdAt": "2026-12-04T00:05:21.309Z"
+  }
+]

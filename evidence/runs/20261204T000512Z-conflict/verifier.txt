@@ -1,0 +1,13 @@
+Rewind evidence verifier: 20261204T000512Z-conflict
+claims: 8
+
+PASS  paused: undo paused to ask the person instead of overwriting  ["paused"]
+PASS  question: the question names the teammate's value (Low)  [found]
+PASS  kept: the teammate's edit on ENG-1 survived  [4]
+PASS  restored: ENG-2 went back to High  [2]
+PASS  no-write-1: undo made no write to ENG-1  [0 call(s)]
+PASS  one-write: undo made exactly 1 write (ENG-2)  [1 call(s)]
+PASS  counts: undo reports 1 later edit kept  [1]
+PASS  skipped: the journal records ENG-1 as skipped by the person  [1 row(s)]
+
+all 8 claims hold

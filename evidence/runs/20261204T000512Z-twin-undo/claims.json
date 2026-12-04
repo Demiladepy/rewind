@@ -1,0 +1,92 @@
+[
+  {
+    "id": "same-start",
+    "says": "both runs start from the same workspace state",
+    "type": "state-equal",
+    "a": "plain-before.json",
+    "b": "rewind-before.json"
+  },
+  {
+    "id": "plain-writes",
+    "says": "the plain turn reached Linear as many times as the Rewind turn",
+    "type": "api-count",
+    "phase": "plain-agent",
+    "equals": 5
+  },
+  {
+    "id": "rewind-writes",
+    "says": "(the Rewind turn's count)",
+    "type": "api-count",
+    "phase": "rewind-agent",
+    "equals": 5
+  },
+  {
+    "id": "plain-changed",
+    "says": "without Rewind, the workspace after 'undo' is not the workspace before",
+    "type": "state-differs",
+    "a": "plain-before.json",
+    "b": "plain-rewound.json"
+  },
+  {
+    "id": "plain-left-1",
+    "says": "without Rewind, ENG-1 stays Canceled",
+    "type": "field",
+    "file": "plain-rewound.json",
+    "issue": "ENG-1",
+    "field": "stateId",
+    "equals": "sim_state_canceled"
+  },
+  {
+    "id": "plain-left-3",
+    "says": "without Rewind, ENG-3 stays Canceled",
+    "type": "field",
+    "file": "plain-rewound.json",
+    "issue": "ENG-3",
+    "field": "stateId",
+    "equals": "sim_state_canceled"
+  },
+  {
+    "id": "plain-left-5",
+    "says": "without Rewind, ENG-5 stays Urgent",
+    "type": "field",
+    "file": "plain-rewound.json",
+    "issue": "ENG-5",
+    "field": "priority",
+    "equals": 1
+  },
+  {
+    "id": "plain-left-6",
+    "says": "without Rewind, ENG-6 keeps the wrong labels",
+    "type": "field",
+    "file": "plain-rewound.json",
+    "issue": "ENG-6",
+    "field": "labelIds",
+    "equals": [
+      "sim_label_chore",
+      "sim_label_stale"
+    ]
+  },
+  {
+    "id": "plain-comment",
+    "says": "without Rewind, the comment could be deleted (its id came back)",
+    "type": "comment-count",
+    "file": "plain-rewound.json",
+    "issue": "ENG-1",
+    "equals": 0
+  },
+  {
+    "id": "rewind-exact",
+    "says": "with Rewind, the workspace after undo equals the workspace before",
+    "type": "state-equal",
+    "a": "rewind-before.json",
+    "b": "rewind-rewound.json"
+  },
+  {
+    "id": "rewind-undone",
+    "says": "with Rewind, undo reports 5 undone",
+    "type": "transcript",
+    "phase": "rewind-undo",
+    "path": "results.0.output.undone",
+    "equals": 5
+  }
+]

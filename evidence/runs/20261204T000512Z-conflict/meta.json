@@ -1,0 +1,15 @@
+{
+  "scenario": "conflict",
+  "description": "A teammate edits an issue after the agent. Undo asks; the person keeps the teammate's edit.",
+  "startedAt": "2026-12-04T00:05:15.268Z",
+  "finishedAt": "2026-12-04T00:05:17.299Z",
+  "runtime": {
+    "server": "eve start (built apps/harness): real eve runtime, HTTP channel and Rewind extension",
+    "model": "scripted (apps/harness/agent/script.ts): replays tool calls, makes no decisions",
+    "linear": "Postgres simulator (packages/eve-rewind/extension/lib/simulator.ts): logs every API write",
+    "eve": "1.7.0",
+    "node": "v24.23.0"
+  },
+  "fixtureSha256": "f59a8506748b184eb6967335a712d3621dbc1fc2764b8f462eee197baae01c63",
+  "reverify": "node scripts/reverify.ts evidence/runs/20261204T000512Z-conflict"
+}

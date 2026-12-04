@@ -1,0 +1,29 @@
+{
+  "name": "rewind-harness",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "A scripted test agent: the real eve runtime and Rewind, with a deterministic mock model and simulated Linear.",
+  "scripts": {
+    "build": "eve build",
+    "dev": "eve dev",
+    "eval": "eve eval",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@demilade/eve-rewind": "workspace:*",
+    "ai": "^7.0.172",
+    "eve": "1.7.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.x",
+    "@types/pg": "^8.15.6",
+    "just-bash": "^3.6.2",
+    "pg": "^8.23.1",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,8 @@
+Rewind evidence verifier: 20261204T000512Z-suite
+claims: 3
+
+PASS  tests-ran: the engine and policy tests ran  [ℹ tests 37]
+PASS  tests-pass: no engine or policy test failed  [ℹ fail 0]
+PASS  evals-pass: every eve eval passed  [Results: 10 passed (10 total)]
+
+all 3 claims hold
