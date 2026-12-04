@@ -193,6 +193,11 @@ LINEAR_API_KEY=... LINEAR_TEAM_KEY=RWD LINEAR_USERS="dana=me" pnpm seed --dry-ru
 
 Then run it without `--dry-run`, and set `LINEAR_API_KEY` for the agent.
 
+With `npx eve dev` running, open `/demo`: a chat with the agent beside the Rewind timeline for the
+same conversation, with approvals and questions as buttons. Set `SPRINT_OPS_USER` and
+`SPRINT_OPS_PASSWORD` to put it behind a login (required in production). Deploying it to Vercel:
+[docs/deploy.md](docs/deploy.md).
+
 ---
 
 ## Evals and evidence
@@ -270,6 +275,7 @@ packages/eve-rewind/   the extension and rewindPolicy() (tests in test/)
 apps/sprint-ops/       demo agent: Claude via AI Gateway, Linear or the simulator
 apps/harness/          scripted-model agent for evals and evidence
 apps/twin-plain/       the twin-run's control: same scripted agent, plain Linear tools, no Rewind
+apps/plain-ops/        the real-model control: sprint-ops' model and read tools, plain write tools, no Rewind
 scripts/               demo.ts, evidence.ts, reverify.ts, linear-live.ts, export-state.ts, seed-linear.ts, reset-sim.ts
 evidence/runs/         saved runs
 fixtures/sprint.json   the fictional demo team
