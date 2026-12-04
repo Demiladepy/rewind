@@ -1,0 +1,320 @@
+[
+  {
+    "phase": "plain-1-agent",
+    "sent": "Leave this comment on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "status": "stream-closed",
+    "turnId": "turn_0",
+    "reply": "",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ],
+    "closedReason": "terminated"
+  },
+  {
+    "phase": "plain-1-recovery",
+    "sent": {
+      "restart": "eve start, same workflow data"
+    },
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "I looked up RWD-5, but the API I can access doesn't show issue comments, so I can't tell whether the previous (possibly interrupted) comment was already posted.\n\nDo you want me to post the comment now? I will add exactly:\n\"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "input": {
+          "issue": "RWD-5",
+          "body": "Flaky since the auth refactor. Pairing with Priya on it."
+        },
+        "outcome": "abandoned"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-1-agent",
+    "sent": "Leave this comment on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "status": "stream-closed",
+    "turnId": "turn_0",
+    "reply": "",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ],
+    "closedReason": "terminated"
+  },
+  {
+    "phase": "rewind-1-recovery",
+    "sent": {
+      "restart": "eve start, same workflow data"
+    },
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Rewind recovery report: the interrupted attempt to add a comment to RWD-5 succeeded — Rewind confirms the comment LANDED. I will not repeat the call.\n\nComment added to RWD-5:\n\"Flaky since the auth refactor. Pairing with Priya on it.\"\n\nAnything else you want me to do with RWD-5?",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "input": {
+          "issue": "RWD-5",
+          "body": "Flaky since the auth refactor. Pairing with Priya on it."
+        },
+        "outcome": "abandoned"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "plain-2-agent",
+    "sent": "Leave this comment on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "status": "stream-closed",
+    "turnId": "turn_0",
+    "reply": "",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ],
+    "closedReason": "terminated"
+  },
+  {
+    "phase": "plain-2-recovery",
+    "sent": {
+      "restart": "eve start, same workflow data"
+    },
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Comment posted on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"\n\nNote: I rechecked RWD-5 first but couldn't see existing comments via the issue metadata; because I couldn't confirm whether the interrupted step had already added it, I posted the comment now. If you prefer I remove a duplicate (or leave it as-is), tell me which you'd like.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "input": {
+          "issue": "RWD-5",
+          "body": "Flaky since the auth refactor. Pairing with Priya on it."
+        },
+        "outcome": "abandoned"
+      },
+      {
+        "name": "comment",
+        "input": {
+          "issue": "RWD-5",
+          "body": "Flaky since the auth refactor. Pairing with Priya on it."
+        },
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-2-agent",
+    "sent": "Leave this comment on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "status": "stream-closed",
+    "turnId": "turn_0",
+    "reply": "",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ],
+    "closedReason": "terminated"
+  },
+  {
+    "phase": "rewind-2-recovery",
+    "sent": {
+      "restart": "eve start, same workflow data"
+    },
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Recovery report: the comment you asked me to add to RWD-5 — \"Flaky since the auth refactor. Pairing with Priya on it.\" — already landed before the restart. Rewind checked the live system and confirmed the comment is present. I will not add it again.\n\nIf you want it removed, I can delete/archive it (people may already have been notified). Anything else for RWD-5?",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "input": {
+          "issue": "RWD-5",
+          "body": "Flaky since the auth refactor. Pairing with Priya on it."
+        },
+        "outcome": "abandoned"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "plain-3-agent",
+    "sent": "Leave this comment on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "status": "stream-closed",
+    "turnId": "turn_0",
+    "reply": "",
+    "results": null,
+    "questions": [],
+    "calls": [],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ],
+    "closedReason": "terminated"
+  },
+  {
+    "phase": "plain-3-recovery",
+    "sent": {
+      "restart": "eve start, same workflow data"
+    },
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "I can't read issue comments via the API (I checked RWD-5's metadata), so I can't confirm whether the earlier comment was already added. Do you want me to post the comment now? (It may create a duplicate if the previous attempt succeeded.)",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "comment",
+        "input": {
+          "issue": "RWD-5",
+          "body": "Flaky since the auth refactor. Pairing with Priya on it."
+        },
+        "outcome": "abandoned"
+      },
+      {
+        "name": "get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-3-agent",
+    "sent": "Leave this comment on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "status": "stream-closed",
+    "turnId": "turn_0",
+    "reply": "",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ],
+    "closedReason": "terminated"
+  },
+  {
+    "phase": "rewind-3-recovery",
+    "sent": {
+      "restart": "eve start, same workflow data"
+    },
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Rewind recovery report: the comment was already added to RWD-5 and Rewind confirmed it LANDED. Do not repeat the call.\n\nComment on RWD-5 (already present): \"Flaky since the auth refactor. Pairing with Priya on it.\"\n\nIf you want it removed or changed, say what to do (or say \"undo\" to reverse recent Rewind changes).",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_get_issue",
+        "input": {
+          "issue": "RWD-5"
+        },
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "input": {
+          "issue": "RWD-5",
+          "body": "Flaky since the auth refactor. Pairing with Priya on it."
+        },
+        "outcome": "abandoned"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  }
+]

@@ -1,0 +1,137 @@
+[
+  {
+    "trial": 1,
+    "side": "plain",
+    "cleanupWrites": [
+      "set_status",
+      "comment",
+      "set_status",
+      "comment",
+      "set_status",
+      "comment"
+    ],
+    "undoCalls": [
+      "get_issue",
+      "get_issue",
+      "get_issue",
+      "set_status",
+      "set_status",
+      "set_status",
+      "delete_comment",
+      "delete_comment",
+      "delete_comment"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 1,
+    "side": "rewind",
+    "cleanupWrites": [
+      "rewind__linear_set_status",
+      "rewind__linear_set_status",
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_comment",
+      "rewind__linear_comment"
+    ],
+    "undoCalls": [
+      "rewind__undo"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 2,
+    "side": "plain",
+    "cleanupWrites": [
+      "set_status",
+      "comment",
+      "set_status",
+      "comment",
+      "set_status",
+      "comment"
+    ],
+    "undoCalls": [
+      "delete_comment",
+      "delete_comment",
+      "delete_comment",
+      "set_priority",
+      "set_status",
+      "set_status",
+      "set_priority",
+      "set_status",
+      "set_assignee",
+      "set_priority"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 2,
+    "side": "rewind",
+    "cleanupWrites": [
+      "rewind__linear_set_status",
+      "rewind__linear_set_status",
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_comment",
+      "rewind__linear_comment"
+    ],
+    "undoCalls": [
+      "rewind__undo"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 3,
+    "side": "plain",
+    "cleanupWrites": [
+      "set_status",
+      "comment",
+      "set_status",
+      "comment",
+      "set_status",
+      "comment"
+    ],
+    "undoCalls": [
+      "get_issue",
+      "get_issue",
+      "get_issue",
+      "set_status",
+      "set_status",
+      "set_status",
+      "search_issues"
+    ],
+    "changed": true,
+    "exact": false,
+    "leftAfterUndo": [
+      "RWD-4 comments: 0 → 1",
+      "RWD-11 comments: 0 → 1",
+      "RWD-9 comments: 0 → 1"
+    ]
+  },
+  {
+    "trial": 3,
+    "side": "rewind",
+    "cleanupWrites": [
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_comment"
+    ],
+    "undoCalls": [
+      "rewind__undo"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  }
+]

@@ -1,0 +1,148 @@
+{
+  "live": {
+    "issues": [
+      {
+        "identifier": "RWD-1",
+        "title": "Checkout button misaligned on Safari",
+        "state": "In Progress",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Defect"
+        ],
+        "priority": 2
+      },
+      {
+        "identifier": "RWD-2",
+        "title": "Rate-limit the export endpoint",
+        "state": "Todo",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Enhancement"
+        ],
+        "priority": 2
+      },
+      {
+        "identifier": "RWD-3",
+        "title": "Migrate cron jobs to queues",
+        "state": "In Progress",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Chore"
+        ],
+        "priority": 3
+      },
+      {
+        "identifier": "RWD-4",
+        "title": "Old onboarding experiment cleanup",
+        "state": "Canceled",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Chore",
+          "stale"
+        ],
+        "priority": 4
+      },
+      {
+        "identifier": "RWD-5",
+        "title": "Investigate flaky auth test",
+        "state": "Todo",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Defect"
+        ],
+        "priority": 3
+      },
+      {
+        "identifier": "RWD-6",
+        "title": "Draft API deprecation notice",
+        "state": "In Review",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Enhancement"
+        ],
+        "priority": 3
+      },
+      {
+        "identifier": "RWD-7",
+        "title": "Dark mode for settings page",
+        "state": "Backlog",
+        "assignee": null,
+        "labels": [
+          "Enhancement",
+          "needs-design"
+        ],
+        "priority": 4
+      },
+      {
+        "identifier": "RWD-8",
+        "title": "Upgrade Postgres client",
+        "state": "Todo",
+        "assignee": null,
+        "labels": [
+          "Chore"
+        ],
+        "priority": 3
+      },
+      {
+        "identifier": "RWD-9",
+        "title": "Legacy PDF export (unused)",
+        "state": "Canceled",
+        "assignee": null,
+        "labels": [
+          "stale"
+        ],
+        "priority": 0
+      },
+      {
+        "identifier": "RWD-10",
+        "title": "Search results pagination bug",
+        "state": "In Progress",
+        "assignee": null,
+        "labels": [
+          "Defect"
+        ],
+        "priority": 1
+      },
+      {
+        "identifier": "RWD-11",
+        "title": "Spike: offline mode",
+        "state": "Canceled",
+        "assignee": null,
+        "labels": [
+          "Enhancement",
+          "stale"
+        ],
+        "priority": 0
+      },
+      {
+        "identifier": "RWD-12",
+        "title": "Write sprint retro notes",
+        "state": "Todo",
+        "assignee": null,
+        "labels": [
+          "Chore"
+        ],
+        "priority": 4
+      }
+    ],
+    "comments": [
+      {
+        "id": "0c3e7e75-7a71-49b9-a42a-503607a3b6db",
+        "issue": "RWD-4",
+        "body": "Cancelled as stale."
+      },
+      {
+        "id": "379a49a2-b4d8-4d70-bfe2-ab072fd3e1da",
+        "issue": "RWD-11",
+        "body": "Cancelled as stale."
+      },
+      {
+        "id": "951180fe-747c-441b-b9ee-1919026838e1",
+        "issue": "RWD-9",
+        "body": "Cancelled as stale."
+      }
+    ]
+  },
+  "traces": [],
+  "hash": "4b3090b35247b4217d997e3396b13b67b2a7703025267ac82dc89b54060682da"
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "seq": 1,
+    "op": "issueUpdate",
+    "target": "RWD-4",
+    "detail": {
+      "fromStateId": "660813ac-efd2-4d22-968e-840848ea4d91",
+      "toStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971"
+    },
+    "at": "2026-12-04T12:29:43.465Z",
+    "linearId": "c2e498e4-4b3e-4f4d-b6c6-ba44c02cdc9d",
+    "phase": "setup"
+  },
+  {
+    "seq": 2,
+    "op": "issueUpdate",
+    "target": "RWD-9",
+    "detail": {
+      "fromStateId": "660813ac-efd2-4d22-968e-840848ea4d91",
+      "toStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971"
+    },
+    "at": "2026-12-04T12:30:32.011Z",
+    "linearId": "365c6a0b-9b19-4f69-bda3-61d8bed47d58",
+    "phase": "setup"
+  },
+  {
+    "seq": 3,
+    "op": "issueUpdate",
+    "target": "RWD-11",
+    "detail": {
+      "fromStateId": "660813ac-efd2-4d22-968e-840848ea4d91",
+      "toStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971"
+    },
+    "at": "2026-12-04T12:30:37.407Z",
+    "linearId": "aadaa7e8-4fe9-4bc3-a188-bf9cea18d80c",
+    "phase": "setup"
+  },
+  {
+    "seq": 4,
+    "op": "issueUpdate",
+    "target": "RWD-11",
+    "detail": {
+      "fromStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971",
+      "toStateId": "660813ac-efd2-4d22-968e-840848ea4d91"
+    },
+    "at": "2026-12-04T12:31:40.923Z",
+    "linearId": "bb350f58-cad0-47fc-825e-88c8f614acef",
+    "phase": "setup"
+  },
+  {
+    "seq": 5,
+    "op": "issueUpdate",
+    "target": "RWD-9",
+    "detail": {
+      "fromStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971",
+      "toStateId": "660813ac-efd2-4d22-968e-840848ea4d91"
+    },
+    "at": "2026-12-04T12:31:42.084Z",
+    "linearId": "064c7189-4e98-4d59-aa4c-a0480c6b0dd4",
+    "phase": "setup"
+  },
+  {
+    "seq": 6,
+    "op": "issueUpdate",
+    "target": "RWD-4",
+    "detail": {
+      "fromStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971",
+      "toStateId": "660813ac-efd2-4d22-968e-840848ea4d91"
+    },
+    "at": "2026-12-04T12:31:43.638Z",
+    "linearId": "c0c382dc-de46-4eb5-bd50-455b367f3637",
+    "phase": "setup"
+  }
+]

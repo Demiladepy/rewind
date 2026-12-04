@@ -33,7 +33,12 @@ Vercel or the eve team.
    it was told records the old values. After the same crash, the plain agent posts the comment
    twice; with Rewind, once. [Undo twin](evidence/runs/20261204T092319Z-linear-twin-undo/verifier.txt) ·
    [crash twin](evidence/runs/20261204T092319Z-linear-twin-crash/verifier.txt).
-7. **Every claim is re-checkable.** `pnpm reverify` re-derives all 124 claims from the saved files with
+7. **With a real model too.** gpt-5-mini (see why below) on real Linear, with and without Rewind, 3
+   trials a side. After the crash, with Rewind the model knew the comment had landed in 3 of 3
+   trials; without, it posted a duplicate in 1 and, in the other 2, could not tell and asked the person.
+   Asked to undo a cleanup: exact in 3 of 3 with Rewind (one `rewind__undo` call each), 2 of 3 without.
+   [Crash](evidence/runs/20261204T121154Z-linear-model-crash/outcomes.json) · [undo](evidence/runs/20261204T121154Z-linear-model-undo/outcomes.json).
+8. **Every claim is re-checkable.** `pnpm reverify` re-derives all 202 claims from the saved files with
    no model, no database, no network and no Rewind code.
 
 ![The Rewind timeline after the demo: a bulk change and its undo, a kept teammate edit, an irreversible email, and a write recovered after a restart](docs/timeline.png)
@@ -220,6 +225,27 @@ pnpm reverify
 | [twin-undo](evidence/runs/20261204T092319Z-linear-twin-undo) | same bad turn with plain tools and with Rewind: plain undo restores 0 of 4 field changes (deletes the comment); Rewind restores all 5, hash equal | 11/11 |
 | [twin-crash](evidence/runs/20261204T092319Z-linear-twin-crash) | same crash with a plain comment tool and with Rewind: 2 comments vs 1 | 10/10 |
 
+**With a real model, against real Linear** (`node scripts/evidence.ts --linear model-undo model-crash`).
+`apps/sprint-ops` (Rewind) against `apps/plain-ops`: the same model, the same read tools with the same
+output, the same messages and follow-ups, instructions that differ only in the Rewind parts, and plain
+write tools. Trials alternate sides; each starts from the seeded team and an empty eve workflow store.
+
+The model is `openai/gpt-5-mini`, not Claude: on AI Gateway's free tier no Claude model is available
+(checked 2026-12-04), and its 5-requests-a-minute limit is why calls are paced
+(`apps/sprint-ops/lib/model.ts`). A real model differs from trial to trial, so these claims record what
+each trial did, and every trial is kept. `outcomes.json` in each run lists, per trial, the calls made
+and every field or comment that differed afterwards; `transcript.json` has each call's input.
+
+| Run | Without Rewind | With Rewind | Claims |
+|---|---|---|---|
+| [crash](evidence/runs/20261204T121154Z-linear-model-crash): "Leave this comment on RWD-5: …"; the server exits right after Linear accepts it, restarts, and eve tells the model the call may or may not have run | 1 of 3 posted it again (RWD-5 ends with 2 comments). 2 of 3 said they could not see comments, so could not tell, and asked the person | 3 of 3 relayed Rewind's report that it had landed and did not post again | 30/30 |
+| [undo](evidence/runs/20261204T121154Z-linear-model-undo): "Cancel every issue labelled stale and leave a one-line comment on each", then "Undo all of that, please. Put those issues back exactly as they were." | 3 of 3 made the 6 changes. 2 of 3 came back exactly: the model had read the old statuses first and deleted its comments by id. In 1, the 3 comments stayed | 3 of 3 made the 6 changes and came back exactly, each with one `rewind__undo` call | 48/48 |
+
+Two earlier attempts at these runs were withdrawn before this one: the run's stream reader counted lines
+replayed after eve's 60-second stream lease as new, so a running turn could look finished. The reader
+now skips replayed lines, and a trial stops if a new message ends on the previous turn
+(commit `eb27972`).
+
 **Against the simulator** (deterministic, logs every API call including comments):
 
 | Run | What happened | Claims |
@@ -245,11 +271,12 @@ mock. On real Linear, the API log is Linear's own issue history, read back by th
 journal. The twin's control is `apps/twin-plain`: the same runtime and script, plain write tools that
 return what Linear's mutations return, and no Rewind.
 
-**What they do not show.** How a real model behaves with Rewind. In the twin crash, the script repeats
-the call after eve's "may or may not have taken effect" notice; a careful model might check first (that
-check is what Rewind does in code). A careful plain agent could also read each issue before writing
-and keep the old values; the twin's plain tools don't. Resend, Slack and the explainer's own summaries
-(it needs a real model) are not in these runs. Small, deterministic sets: "no failures seen", not
+**What the scripted runs do not show.** How a real model behaves; the real-model runs above cover two
+flows with one model. In the twin crash, the script repeats the call after eve's "may or may not have
+taken effect" notice; the real model repeated it in 1 of 3 trials and asked the person in 2. A careful
+plain agent can also read each issue before writing and keep the old values; the twin's script
+doesn't, and the real model did, undoing exactly in 2 of 3 trials. Slack, Claude models and the explainer's own summaries are not in these
+runs. Small, deterministic sets: "no failures seen", not
 "never fails".
 
 ---
@@ -263,8 +290,12 @@ and keep the old values; the twin's plain tools don't. Resend, Slack and the exp
   idempotency key.)
 - Undo of a created issue archives it; Linear keeps it in history.
 - The blast-radius limit (default 10 writes per turn) is a setting, not a measured safe value.
-- Tested end to end against real Linear (one demo team, one member, see above). Resend, Slack and a
-  hosted Postgres are not yet tested end to end.
+- Tested end to end against real Linear (one demo team, one member, see above). Slack and a hosted
+  Postgres are not yet tested end to end. Resend was checked by hand on 2026-12-04, outside a saved
+  run: the adapter delivered to Resend's test inbox, and a second send with the same key returned the
+  same message id.
+- The real-model runs use one model (gpt-5-mini) and 3 trials per side per flow: a sign of
+  behaviour, not a rate. They have not been run with Claude.
 - Undo compares values, not authors: any later change, by a person or an automation, counts as someone
   else's edit, and undo asks before touching it.
 

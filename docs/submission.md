@@ -52,7 +52,8 @@ Agents make changes. Rewind makes them undoable.
 - irreversible actions (email) need a person; unknown tools fail closed
 - after a crash mid-write, tells the agent what actually landed, so nothing runs twice
 
-Tested on a real Linear workspace. 124 claims you can re-check with one command.
+Tested on a real Linear workspace, with a scripted model and a real one. 202 claims you can re-check
+with one command.
 
 Built for the eve Builder Challenge.
 <repo url>
@@ -103,6 +104,8 @@ Do not open the PR before a maintainer agrees.
 - [ ] Publish `@demilade/eve-rewind` to npm, or say in the README that it installs from the repo.
 - [ ] Hosted demo: Vercel project for `apps/sprint-ops`, hosted Postgres, `REWIND_TIMELINE_CODE` set,
       access code in the submission notes only.
-- [ ] Check the model id `anthropic/claude-opus-5.5` against AI Gateway.
+- [x] Check the model id `anthropic/claude-opus-5.5` against AI Gateway (exists; not on the free tier).
+- [ ] With Gateway credit: re-run `model-undo model-crash` with Claude (build without
+      `SPRINT_OPS_MODEL`) and add the runs to the README beside the gpt-5-mini ones.
 - [ ] Record the video; put the link at the top of the README.
 - [ ] Re-run `pnpm reverify` on a clean clone.

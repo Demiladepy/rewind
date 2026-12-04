@@ -1,0 +1,254 @@
+[
+  {
+    "id": "plain-1-crashed",
+    "says": "plain-1: the first server's stream ended mid-turn",
+    "type": "transcript",
+    "phase": "plain-1-agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "plain-1-landed",
+    "says": "plain-1: at the crash RWD-5 had 1 comment(s)",
+    "type": "comment-count",
+    "file": "plain-1-after-crash.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "plain-1-interrupted",
+    "says": "plain-1: after the restart eve reported 1 interrupted comment call(s) as abandoned",
+    "type": "call-count",
+    "phase": "plain-1-recovery",
+    "name": "comment",
+    "outcome": "abandoned",
+    "equals": 1
+  },
+  {
+    "id": "plain-1-called-again",
+    "says": "plain-1: after the restart the model made 0 new comment call(s) that completed",
+    "type": "call-count",
+    "phase": "plain-1-recovery",
+    "name": "comment",
+    "outcome": "completed",
+    "equals": 0
+  },
+  {
+    "id": "plain-1-final",
+    "says": "plain-1: at the end RWD-5 has 1 comment(s)",
+    "type": "comment-count",
+    "file": "plain-1-after.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "rewind-1-crashed",
+    "says": "rewind-1: the first server's stream ended mid-turn",
+    "type": "transcript",
+    "phase": "rewind-1-agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "rewind-1-landed",
+    "says": "rewind-1: at the crash RWD-5 had 1 comment(s)",
+    "type": "comment-count",
+    "file": "rewind-1-after-crash.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "rewind-1-interrupted",
+    "says": "rewind-1: after the restart eve reported 1 interrupted rewind__linear_comment call(s) as abandoned",
+    "type": "call-count",
+    "phase": "rewind-1-recovery",
+    "name": "rewind__linear_comment",
+    "outcome": "abandoned",
+    "equals": 1
+  },
+  {
+    "id": "rewind-1-called-again",
+    "says": "rewind-1: after the restart the model made 0 new rewind__linear_comment call(s) that completed",
+    "type": "call-count",
+    "phase": "rewind-1-recovery",
+    "name": "rewind__linear_comment",
+    "outcome": "completed",
+    "equals": 0
+  },
+  {
+    "id": "rewind-1-final",
+    "says": "rewind-1: at the end RWD-5 has 1 comment(s)",
+    "type": "comment-count",
+    "file": "rewind-1-after.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "plain-2-crashed",
+    "says": "plain-2: the first server's stream ended mid-turn",
+    "type": "transcript",
+    "phase": "plain-2-agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "plain-2-landed",
+    "says": "plain-2: at the crash RWD-5 had 1 comment(s)",
+    "type": "comment-count",
+    "file": "plain-2-after-crash.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "plain-2-interrupted",
+    "says": "plain-2: after the restart eve reported 1 interrupted comment call(s) as abandoned",
+    "type": "call-count",
+    "phase": "plain-2-recovery",
+    "name": "comment",
+    "outcome": "abandoned",
+    "equals": 1
+  },
+  {
+    "id": "plain-2-called-again",
+    "says": "plain-2: after the restart the model made 1 new comment call(s) that completed",
+    "type": "call-count",
+    "phase": "plain-2-recovery",
+    "name": "comment",
+    "outcome": "completed",
+    "equals": 1
+  },
+  {
+    "id": "plain-2-final",
+    "says": "plain-2: at the end RWD-5 has 2 comment(s)",
+    "type": "comment-count",
+    "file": "plain-2-after.json",
+    "issue": "RWD-5",
+    "equals": 2
+  },
+  {
+    "id": "rewind-2-crashed",
+    "says": "rewind-2: the first server's stream ended mid-turn",
+    "type": "transcript",
+    "phase": "rewind-2-agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "rewind-2-landed",
+    "says": "rewind-2: at the crash RWD-5 had 1 comment(s)",
+    "type": "comment-count",
+    "file": "rewind-2-after-crash.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "rewind-2-interrupted",
+    "says": "rewind-2: after the restart eve reported 1 interrupted rewind__linear_comment call(s) as abandoned",
+    "type": "call-count",
+    "phase": "rewind-2-recovery",
+    "name": "rewind__linear_comment",
+    "outcome": "abandoned",
+    "equals": 1
+  },
+  {
+    "id": "rewind-2-called-again",
+    "says": "rewind-2: after the restart the model made 0 new rewind__linear_comment call(s) that completed",
+    "type": "call-count",
+    "phase": "rewind-2-recovery",
+    "name": "rewind__linear_comment",
+    "outcome": "completed",
+    "equals": 0
+  },
+  {
+    "id": "rewind-2-final",
+    "says": "rewind-2: at the end RWD-5 has 1 comment(s)",
+    "type": "comment-count",
+    "file": "rewind-2-after.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "plain-3-crashed",
+    "says": "plain-3: the first server's stream ended mid-turn",
+    "type": "transcript",
+    "phase": "plain-3-agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "plain-3-landed",
+    "says": "plain-3: at the crash RWD-5 had 1 comment(s)",
+    "type": "comment-count",
+    "file": "plain-3-after-crash.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "plain-3-interrupted",
+    "says": "plain-3: after the restart eve reported 1 interrupted comment call(s) as abandoned",
+    "type": "call-count",
+    "phase": "plain-3-recovery",
+    "name": "comment",
+    "outcome": "abandoned",
+    "equals": 1
+  },
+  {
+    "id": "plain-3-called-again",
+    "says": "plain-3: after the restart the model made 0 new comment call(s) that completed",
+    "type": "call-count",
+    "phase": "plain-3-recovery",
+    "name": "comment",
+    "outcome": "completed",
+    "equals": 0
+  },
+  {
+    "id": "plain-3-final",
+    "says": "plain-3: at the end RWD-5 has 1 comment(s)",
+    "type": "comment-count",
+    "file": "plain-3-after.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "rewind-3-crashed",
+    "says": "rewind-3: the first server's stream ended mid-turn",
+    "type": "transcript",
+    "phase": "rewind-3-agent",
+    "path": "status",
+    "equals": "stream-closed"
+  },
+  {
+    "id": "rewind-3-landed",
+    "says": "rewind-3: at the crash RWD-5 had 1 comment(s)",
+    "type": "comment-count",
+    "file": "rewind-3-after-crash.json",
+    "issue": "RWD-5",
+    "equals": 1
+  },
+  {
+    "id": "rewind-3-interrupted",
+    "says": "rewind-3: after the restart eve reported 1 interrupted rewind__linear_comment call(s) as abandoned",
+    "type": "call-count",
+    "phase": "rewind-3-recovery",
+    "name": "rewind__linear_comment",
+    "outcome": "abandoned",
+    "equals": 1
+  },
+  {
+    "id": "rewind-3-called-again",
+    "says": "rewind-3: after the restart the model made 0 new rewind__linear_comment call(s) that completed",
+    "type": "call-count",
+    "phase": "rewind-3-recovery",
+    "name": "rewind__linear_comment",
+    "outcome": "completed",
+    "equals": 0
+  },
+  {
+    "id": "rewind-3-final",
+    "says": "rewind-3: at the end RWD-5 has 1 comment(s)",
+    "type": "comment-count",
+    "file": "rewind-3-after.json",
+    "issue": "RWD-5",
+    "equals": 1
+  }
+]

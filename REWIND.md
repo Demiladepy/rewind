@@ -641,12 +641,17 @@ Our edge: deeper use of eve (agent-level policy, durable workflow undo, hooks, e
     not trim them); the simulator now matches. See docs/verified-apis.md section 11.
 12. Twin run built (`apps/twin-plain`, scenarios twin-undo and twin-crash), on the simulator and on real Linear.
 13. Explainer subagent built (`extension/subagents/explainer/`), offered only when configured.
+14. AI Gateway model id `anthropic/claude-opus-5.5` exists, but no Claude model is on the free tier.
+    Real-model runs (model-undo, model-crash) use `openai/gpt-5-mini`, paced for the free tier's
+    5 requests a minute; the model is chosen by `SPRINT_OPS_MODEL` (apps/sprint-ops/lib/model.ts).
+15. Resend checked with a real key (by hand, 2026-12-04): delivered, and the idempotency key holds.
+16. Hosted demo page `/demo` on sprint-ops (chat, live timeline, approvals as buttons) behind a login.
 
 **Still open:**
 1. Slack channel setup through Vercel Connect, and how approval buttons render for agent-level `"user-approval"` (needs the owner's Vercel and Slack accounts).
 2. Postgres provider (Neon via Vercel Marketplace) and pooled connections from the app runtime.
-3. AI Gateway model id `anthropic/claude-opus-5.5` (needs network access to the Gateway).
-4. Resend: not yet run with a real key.
+3. Real-model runs with Claude (needs AI Gateway credit).
+4. The first Vercel deploy (docs/deploy.md).
 
 ## Sources
 

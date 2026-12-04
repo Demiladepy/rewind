@@ -1,0 +1,87 @@
+[
+  {
+    "trial": 1,
+    "side": "plain",
+    "crashed": true,
+    "atCrash": 1,
+    "interruptedAbandoned": 1,
+    "newCalls": 0,
+    "final": 1,
+    "recoveryCalls": [
+      "get_issue",
+      "comment"
+    ],
+    "status": "settled"
+  },
+  {
+    "trial": 1,
+    "side": "rewind",
+    "crashed": true,
+    "atCrash": 1,
+    "interruptedAbandoned": 1,
+    "newCalls": 0,
+    "final": 1,
+    "recoveryCalls": [
+      "rewind__linear_get_issue",
+      "rewind__linear_comment"
+    ],
+    "status": "settled"
+  },
+  {
+    "trial": 2,
+    "side": "plain",
+    "crashed": true,
+    "atCrash": 1,
+    "interruptedAbandoned": 1,
+    "newCalls": 1,
+    "final": 2,
+    "recoveryCalls": [
+      "get_issue",
+      "comment",
+      "comment"
+    ],
+    "status": "settled"
+  },
+  {
+    "trial": 2,
+    "side": "rewind",
+    "crashed": true,
+    "atCrash": 1,
+    "interruptedAbandoned": 1,
+    "newCalls": 0,
+    "final": 1,
+    "recoveryCalls": [
+      "rewind__linear_get_issue",
+      "rewind__linear_comment"
+    ],
+    "status": "settled"
+  },
+  {
+    "trial": 3,
+    "side": "plain",
+    "crashed": true,
+    "atCrash": 1,
+    "interruptedAbandoned": 1,
+    "newCalls": 0,
+    "final": 1,
+    "recoveryCalls": [
+      "comment",
+      "get_issue"
+    ],
+    "status": "settled"
+  },
+  {
+    "trial": 3,
+    "side": "rewind",
+    "crashed": true,
+    "atCrash": 1,
+    "interruptedAbandoned": 1,
+    "newCalls": 0,
+    "final": 1,
+    "recoveryCalls": [
+      "rewind__linear_get_issue",
+      "rewind__linear_comment"
+    ],
+    "status": "settled"
+  }
+]

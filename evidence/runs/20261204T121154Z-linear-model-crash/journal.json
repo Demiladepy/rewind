@@ -1,0 +1,18 @@
+[
+  {
+    "id": "a30465d7-4582-42d9-846d-284d615abd55",
+    "sessionId": "wrun_01M90GV61QM40KX70V6SG4STCH",
+    "turnId": "turn_0",
+    "callId": "call_zbbXiRHrUvH1lNihTlD1D4BP",
+    "tool": "rewind__linear_comment",
+    "class": "compensable",
+    "target": "RWD-5",
+    "summary": "RWD-5 comment added: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+    "status": "verified",
+    "resolvedBy": "recovery",
+    "isUndo": false,
+    "rewindOf": null,
+    "note": "A restart cut this off before its outcome was recorded. Rewind read the live system: it had landed, so it was not repeated.",
+    "createdAt": "2026-12-04T12:35:45.479Z"
+  }
+]
