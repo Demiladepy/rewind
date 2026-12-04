@@ -78,10 +78,17 @@ function startServer(app: string, env: Record<string, string>, args: string[], r
   return { child, ready, exited, stop, log: () => log };
 }
 
+/** Credentials for servers that require a login (sprint-ops): `Authorization` header value. */
+let authorization: string | null = null;
+export function useAuthorization(value: string | null) {
+  authorization = value;
+}
+const authHeader = (): Record<string, string> => (authorization ? { authorization } : {});
+
 export async function post(url: string, body?: unknown) {
   const res = await fetch(url, {
     method: "POST",
-    headers: body ? { "content-type": "application/json" } : {},
+    headers: { ...(body ? { "content-type": "application/json" } : {}), ...authHeader() },
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await res.text();
@@ -122,7 +129,7 @@ export async function untilTurn(base: string, sessionId: string, o: { skip?: num
   let closedReason: string | undefined;
   let endedTurn: string | null = null;
   try {
-    const res = await fetch(`${base}/eve/v1/session/${sessionId}/stream`, { signal: ctrl.signal });
+    const res = await fetch(`${base}/eve/v1/session/${sessionId}/stream`, { signal: ctrl.signal, headers: authHeader() });
     if (!res.ok) throw new Error(`stream ${res.status}: ${await res.text()}`);
     const reader = res.body!.getReader();
     const dec = new TextDecoder();

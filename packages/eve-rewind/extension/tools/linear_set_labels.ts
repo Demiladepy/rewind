@@ -5,7 +5,7 @@ import { callRef, deps, resolveLabels } from "../lib/runtime.ts";
 import { writeIssueFields } from "../lib/write.ts";
 
 export default defineTool({
-  description: "Replace an issue's full label set. Reversible. Labels in one group are exclusive; if Linear keeps a different set than requested, Rewind reports drift.",
+  description: "Replace an issue's full label set. Reversible. Labels in one group are exclusive: Linear rejects two from the same group. If Linear ends up holding a different set than requested, Rewind reports drift.",
   inputSchema: z.object({
     issue: z.string().describe("Identifier like ENG-12"),
     labels: z.array(z.string()).describe("The complete label set, by name"),

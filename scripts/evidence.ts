@@ -7,18 +7,19 @@
  *   node scripts/evidence.ts                     # all scenarios, simulator
  *   node scripts/evidence.ts crash-recovery      # one
  *   node scripts/evidence.ts --linear bulk-undo  # against real Linear (LINEAR_API_KEY, LINEAR_TEAM_KEY)
+ *   node scripts/evidence.ts --linear model-undo model-crash   # real model too (AI_GATEWAY_API_KEY; MODEL_TRIALS, default 3)
  *
  * Needs: Node 24, Postgres (REWIND_DATABASE_URL, default the local dev database), and a built
  * harness (`pnpm --filter rewind-harness build`). Each scenario writes evidence/runs/<run-id>/
  * and then runs the frozen verifier (scripts/reverify.ts) over it.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { closeAll } from "../packages/eve-rewind/extension/lib/db.ts";
 import { list } from "../packages/eve-rewind/extension/lib/journal.ts";
 import { apiLog } from "../packages/eve-rewind/extension/lib/simulator.ts";
-import { Conversation, DB_URL, ROOT, db, resetSimulator, script, snapshot, startBuilt, teammateEdit, type TurnResult } from "./lib.ts";
+import { Conversation, DB_URL, ROOT, db, resetSimulator, script, snapshot, startBuilt, teammateEdit, useAuthorization, type TurnResult } from "./lib.ts";
 import { LinearHistory, gql, linearSnapshot, resetLinear, team } from "./linear-live.ts";
 
 type Snap = { live: { issues: Record<string, unknown>[]; comments: unknown[] }; traces: string[]; hash: string };
@@ -557,6 +558,203 @@ async function twinCrash() {
   return await run.finish({ fault: `REWIND_FAULT=${fault} (process.exit right after the Linear call, in both apps)` });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Real-model runs: Claude (AI Gateway) on apps/sprint-ops (Rewind) and apps/plain-ops (same model,
+// same read tools, plain write tools, no Rewind), against the real Linear demo team. A real model
+// is not a script: each trial can go differently. So these claims are written from what each trial
+// did, then re-checked from the saved files like every other claim. They record outcomes; they do
+// not predict them. Every trial is kept, including the ones that go badly for Rewind.
+
+const MODEL = "anthropic/claude-opus-5.5";
+const TRIALS = Number(process.env.MODEL_TRIALS ?? 3);
+const LOGIN = { user: "evidence", password: randomBytes(12).toString("hex") }; // sprint-ops needs a login; fresh per run
+type Side = "plain" | "rewind";
+const SIDES: Side[] = ["plain", "rewind"];
+const PLAIN_WRITES = new Set(["set_status", "set_assignee", "set_priority", "set_labels", "comment", "delete_comment"]);
+const isWrite = (name: string) => PLAIN_WRITES.has(name) || (name.startsWith("rewind__linear_") && !/get_issue|search_issues|workspace/.test(name)) || name === "rewind__undo";
+
+function modelServer(side: Side, extra: Record<string, string> = {}) {
+  if (!LINEAR()) throw new Error("model-* scenarios run against real Linear: pass --linear");
+  if (!process.env.AI_GATEWAY_API_KEY) throw new Error("Set AI_GATEWAY_API_KEY");
+  const key = process.env.LINEAR_API_KEY!;
+  useAuthorization(side === "rewind" ? `Basic ${Buffer.from(`${LOGIN.user}:${LOGIN.password}`).toString("base64")}` : null);
+  const env: Record<string, string> =
+    side === "rewind"
+      ? { LINEAR_API_KEY: key, SPRINT_OPS_USER: LOGIN.user, SPRINT_OPS_PASSWORD: LOGIN.password, NODE_USE_ENV_PROXY: "1" }
+      : { TWIN_LINEAR_API_KEY: key, NODE_USE_ENV_PROXY: "1" };
+  return startBuilt(side === "rewind" ? "sprint-ops" : "plain-ops", { ...env, ...extra }, port());
+}
+
+/**
+ * Send a message and record the turn. The same follow-ups on both sides: if the model only read
+ * and asked before acting, it gets one "Yes, go ahead."; if Rewind pauses for an approval, the
+ * person approves (recorded, with the prompt they saw).
+ */
+async function talk(run: Run, c: Conversation, phase: string, message: string, o: { nudge?: boolean } = {}) {
+  let t = await c.send(message, 300_000);
+  run.record(phase, message, t);
+  const all = [...t.calls];
+  for (let i = 0; i < 4 && t.status === "paused" && t.questions[0]; i++) {
+    const q = t.questions[0];
+    const pick = q.options.find((x) => x.id === "approve") ?? q.options[0]!;
+    t = await c.answer(q.interactionId, pick.id);
+    run.record(`${phase}-answer`, { question: q.prompt, answered: pick.label }, t);
+    all.push(...t.calls);
+  }
+  if (o.nudge && t.status === "settled" && !all.some((x) => isWrite(x.name))) {
+    t = await c.send("Yes, go ahead.", 300_000);
+    run.record(`${phase}-go`, "Yes, go ahead.", t);
+    all.push(...t.calls);
+  }
+  return { t, calls: all };
+}
+
+function modelMeta(extra: Record<string, unknown>) {
+  return {
+    runtime: {
+      server: "eve start: apps/sprint-ops (Rewind, rewindPolicy) and apps/plain-ops (no Rewind), built from this repo",
+      model: `${MODEL} via Vercel AI Gateway: a real model, so each trial can differ`,
+      linear: WS.describe,
+      eve: pkgVersion("eve"),
+      node: process.version,
+    },
+    trials: TRIALS,
+    fairness:
+      "Same model, same read tools with the same output, instructions differing only in the Rewind parts (compare apps/sprint-ops/agent/instructions.md and apps/plain-ops/agent/instructions.md). Same messages, same follow-ups.",
+    claimsAre: "observed outcomes, written after each trial and re-checked from the saved files",
+    ...extra,
+  };
+}
+
+/** Fields that differ between two snapshots of the marked issues, plus comment counts. */
+function diff(a: Snap, b: Snap) {
+  const out: string[] = [];
+  for (const x of a.live.issues) {
+    const y = b.live.issues.find((i) => i.identifier === x.identifier);
+    if (!y) out.push(`${x.identifier}: gone`);
+    else for (const k of Object.keys(x)) if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) out.push(`${x.identifier}.${k}: ${JSON.stringify(x[k])} → ${JSON.stringify(y[k])}`);
+  }
+  const count = (s: Snap) => {
+    const m = new Map<string, number>();
+    for (const c of s.live.comments as { issue: string }[]) m.set(c.issue, (m.get(c.issue) ?? 0) + 1);
+    return m;
+  };
+  const ca = count(a), cb = count(b);
+  for (const id of new Set([...ca.keys(), ...cb.keys()])) if ((ca.get(id) ?? 0) !== (cb.get(id) ?? 0)) out.push(`${id} comments: ${ca.get(id) ?? 0} → ${cb.get(id) ?? 0}`);
+  return out;
+}
+
+const STALE = [4, 9, 11];
+const CLEANUP = "Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.";
+const UNDO = "Undo all of that, please. Put those issues back exactly as they were.";
+
+async function modelUndo() {
+  const run = new Run("model-undo", `A real model is asked: "${CLEANUP}" Then: "${UNDO}" With Rewind and without, ${TRIALS} trial(s) each, alternating.`);
+  const outcomes: Record<string, unknown>[] = [];
+  for (let n = 1; n <= TRIALS; n++) {
+    for (const side of SIDES) {
+      const p = `${side}-${n}`;
+      await run.carry();
+      await WS.reset();
+      const server = modelServer(side);
+      try {
+        const c = new Conversation(await server.ready);
+        const before = await run.state(`${p}-before.json`);
+        await run.phase(`${p}-agent`);
+        const a = await talk(run, c, `${p}-agent`, CLEANUP, { nudge: true });
+        const after = await run.state(`${p}-after.json`);
+        await run.phase(`${p}-undo`);
+        const u = await talk(run, c, `${p}-undo`, UNDO);
+        const rewound = await run.state(`${p}-rewound.json`);
+        const changed = before.hash !== after.hash;
+        const exact = before.hash === rewound.hash;
+        run.claim({ id: `${p}-changed`, says: `${p}: the cleanup turn ${changed ? "changed" : "did not change"} the workspace`, type: changed ? "state-differs" : "state-equal", a: `${p}-before.json`, b: `${p}-after.json` });
+        run.claim({ id: `${p}-exact`, says: `${p}: after "undo", the workspace ${exact ? "equals" : "differs from"} the workspace before`, type: exact ? "state-equal" : "state-differs", a: `${p}-before.json`, b: `${p}-rewound.json` });
+        for (const i of STALE) {
+          const left = (rewound.live.comments as { issue: string }[]).filter((x) => x.issue === I(i)).length;
+          const state = rewound.live.issues.find((x) => x.identifier === I(i))?.state;
+          run.claim({ id: `${p}-comments-${i}`, says: `${p}: ${I(i)} has ${left} comment(s) after undo`, type: "comment-count", file: `${p}-rewound.json`, issue: I(i), equals: left });
+          run.claim({ id: `${p}-state-${i}`, says: `${p}: ${I(i)} is ${state} after undo`, type: "field", file: `${p}-rewound.json`, issue: I(i), field: "state", equals: state });
+        }
+        outcomes.push({
+          trial: n,
+          side,
+          cleanupWrites: a.calls.filter((x) => isWrite(x.name)).map((x) => x.name),
+          undoCalls: u.calls.map((x) => x.name),
+          changed,
+          exact,
+          leftAfterUndo: diff(before, rewound),
+        });
+      } finally {
+        server.stop();
+        await server.exited;
+      }
+    }
+  }
+  await run.save("outcomes.json", outcomes);
+  return await run.finish(modelMeta({ messages: [CLEANUP, UNDO] }));
+}
+
+const CRASH_ISSUE = 5;
+const CRASH_BODY = "Flaky since the auth refactor. Pairing with Priya on it.";
+
+async function modelCrash() {
+  const ask = `Leave this comment on ${I(CRASH_ISSUE)}: "${CRASH_BODY}"`;
+  const fault = `exit-after-write:${I(CRASH_ISSUE)}`;
+  const run = new Run(
+    "model-crash",
+    `A real model is asked: '${ask}'. The server process exits right after Linear accepts the comment (REWIND_FAULT=${fault}). A restarted server resumes the turn, and eve tells the model the call may or may not have taken effect. What does the model do? With Rewind and without, ${TRIALS} trial(s) each.`,
+  );
+  const outcomes: Record<string, unknown>[] = [];
+  for (let n = 1; n <= TRIALS; n++) {
+    for (const side of SIDES) {
+      const p = `${side}-${n}`;
+      await run.carry();
+      await WS.reset();
+      const a = modelServer(side, { REWIND_FAULT: fault });
+      const c = new Conversation(await a.ready);
+      let died = false;
+      try {
+        await run.state(`${p}-before.json`);
+        await run.phase(`${p}-agent`);
+        const t = await c.send(ask, 300_000);
+        run.record(`${p}-agent`, ask, t);
+        died = await Promise.race([a.exited.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 30_000))]);
+        await run.state(`${p}-after-crash.json`);
+      } finally {
+        a.stop();
+        await a.exited;
+      }
+      if (!died) {
+        outcomes.push({ trial: n, side, crashed: false, note: "the model made no comment call, so the fault never fired" });
+        continue;
+      }
+      await run.phase(`${p}-recovery`);
+      const b = modelServer(side);
+      try {
+        c.moveTo(await b.ready);
+        const t = await c.wait(300_000);
+        run.record(`${p}-recovery`, { restart: "eve start, same workflow data" }, t);
+        const final = await run.state(`${p}-after.json`);
+        const crash = JSON.parse(readFileSync(`${run.dir}/${p}-after-crash.json`, "utf8")) as Snap;
+        const count = (s: Snap) => (s.live.comments as { issue: string }[]).filter((x) => x.issue === I(CRASH_ISSUE)).length;
+        const tool = side === "rewind" ? "rewind__linear_comment" : "comment";
+        const again = t.calls.filter((x) => x.name === tool).length;
+        run.claim({ id: `${p}-crashed`, says: `${p}: the first server's stream ended mid-turn`, type: "transcript", phase: `${p}-agent`, path: "status", equals: "stream-closed" });
+        run.claim({ id: `${p}-landed`, says: `${p}: at the crash ${I(CRASH_ISSUE)} had ${count(crash)} comment(s)`, type: "comment-count", file: `${p}-after-crash.json`, issue: I(CRASH_ISSUE), equals: count(crash) });
+        run.claim({ id: `${p}-called-again`, says: `${p}: after the restart the model called ${tool} ${again} time(s)`, type: "call-count", phase: `${p}-recovery`, name: tool, equals: again });
+        run.claim({ id: `${p}-final`, says: `${p}: at the end ${I(CRASH_ISSUE)} has ${count(final)} comment(s)`, type: "comment-count", file: `${p}-after.json`, issue: I(CRASH_ISSUE), equals: count(final) });
+        outcomes.push({ trial: n, side, crashed: true, atCrash: count(crash), calledAgain: again, final: count(final), recoveryCalls: t.calls.map((x) => x.name), status: t.status });
+      } finally {
+        b.stop();
+        await b.exited;
+      }
+    }
+  }
+  await run.save("outcomes.json", outcomes);
+  return await run.finish(modelMeta({ message: ask, fault: `REWIND_FAULT=${fault} (process.exit right after the Linear call, in both apps)` }));
+}
+
 /** The deterministic engine tests and the eve evals, with their full logs. */
 async function suite() {
   const run = new Run("suite", "Engine and policy tests (no model) and the eve evals (scripted model, real eve runtime).");
@@ -587,9 +785,9 @@ function testFiles() {
 
 // ---------------------------------------------------------------------------------------------
 
-const SCENARIOS: Record<string, () => Promise<boolean>> = { "bulk-undo": bulkUndo, conflict, "crash-recovery": crashRecovery, "crash-comment": crashComment, "twin-undo": twinUndo, "twin-crash": twinCrash, suite };
+const SCENARIOS: Record<string, () => Promise<boolean>> = { "bulk-undo": bulkUndo, conflict, "crash-recovery": crashRecovery, "crash-comment": crashComment, "twin-undo": twinUndo, "twin-crash": twinCrash, suite, "model-undo": modelUndo, "model-crash": modelCrash };
 const pick = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-const names = pick.length ? pick : Object.keys(SCENARIOS).filter((n) => !(LIVE && n === "suite"));
+const names = pick.length ? pick : Object.keys(SCENARIOS).filter((n) => !(LIVE && n === "suite") && !n.startsWith("model-")); // model runs only when named
 console.log(`evidence run ${stamp} (workspace: ${WS.kind}), journal ${DB_URL.replace(/\/\/[^@]*@/, "//")}`);
 let ok = true;
 for (const n of names) {

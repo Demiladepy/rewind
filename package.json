@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "pnpm --filter @demilade/eve-rewind build && pnpm --filter rewind-harness --filter rewind-twin-plain --filter sprint-ops build",
+    "build": "pnpm --filter @demilade/eve-rewind build && pnpm --filter rewind-harness --filter rewind-twin-plain --filter rewind-plain-ops --filter sprint-ops build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter @demilade/eve-rewind test",
     "eval": "pnpm --filter rewind-harness eval",

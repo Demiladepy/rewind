@@ -21,7 +21,8 @@ type Claim =
   | { id: string; says: string; type: "transcript"; phase: string; path: string; equals?: unknown; includes?: string }
   | { id: string; says: string; type: "log-includes"; file: string; text: string }
   | { id: string; says: string; type: "comment-count"; file: string; issue: string; equals: number }
-  | { id: string; says: string; type: "log-matches"; file: string; pattern: string };
+  | { id: string; says: string; type: "log-matches"; file: string; pattern: string }
+  | { id: string; says: string; type: "call-count"; phase: string; name: string; equals: number };
 
 const read = (dir: string, f: string) => JSON.parse(readFileSync(join(dir, f), "utf8"));
 const sha = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
@@ -75,6 +76,12 @@ function check(dir: string, c: Claim): { ok: boolean; got: string } {
     case "comment-count": {
       const n = (read(dir, c.file).live.comments as { issue: string }[]).filter((x) => x.issue === c.issue).length;
       return { ok: n === c.equals, got: `${n} comment(s)` };
+    }
+    case "call-count": {
+      // Tool calls the model made in a phase, by exact tool name.
+      const t = read(dir, "transcript.json") as { phase: string; calls?: { name: string }[] }[];
+      const n = t.filter((x) => x.phase === c.phase).flatMap((x) => x.calls ?? []).filter((x) => x.name === c.name).length;
+      return { ok: n === c.equals, got: `${n} call(s)` };
     }
     case "log-includes": {
       const text = readFileSync(join(dir, c.file), "utf8");

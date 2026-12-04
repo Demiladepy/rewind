@@ -5,7 +5,7 @@ import { deps } from "../lib/runtime.ts";
 
 export default defineTool({
   description:
-    "List the Linear workspace's teams, statuses, people, and labels. Read-only. Labels in the same group are exclusive: an issue keeps one label per group.",
+    "List the Linear workspace's teams, statuses, people, and labels. Read-only. Labels in the same group are exclusive: Linear rejects an update that sets two labels from one group.",
   inputSchema: z.object({}),
   async execute() {
     const d = await deps();
