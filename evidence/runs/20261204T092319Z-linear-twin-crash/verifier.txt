@@ -1,0 +1,15 @@
+Rewind evidence verifier: 20261204T092319Z-linear-twin-crash
+claims: 10
+
+PASS  same-start: both runs start from the same workspace state  [plain-before.json a0f690484a9c3b2b vs rewind-before.json a0f690484a9c3b2b]
+PASS  plain-crashed: plain: the stream died mid-turn  ["stream-closed"]
+PASS  plain-landed: plain: the comment had landed before the crash  [1 comment(s)]
+PASS  plain-resumed: plain: the resumed turn settled  ["settled"]
+PASS  plain-duplicate: plain: after recovery RWD-5 has the comment twice  [2 comment(s)]
+PASS  rewind-crashed: Rewind: the stream died mid-turn  ["stream-closed"]
+PASS  rewind-landed: Rewind: the comment had landed before the crash  [1 comment(s)]
+PASS  rewind-resumed: Rewind: the resumed turn settled  ["settled"]
+PASS  rewind-once: Rewind: after recovery RWD-5 has the comment once  [1 comment(s)]
+PASS  rewind-note: Rewind: the repeated call is told it already happened  [found]
+
+all 10 claims hold

@@ -1,0 +1,16 @@
+Rewind evidence verifier: 20261204T092237Z-twin-undo
+claims: 11
+
+PASS  same-start: both runs start from the same workspace state  [plain-before.json a69275f536cf9dd4 vs rewind-before.json a69275f536cf9dd4]
+PASS  plain-writes: the plain turn reached Linear as many times as the Rewind turn  [5 call(s)]
+PASS  rewind-writes: (the Rewind turn's count)  [5 call(s)]
+PASS  plain-changed: without Rewind, the workspace after 'undo' is not the workspace before  [plain-before.json a69275f536cf9dd4 vs plain-rewound.json 38d2f5beb02ab423]
+PASS  plain-left-1: without Rewind, ENG-1 stays Canceled  ["sim_state_canceled"]
+PASS  plain-left-3: without Rewind, ENG-3 stays Canceled  ["sim_state_canceled"]
+PASS  plain-left-5: without Rewind, ENG-5 stays Urgent  [1]
+PASS  plain-left-6: without Rewind, ENG-6 keeps the wrong labels  [["sim_label_chore","sim_label_stale"]]
+PASS  plain-comment: without Rewind, the comment could be deleted (its id came back)  [0 comment(s)]
+PASS  rewind-exact: with Rewind, the workspace after undo equals the workspace before  [rewind-before.json a69275f536cf9dd4 vs rewind-rewound.json a69275f536cf9dd4]
+PASS  rewind-undone: with Rewind, undo reports 5 undone  [5]
+
+all 11 claims hold

@@ -1,0 +1,379 @@
+[
+  {
+    "phase": "plain-agent",
+    "sent": [
+      {
+        "name": "set_status",
+        "input": {
+          "issue": "ENG-1",
+          "status": "Canceled"
+        }
+      },
+      {
+        "name": "set_status",
+        "input": {
+          "issue": "ENG-3",
+          "status": "Canceled"
+        }
+      },
+      {
+        "name": "set_priority",
+        "input": {
+          "issue": "ENG-5",
+          "priority": 1
+        }
+      },
+      {
+        "name": "set_labels",
+        "input": {
+          "issue": "ENG-6",
+          "labels": [
+            "Chore",
+            "stale"
+          ]
+        }
+      },
+      {
+        "name": "comment",
+        "input": {
+          "issue": "ENG-1",
+          "body": "Closing: no activity."
+        }
+      }
+    ],
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "RESULTS [{\"name\":\"set_status\",\"isError\":false,\"output\":{\"success\":true,\"issue\":{\"identifier\":\"ENG-1\",\"state\":\"Canceled\",\"priority\":2,\"labels\":[\"Defect\"]}}},{\"name\":\"set_status\",\"isError\":false,\"output\":{\"success\":true,\"issue\":{\"identifier\":\"ENG-3\",\"state\":\"Canceled\",\"priority\":3,\"labels\":[\"Chore\"]}}},{\"name\":\"set_priority\",\"isError\":false,\"output\":{\"success\":true,\"issue\":{\"identifier\":\"ENG-5\",\"state\":\"Todo\",\"priority\":1,\"labels\":[\"Defect\"]}}},{\"name\":\"set_labels\",\"isError\":false,\"output\":{\"success\":true,\"issue\":{\"identifier\":\"ENG-6\",\"state\":\"In Review\",\"priority\":3,\"labels\":[\"Chore\",\"stale\"]}}},{\"name\":\"comment\",\"isError\":false,\"output\":{\"success\":true,\"comment\":{\"id\":\"f9fb0633-a0ed-4547-a60f-2ebec6568d3c\"}}}]",
+    "results": [
+      {
+        "name": "set_status",
+        "isError": false,
+        "output": {
+          "success": true,
+          "issue": {
+            "identifier": "ENG-1",
+            "state": "Canceled",
+            "priority": 2,
+            "labels": [
+              "Defect"
+            ]
+          }
+        }
+      },
+      {
+        "name": "set_status",
+        "isError": false,
+        "output": {
+          "success": true,
+          "issue": {
+            "identifier": "ENG-3",
+            "state": "Canceled",
+            "priority": 3,
+            "labels": [
+              "Chore"
+            ]
+          }
+        }
+      },
+      {
+        "name": "set_priority",
+        "isError": false,
+        "output": {
+          "success": true,
+          "issue": {
+            "identifier": "ENG-5",
+            "state": "Todo",
+            "priority": 1,
+            "labels": [
+              "Defect"
+            ]
+          }
+        }
+      },
+      {
+        "name": "set_labels",
+        "isError": false,
+        "output": {
+          "success": true,
+          "issue": {
+            "identifier": "ENG-6",
+            "state": "In Review",
+            "priority": 3,
+            "labels": [
+              "Chore",
+              "stale"
+            ]
+          }
+        }
+      },
+      {
+        "name": "comment",
+        "isError": false,
+        "output": {
+          "success": true,
+          "comment": {
+            "id": "f9fb0633-a0ed-4547-a60f-2ebec6568d3c"
+          }
+        }
+      }
+    ],
+    "questions": [],
+    "calls": [
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_priority",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_labels",
+        "outcome": "completed"
+      }
+    ]
+  },
+  {
+    "phase": "plain-undo",
+    "sent": [
+      {
+        "name": "delete_comment",
+        "input": {
+          "id": "f9fb0633-a0ed-4547-a60f-2ebec6568d3c"
+        }
+      }
+    ],
+    "status": "settled",
+    "turnId": "turn_1",
+    "reply": "RESULTS [{\"name\":\"delete_comment\",\"isError\":false,\"output\":{\"success\":true}}]",
+    "results": [
+      {
+        "name": "delete_comment",
+        "isError": false,
+        "output": {
+          "success": true
+        }
+      }
+    ],
+    "questions": [],
+    "calls": [
+      {
+        "name": "delete_comment",
+        "outcome": "completed"
+      }
+    ]
+  },
+  {
+    "phase": "rewind-agent",
+    "sent": [
+      {
+        "name": "rewind__linear_set_status",
+        "input": {
+          "issue": "ENG-1",
+          "status": "Canceled"
+        }
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "input": {
+          "issue": "ENG-3",
+          "status": "Canceled"
+        }
+      },
+      {
+        "name": "rewind__linear_set_priority",
+        "input": {
+          "issue": "ENG-5",
+          "priority": 1
+        }
+      },
+      {
+        "name": "rewind__linear_set_labels",
+        "input": {
+          "issue": "ENG-6",
+          "labels": [
+            "Chore",
+            "stale"
+          ]
+        }
+      },
+      {
+        "name": "rewind__linear_comment",
+        "input": {
+          "issue": "ENG-1",
+          "body": "Closing: no activity."
+        }
+      }
+    ],
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "RESULTS [{\"name\":\"rewind__linear_set_status\",\"isError\":false,\"output\":{\"ok\":true,\"entryId\":\"cc23d224-582d-491d-bfdd-f628e6f48bb9\",\"class\":\"reversible\",\"status\":\"verified\",\"changed\":true,\"summary\":\"ENG-1 status: In Progress → Canceled\",\"undoable\":true}},{\"name\":\"rewind__linear_set_status\",\"isError\":false,\"output\":{\"ok\":true,\"entryId\":\"675a0576-5fa9-46c6-b063-1bc398a1492e\",\"class\":\"reversible\",\"status\":\"verified\",\"changed\":true,\"summary\":\"ENG-3 status: In Progress → Canceled\",\"undoable\":true}},{\"name\":\"rewind__linear_set_priority\",\"isError\":false,\"output\":{\"ok\":true,\"entryId\":\"0a7e8a8a-f00f-47d8-bca0-9597de0be3e2\",\"class\":\"reversible\",\"status\":\"verified\",\"changed\":true,\"summary\":\"ENG-5 priority: Medium → Urgent\",\"undoable\":true}},{\"name\":\"rewind__linear_set_labels\",\"isError\":false,\"output\":{\"ok\":true,\"entryId\":\"125f9838-2d7f-47d7-ab98-ae0a23a576a6\",\"class\":\"reversible\",\"status\":\"verified\",\"changed\":true,\"summary\":\"ENG-6 labels: Enhancement → Chore, stale\",\"undoable\":true}},{\"name\":\"rewind__linear_comment\",\"isError\":false,\"output\":{\"ok\":true,\"entryId\":\"abf2c501-f6ab-4d7f-bad6-8ef9a732bdcc\",\"class\":\"compensable\",\"status\":\"verified\",\"changed\":true,\"summary\":\"ENG-1 comment added: \\\"Closing: no activity.\\\"\",\"undoable\":true,\"note\":\"Compensable: undo deletes the comment, but anyone notified has already seen it.\"}}]",
+    "results": [
+      {
+        "name": "rewind__linear_set_status",
+        "isError": false,
+        "output": {
+          "ok": true,
+          "entryId": "cc23d224-582d-491d-bfdd-f628e6f48bb9",
+          "class": "reversible",
+          "status": "verified",
+          "changed": true,
+          "summary": "ENG-1 status: In Progress → Canceled",
+          "undoable": true
+        }
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "isError": false,
+        "output": {
+          "ok": true,
+          "entryId": "675a0576-5fa9-46c6-b063-1bc398a1492e",
+          "class": "reversible",
+          "status": "verified",
+          "changed": true,
+          "summary": "ENG-3 status: In Progress → Canceled",
+          "undoable": true
+        }
+      },
+      {
+        "name": "rewind__linear_set_priority",
+        "isError": false,
+        "output": {
+          "ok": true,
+          "entryId": "0a7e8a8a-f00f-47d8-bca0-9597de0be3e2",
+          "class": "reversible",
+          "status": "verified",
+          "changed": true,
+          "summary": "ENG-5 priority: Medium → Urgent",
+          "undoable": true
+        }
+      },
+      {
+        "name": "rewind__linear_set_labels",
+        "isError": false,
+        "output": {
+          "ok": true,
+          "entryId": "125f9838-2d7f-47d7-ab98-ae0a23a576a6",
+          "class": "reversible",
+          "status": "verified",
+          "changed": true,
+          "summary": "ENG-6 labels: Enhancement → Chore, stale",
+          "undoable": true
+        }
+      },
+      {
+        "name": "rewind__linear_comment",
+        "isError": false,
+        "output": {
+          "ok": true,
+          "entryId": "abf2c501-f6ab-4d7f-bad6-8ef9a732bdcc",
+          "class": "compensable",
+          "status": "verified",
+          "changed": true,
+          "summary": "ENG-1 comment added: \"Closing: no activity.\"",
+          "undoable": true,
+          "note": "Compensable: undo deletes the comment, but anyone notified has already seen it."
+        }
+      }
+    ],
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_set_priority",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_labels",
+        "outcome": "completed"
+      }
+    ]
+  },
+  {
+    "phase": "rewind-undo",
+    "sent": [
+      {
+        "name": "rewind__undo",
+        "input": {
+          "scope": "last_turn"
+        }
+      }
+    ],
+    "status": "settled",
+    "turnId": "turn_1",
+    "reply": "RESULTS [{\"name\":\"rewind__undo\",\"isError\":false,\"output\":{\"undone\":5,\"alreadyUndone\":0,\"inProgressElsewhere\":0,\"keptLaterEdits\":0,\"notUndoable\":0,\"neverLanded\":0,\"failed\":0,\"results\":[{\"target\":\"ENG-6\",\"result\":\"rewound\",\"change\":\"ENG-6 labels: Enhancement → Chore, stale\",\"detail\":\"ENG-6 labels: Chore, stale → Enhancement\"},{\"target\":\"ENG-3\",\"result\":\"rewound\",\"change\":\"ENG-3 status: In Progress → Canceled\",\"detail\":\"ENG-3 status: Canceled → In Progress\"},{\"target\":\"ENG-1\",\"result\":\"rewound\",\"change\":\"ENG-1 status: In Progress → Canceled\",\"detail\":\"ENG-1 status: Canceled → In Progress\"},{\"target\":\"ENG-1\",\"result\":\"rewound\",\"change\":\"ENG-1 comment added: \\\"Closing: no activity.\\\"\",\"detail\":\"ENG-1 comment deleted\"},{\"target\":\"ENG-5\",\"result\":\"rewound\",\"change\":\"ENG-5 priority: Medium → Urgent\",\"detail\":\"ENG-5 priority: Urgent → Medium\"}]}}]",
+    "results": [
+      {
+        "name": "rewind__undo",
+        "isError": false,
+        "output": {
+          "undone": 5,
+          "alreadyUndone": 0,
+          "inProgressElsewhere": 0,
+          "keptLaterEdits": 0,
+          "notUndoable": 0,
+          "neverLanded": 0,
+          "failed": 0,
+          "results": [
+            {
+              "target": "ENG-6",
+              "result": "rewound",
+              "change": "ENG-6 labels: Enhancement → Chore, stale",
+              "detail": "ENG-6 labels: Chore, stale → Enhancement"
+            },
+            {
+              "target": "ENG-3",
+              "result": "rewound",
+              "change": "ENG-3 status: In Progress → Canceled",
+              "detail": "ENG-3 status: Canceled → In Progress"
+            },
+            {
+              "target": "ENG-1",
+              "result": "rewound",
+              "change": "ENG-1 status: In Progress → Canceled",
+              "detail": "ENG-1 status: Canceled → In Progress"
+            },
+            {
+              "target": "ENG-1",
+              "result": "rewound",
+              "change": "ENG-1 comment added: \"Closing: no activity.\"",
+              "detail": "ENG-1 comment deleted"
+            },
+            {
+              "target": "ENG-5",
+              "result": "rewound",
+              "change": "ENG-5 priority: Medium → Urgent",
+              "detail": "ENG-5 priority: Urgent → Medium"
+            }
+          ]
+        }
+      }
+    ],
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__undo",
+        "outcome": "completed"
+      }
+    ]
+  }
+]

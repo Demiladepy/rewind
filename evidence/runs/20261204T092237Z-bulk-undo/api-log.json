@@ -1,0 +1,106 @@
+[
+  {
+    "seq": 1,
+    "op": "issueUpdate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "priority": 1
+    },
+    "at": "2026-12-04T09:22:40.776Z",
+    "phase": "agent"
+  },
+  {
+    "seq": 2,
+    "op": "commentCreate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "id": "efbd986c-de6a-40b4-a52b-644bcb08a3a1",
+      "body": "Closing: no activity."
+    },
+    "at": "2026-12-04T09:22:40.782Z",
+    "phase": "agent"
+  },
+  {
+    "seq": 3,
+    "op": "issueUpdate",
+    "target": "sim_issue_i3",
+    "detail": {
+      "stateId": "sim_state_canceled"
+    },
+    "at": "2026-12-04T09:22:40.783Z",
+    "phase": "agent"
+  },
+  {
+    "seq": 4,
+    "op": "issueUpdate",
+    "target": "sim_issue_i6",
+    "detail": {
+      "labelIds": [
+        "sim_label_chore",
+        "sim_label_stale"
+      ]
+    },
+    "at": "2026-12-04T09:22:40.784Z",
+    "phase": "agent"
+  },
+  {
+    "seq": 5,
+    "op": "issueUpdate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "stateId": "sim_state_canceled"
+    },
+    "at": "2026-12-04T09:22:40.785Z",
+    "phase": "agent"
+  },
+  {
+    "seq": 6,
+    "op": "issueUpdate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "stateId": "sim_state_inprogress"
+    },
+    "at": "2026-12-04T09:22:41.081Z",
+    "phase": "undo"
+  },
+  {
+    "seq": 7,
+    "op": "issueUpdate",
+    "target": "sim_issue_i6",
+    "detail": {
+      "labelIds": [
+        "sim_label_feature"
+      ]
+    },
+    "at": "2026-12-04T09:22:41.095Z",
+    "phase": "undo"
+  },
+  {
+    "seq": 8,
+    "op": "issueUpdate",
+    "target": "sim_issue_i3",
+    "detail": {
+      "stateId": "sim_state_inprogress"
+    },
+    "at": "2026-12-04T09:22:41.109Z",
+    "phase": "undo"
+  },
+  {
+    "seq": 9,
+    "op": "commentDelete",
+    "target": "efbd986c-de6a-40b4-a52b-644bcb08a3a1",
+    "detail": null,
+    "at": "2026-12-04T09:22:41.120Z",
+    "phase": "undo"
+  },
+  {
+    "seq": 10,
+    "op": "issueUpdate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "priority": 3
+    },
+    "at": "2026-12-04T09:22:41.131Z",
+    "phase": "undo"
+  }
+]

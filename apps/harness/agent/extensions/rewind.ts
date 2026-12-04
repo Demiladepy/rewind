@@ -7,6 +7,8 @@ export default rewind({
   linear: process.env.HARNESS_LINEAR_API_KEY ? { apiKey: process.env.HARNESS_LINEAR_API_KEY } : { simulator: true },
   email: { simulator: true },
   blastRadius: { maxWritesPerTurnWithoutApproval: 5 },
+  // `pnpm demo` opens the timeline with this code; without it the built server refuses the timeline.
+  timeline: { accessCode: process.env.HARNESS_TIMELINE_CODE || undefined },
   // Offers rewind__explainer. The scripted evals never call it (it needs a real model); E11 checks
   // that eve offers it.
   explainer: { model: "anthropic/claude-opus-5.5", modelContextWindowTokens: 1_000_000 },

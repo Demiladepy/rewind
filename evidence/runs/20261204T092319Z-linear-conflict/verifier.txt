@@ -1,0 +1,15 @@
+Rewind evidence verifier: 20261204T092319Z-linear-conflict
+claims: 10
+
+PASS  teammate-edit: the teammate's edit is one update to RWD-1  [1 call(s)]
+PASS  paused: undo paused to ask the person instead of overwriting  ["paused"]
+PASS  question: the question names the teammate's value (Low)  [found]
+PASS  kept: the teammate's edit on RWD-1 survived  [4]
+PASS  restored: RWD-2 went back to High  [2]
+PASS  agent-wrote-1: the agent's turn wrote to RWD-1 once (checks the log names this issue as the next claim expects)  [1 call(s)]
+PASS  no-write-1: undo made no write to RWD-1  [0 call(s)]
+PASS  one-write: undo made exactly 1 write (RWD-2)  [1 call(s)]
+PASS  counts: undo reports 1 later edit kept  [1]
+PASS  skipped: the journal records RWD-1 as skipped by the person  [1 row(s)]
+
+all 10 claims hold

@@ -1,0 +1,26 @@
+[
+  {
+    "seq": 1,
+    "op": "issueUpdate",
+    "target": "RWD-3",
+    "detail": {
+      "fromStateId": "b02a7e4c-7e5a-4a86-96de-330a0ed02e23",
+      "toStateId": "84ae6b48-dc06-465c-a4a7-1159124c1496"
+    },
+    "at": "2026-12-04T09:24:33.261Z",
+    "linearId": "178365ef-736c-4baa-91df-0c7dfb024325",
+    "phase": "agent"
+  },
+  {
+    "seq": 2,
+    "op": "issueUpdate",
+    "target": "RWD-3",
+    "detail": {
+      "fromStateId": "84ae6b48-dc06-465c-a4a7-1159124c1496",
+      "toStateId": "b02a7e4c-7e5a-4a86-96de-330a0ed02e23"
+    },
+    "at": "2026-12-04T09:24:48.352Z",
+    "linearId": "727a7407-fb3e-4a0d-932c-7cfe6b4f157e",
+    "phase": "undo"
+  }
+]

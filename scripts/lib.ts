@@ -189,3 +189,31 @@ export async function untilTurn(base: string, sessionId: string, o: { skip?: num
 }
 
 export const script = (...steps: { name: string; input?: unknown }[][]) => `SCRIPT ${JSON.stringify({ steps })}`;
+
+/** A conversation over the eve HTTP channel. */
+export class Conversation {
+  id = "";
+  ends = 0;
+  base: string;
+  constructor(base: string) {
+    this.base = base;
+  }
+  async send(message: string, timeoutMs = 60_000) {
+    if (!this.id) this.id = (await post(`${this.base}/eve/v1/session`, { message })).sessionId;
+    else await post(`${this.base}/eve/v1/session/${this.id}`, { message });
+    return this.wait(timeoutMs);
+  }
+  async answer(interactionId: string, optionId: string) {
+    await post(`${this.base}/eve/v1/session/${this.id}`, { answers: [{ interactionId, optionId }] });
+    return this.wait();
+  }
+  /** Wait for the next turn ending on this session (also used after a restart). */
+  async wait(timeoutMs = 60_000) {
+    const t = await untilTurn(this.base, this.id, { skip: this.ends, timeoutMs });
+    if (t.status === "settled" || t.status === "paused") this.ends += 1;
+    return t;
+  }
+  moveTo(base: string) {
+    this.base = base;
+  }
+}

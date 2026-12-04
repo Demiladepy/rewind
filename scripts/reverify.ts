@@ -38,6 +38,8 @@ function check(dir: string, c: Claim): { ok: boolean; got: string } {
     }
     case "api-count": {
       const log = read(dir, "api-log.json") as { phase: string; op: string; target: string }[];
+      // A target the log never names would make "0 calls" true for the wrong reason.
+      if (c.target && !log.some((e) => e.target === c.target)) return { ok: false, got: `target ${c.target} never appears in the log` };
       const n = log.filter((e) => (!c.phase || e.phase === c.phase) && (!c.op || e.op === c.op) && (!c.target || e.target === c.target)).length;
       return { ok: n === c.equals, got: `${n} call(s)` };
     }

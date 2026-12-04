@@ -73,7 +73,7 @@ export async function resolve(deps: Deps, e: JournalEntry, by: string): Promise<
         status: "verified",
         actualAfter: p.actual,
         resolvedBy: by,
-        note: "Interrupted before its outcome was recorded. Rewind read the live system: the write landed.",
+        note: "A restart cut this off before its outcome was recorded. Rewind read the live system: it had landed, so it was not repeated.",
       },
       ["intent", "unknown"],
     );
@@ -90,7 +90,7 @@ export async function resolve(deps: Deps, e: JournalEntry, by: string): Promise<
         status: "not_applied",
         actualAfter: p.actual,
         resolvedBy: by,
-        note: "Interrupted before its outcome was recorded. Rewind read the live system: the write did not land.",
+        note: "A restart cut this off before its outcome was recorded. Rewind read the live system: it had not landed.",
       },
       ["intent", "unknown"],
     );

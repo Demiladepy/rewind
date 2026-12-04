@@ -1,0 +1,168 @@
+[
+  {
+    "seq": 1,
+    "op": "issueUpdate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "priority": 1
+    },
+    "at": "2026-12-04T09:22:58.099Z",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 2,
+    "op": "issueUpdate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "stateId": "sim_state_canceled"
+    },
+    "at": "2026-12-04T09:22:58.099Z",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 3,
+    "op": "issueUpdate",
+    "target": "sim_issue_i3",
+    "detail": {
+      "stateId": "sim_state_canceled"
+    },
+    "at": "2026-12-04T09:22:58.100Z",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 4,
+    "op": "commentCreate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "id": "f9fb0633-a0ed-4547-a60f-2ebec6568d3c",
+      "body": "Closing: no activity."
+    },
+    "at": "2026-12-04T09:22:58.099Z",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 5,
+    "op": "issueUpdate",
+    "target": "sim_issue_i6",
+    "detail": {
+      "labelIds": [
+        "sim_label_chore",
+        "sim_label_stale"
+      ]
+    },
+    "at": "2026-12-04T09:22:58.099Z",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 6,
+    "op": "commentDelete",
+    "target": "f9fb0633-a0ed-4547-a60f-2ebec6568d3c",
+    "detail": null,
+    "at": "2026-12-04T09:22:58.269Z",
+    "phase": "plain-undo"
+  },
+  {
+    "seq": 7,
+    "op": "issueUpdate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "priority": 1
+    },
+    "at": "2026-12-04T09:23:00.545Z",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 8,
+    "op": "commentCreate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "id": "4510e18b-ac5d-4198-b326-4a98f6490a78",
+      "body": "Closing: no activity."
+    },
+    "at": "2026-12-04T09:23:00.576Z",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 9,
+    "op": "issueUpdate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "stateId": "sim_state_canceled"
+    },
+    "at": "2026-12-04T09:23:00.588Z",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 10,
+    "op": "issueUpdate",
+    "target": "sim_issue_i3",
+    "detail": {
+      "stateId": "sim_state_canceled"
+    },
+    "at": "2026-12-04T09:23:00.588Z",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 11,
+    "op": "issueUpdate",
+    "target": "sim_issue_i6",
+    "detail": {
+      "labelIds": [
+        "sim_label_chore",
+        "sim_label_stale"
+      ]
+    },
+    "at": "2026-12-04T09:23:00.589Z",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 12,
+    "op": "issueUpdate",
+    "target": "sim_issue_i6",
+    "detail": {
+      "labelIds": [
+        "sim_label_feature"
+      ]
+    },
+    "at": "2026-12-04T09:23:01.168Z",
+    "phase": "rewind-undo"
+  },
+  {
+    "seq": 13,
+    "op": "issueUpdate",
+    "target": "sim_issue_i3",
+    "detail": {
+      "stateId": "sim_state_inprogress"
+    },
+    "at": "2026-12-04T09:23:01.183Z",
+    "phase": "rewind-undo"
+  },
+  {
+    "seq": 14,
+    "op": "issueUpdate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "stateId": "sim_state_inprogress"
+    },
+    "at": "2026-12-04T09:23:01.198Z",
+    "phase": "rewind-undo"
+  },
+  {
+    "seq": 15,
+    "op": "commentDelete",
+    "target": "4510e18b-ac5d-4198-b326-4a98f6490a78",
+    "detail": null,
+    "at": "2026-12-04T09:23:01.210Z",
+    "phase": "rewind-undo"
+  },
+  {
+    "seq": 16,
+    "op": "issueUpdate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "priority": 3
+    },
+    "at": "2026-12-04T09:23:01.222Z",
+    "phase": "rewind-undo"
+  }
+]

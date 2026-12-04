@@ -49,7 +49,8 @@ export const TIMELINE_HTML = `<!doctype html>
   li.row { display: grid; grid-template-columns: 76px 78px minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
   li.row.undo { grid-template-columns: 76px 78px minmax(0, 1fr) auto; background: linear-gradient(90deg, var(--accent-bg), transparent 70%); }
   .time { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .target { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+  .target { font-family: var(--mono); font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recovered { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--fg); border: 1px dashed var(--warn-line); border-radius: 4px; padding: 0 6px; margin-right: 6px; }
   .what { min-width: 0; }
   .summary { overflow-wrap: anywhere; }
   .rewound .summary { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; }
@@ -145,7 +146,7 @@ export const TIMELINE_HTML = `<!doctype html>
   const params = new URLSearchParams(location.search);
   const session = params.get("session");
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
   const day = (iso) => new Date(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
   if (session) {
     const a = document.getElementById("scope-session");
@@ -188,15 +189,21 @@ export const TIMELINE_HTML = `<!doctype html>
         root.append(t);
       }
       const li = el("li", "row" + (e.undoOf ? " undo" : "") + (e.status === "rewound" ? " rewound" : ""));
-      li.append(el("span", "time", time(e.at)), el("span", "target", e.target));
+      const target = el("span", "target", e.kind === "email" ? "email" : e.target);
+      target.title = e.target;
+      li.append(el("span", "time", time(e.at)), target);
       const what = el("div", "what");
       const of = e.undoOf ? byId.get(e.undoOf) : null;
       what.append(el("div", "summary", e.undoOf ? "↺ " + e.summary.replace(/^undo: /, "Undo: ") : e.summary));
       const notes = [];
-      if (e.recovered === "recovery" || e.recovered === "retry") notes.push("Recovered after an interruption.");
       if (e.note) notes.push(e.note);
       if (of) notes.push("Reverses the change at " + time(of.at) + ".");
-      if (notes.length) what.append(el("div", "note", notes.join(" ")));
+      const recovered = e.recovered === "recovery" || e.recovered === "retry";
+      if (notes.length || recovered) {
+        const note = el("div", "note", notes.join(" "));
+        if (recovered) note.prepend(el("span", "recovered", "recovered after a restart"));
+        what.append(note);
+      }
       const right = el("div", "right");
       if (!e.undoOf) right.append(el("span", "cls " + e.class, CLASS[e.class] || e.class));
       right.append(el("span", "st " + e.status, STATUS[e.status] || e.status));

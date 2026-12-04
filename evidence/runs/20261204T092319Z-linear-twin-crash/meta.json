@@ -1,0 +1,16 @@
+{
+  "scenario": "linear-twin-crash",
+  "description": "The server dies right after Linear accepted a comment, twice: once with a plain comment tool, once with Rewind. Each restarted server resumes the turn and eve tells the model the call may or may not have taken effect. The scripted model repeats the call (a real model might check first).",
+  "startedAt": "2026-12-04T09:26:26.038Z",
+  "finishedAt": "2026-12-04T09:27:25.266Z",
+  "runtime": {
+    "server": "eve start (built apps/harness): real eve runtime, HTTP channel and Rewind extension",
+    "model": "scripted (apps/harness/agent/script.ts): replays tool calls, makes no decisions",
+    "linear": "real Linear (team RWD, seeded by scripts/seed-linear.ts). API log: Linear's own issue history, one entry per issue update; comment creation and deletion are not in it and are shown by the state files",
+    "eve": "1.7.0",
+    "node": "v24.23.0"
+  },
+  "fixtureSha256": "f59a8506748b184eb6967335a712d3621dbc1fc2764b8f462eee197baae01c63",
+  "reverify": "node scripts/reverify.ts evidence/runs/20261204T092319Z-linear-twin-crash",
+  "fault": "REWIND_FAULT=exit-after-write:RWD-5 (process.exit right after the Linear call, in both apps)"
+}

@@ -1,0 +1,15 @@
+{
+  "scenario": "linear-conflict",
+  "description": "A teammate edits an issue after the agent. Undo asks; the person keeps the teammate's edit.",
+  "startedAt": "2026-12-04T09:23:48.081Z",
+  "finishedAt": "2026-12-04T09:24:18.917Z",
+  "runtime": {
+    "server": "eve start (built apps/harness): real eve runtime, HTTP channel and Rewind extension",
+    "model": "scripted (apps/harness/agent/script.ts): replays tool calls, makes no decisions",
+    "linear": "real Linear (team RWD, seeded by scripts/seed-linear.ts). API log: Linear's own issue history, one entry per issue update; comment creation and deletion are not in it and are shown by the state files",
+    "eve": "1.7.0",
+    "node": "v24.23.0"
+  },
+  "fixtureSha256": "f59a8506748b184eb6967335a712d3621dbc1fc2764b8f462eee197baae01c63",
+  "reverify": "node scripts/reverify.ts evidence/runs/20261204T092319Z-linear-conflict"
+}

@@ -15,6 +15,7 @@
     "reverify": "node scripts/reverify.ts evidence/runs",
     "seed": "node scripts/seed-linear.ts",
     "reset-sim": "node scripts/reset-sim.ts",
-    "export-state": "node scripts/export-state.ts"
+    "export-state": "node scripts/export-state.ts",
+    "demo": "node scripts/demo.ts"
   }
 }

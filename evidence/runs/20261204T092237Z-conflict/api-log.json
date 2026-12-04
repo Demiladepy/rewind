@@ -1,0 +1,32 @@
+[
+  {
+    "seq": 1,
+    "op": "issueUpdate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "priority": 1
+    },
+    "at": "2026-12-04T09:22:43.877Z",
+    "phase": "agent"
+  },
+  {
+    "seq": 2,
+    "op": "issueUpdate",
+    "target": "sim_issue_i2",
+    "detail": {
+      "priority": 1
+    },
+    "at": "2026-12-04T09:22:43.899Z",
+    "phase": "agent"
+  },
+  {
+    "seq": 3,
+    "op": "issueUpdate",
+    "target": "sim_issue_i2",
+    "detail": {
+      "priority": 2
+    },
+    "at": "2026-12-04T09:22:44.475Z",
+    "phase": "undo"
+  }
+]

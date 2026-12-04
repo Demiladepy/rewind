@@ -1,0 +1,139 @@
+[
+  {
+    "seq": 1,
+    "op": "issueUpdate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "priority": 1
+    },
+    "at": "2026-12-04T09:23:00.545Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 2,
+    "op": "commentCreate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "id": "4510e18b-ac5d-4198-b326-4a98f6490a78",
+      "body": "Closing: no activity."
+    },
+    "at": "2026-12-04T09:23:00.576Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 3,
+    "op": "issueUpdate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "stateId": "sim_state_canceled"
+    },
+    "at": "2026-12-04T09:23:00.588Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 4,
+    "op": "issueUpdate",
+    "target": "sim_issue_i3",
+    "detail": {
+      "stateId": "sim_state_canceled"
+    },
+    "at": "2026-12-04T09:23:00.588Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 5,
+    "op": "issueUpdate",
+    "target": "sim_issue_i6",
+    "detail": {
+      "labelIds": [
+        "sim_label_chore",
+        "sim_label_stale"
+      ]
+    },
+    "at": "2026-12-04T09:23:00.589Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 6,
+    "op": "issueUpdate",
+    "target": "sim_issue_i6",
+    "detail": {
+      "labelIds": [
+        "sim_label_feature"
+      ]
+    },
+    "at": "2026-12-04T09:23:01.168Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 7,
+    "op": "issueUpdate",
+    "target": "sim_issue_i3",
+    "detail": {
+      "stateId": "sim_state_inprogress"
+    },
+    "at": "2026-12-04T09:23:01.183Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 8,
+    "op": "issueUpdate",
+    "target": "sim_issue_i1",
+    "detail": {
+      "stateId": "sim_state_inprogress"
+    },
+    "at": "2026-12-04T09:23:01.198Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 9,
+    "op": "commentDelete",
+    "target": "4510e18b-ac5d-4198-b326-4a98f6490a78",
+    "detail": null,
+    "at": "2026-12-04T09:23:01.210Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 10,
+    "op": "issueUpdate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "priority": 3
+    },
+    "at": "2026-12-04T09:23:01.222Z",
+    "phase": "setup"
+  },
+  {
+    "seq": 11,
+    "op": "commentCreate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "id": "bd852a8b-86df-485d-8855-c67d278005c8",
+      "body": "Flaky since the auth refactor. Pairing with Priya on it."
+    },
+    "at": "2026-12-04T09:23:03.169Z",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 12,
+    "op": "commentCreate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "id": "8d280daa-d7f6-46cb-9397-c6d98b2173e8",
+      "body": "Flaky since the auth refactor. Pairing with Priya on it."
+    },
+    "at": "2026-12-04T09:23:04.831Z",
+    "phase": "plain-recovery"
+  },
+  {
+    "seq": 13,
+    "op": "commentCreate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "id": "d71a7e7b-ec1e-40a7-a5fa-3bd06541f73d",
+      "body": "Flaky since the auth refactor. Pairing with Priya on it."
+    },
+    "at": "2026-12-04T09:23:07.248Z",
+    "phase": "rewind-agent"
+  }
+]

@@ -1,0 +1,21 @@
+[
+  {
+    "seq": 1,
+    "op": "commentCreate",
+    "target": "sim_issue_i5",
+    "detail": {
+      "id": "a1f5c363-6a73-43c6-9190-adf2595bbc45",
+      "body": "Flaky since the auth refactor. Pairing with Priya on it."
+    },
+    "at": "2026-12-04T09:22:53.278Z",
+    "phase": "agent"
+  },
+  {
+    "seq": 2,
+    "op": "commentDelete",
+    "target": "a1f5c363-6a73-43c6-9190-adf2595bbc45",
+    "detail": null,
+    "at": "2026-12-04T09:22:56.086Z",
+    "phase": "undo"
+  }
+]

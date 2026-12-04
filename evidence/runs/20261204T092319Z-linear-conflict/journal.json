@@ -1,0 +1,50 @@
+[
+  {
+    "id": "0fac29fc-c5da-44bd-bf8f-43fe6408171f",
+    "sessionId": "wrun_01M905W9V3P32V9TGMFMJ2N14J",
+    "turnId": "turn_0",
+    "callId": "mock-tool-call-1-0-1-1",
+    "tool": "rewind__linear_set_priority",
+    "class": "reversible",
+    "target": "RWD-1",
+    "summary": "RWD-1 priority: High → Urgent",
+    "status": "rewind_skipped",
+    "resolvedBy": null,
+    "isUndo": false,
+    "rewindOf": null,
+    "note": "Kept the later edit, as the person chose.",
+    "createdAt": "2026-12-04T09:24:02.698Z"
+  },
+  {
+    "id": "a7463a14-aed5-40e7-8162-04a9f459ca99",
+    "sessionId": "wrun_01M905W9V3P32V9TGMFMJ2N14J",
+    "turnId": "turn_0",
+    "callId": "mock-tool-call-1-0-2-2",
+    "tool": "rewind__linear_set_priority",
+    "class": "reversible",
+    "target": "RWD-2",
+    "summary": "RWD-2 priority: High → Urgent",
+    "status": "rewound",
+    "resolvedBy": null,
+    "isUndo": false,
+    "rewindOf": null,
+    "note": null,
+    "createdAt": "2026-12-04T09:24:02.827Z"
+  },
+  {
+    "id": "269f9d66-65b0-456e-9f9d-fd6dad5319ab",
+    "sessionId": "wrun_01M905W9V3P32V9TGMFMJ2N14J",
+    "turnId": "turn_1",
+    "callId": "mock-tool-call-2-2-1-3",
+    "tool": "undo",
+    "class": "reversible",
+    "target": "RWD-2",
+    "summary": "undo: RWD-2 priority: Urgent → High",
+    "status": "verified",
+    "resolvedBy": null,
+    "isUndo": true,
+    "rewindOf": "a7463a14-aed5-40e7-8162-04a9f459ca99",
+    "note": null,
+    "createdAt": "2026-12-04T09:24:13.884Z"
+  }
+]

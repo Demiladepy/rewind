@@ -1,0 +1,161 @@
+[
+  {
+    "seq": 1,
+    "op": "issueUpdate",
+    "target": "RWD-5",
+    "detail": {
+      "fromPriority": 3,
+      "toPriority": 1
+    },
+    "at": "2026-12-04T09:25:43.614Z",
+    "linearId": "3b1ee40c-b567-4769-a1c9-cf40c069a163",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 2,
+    "op": "issueUpdate",
+    "target": "RWD-3",
+    "detail": {
+      "fromStateId": "b02a7e4c-7e5a-4a86-96de-330a0ed02e23",
+      "toStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971"
+    },
+    "at": "2026-12-04T09:25:43.793Z",
+    "linearId": "2f05be6a-4bad-4131-a84e-19dd47074e04",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 3,
+    "op": "issueUpdate",
+    "target": "RWD-1",
+    "detail": {
+      "fromStateId": "b02a7e4c-7e5a-4a86-96de-330a0ed02e23",
+      "toStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971"
+    },
+    "at": "2026-12-04T09:25:43.926Z",
+    "linearId": "ac4b1952-5306-43ed-853e-1b1a786c3762",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 4,
+    "op": "issueUpdate",
+    "target": "RWD-6",
+    "detail": {
+      "addedLabelIds": [
+        "9126b087-5b39-4ec7-8c8f-7353daada281",
+        "53be94e9-bd1d-4fe8-979c-dd4c8860992e"
+      ],
+      "removedLabelIds": [
+        "4e83a3ac-53b6-4dd9-bff1-0875f71b7915"
+      ]
+    },
+    "at": "2026-12-04T09:25:44.077Z",
+    "linearId": "250169e7-0cb1-4680-99d9-4f8c16442b3b",
+    "phase": "plain-agent"
+  },
+  {
+    "seq": 5,
+    "op": "issueUpdate",
+    "target": "RWD-5",
+    "detail": {
+      "fromPriority": 3,
+      "toPriority": 1
+    },
+    "at": "2026-12-04T09:26:11.584Z",
+    "linearId": "4c9d6d11-ca5b-4bfa-9359-8df156345176",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 6,
+    "op": "issueUpdate",
+    "target": "RWD-6",
+    "detail": {
+      "addedLabelIds": [
+        "53be94e9-bd1d-4fe8-979c-dd4c8860992e",
+        "9126b087-5b39-4ec7-8c8f-7353daada281"
+      ],
+      "removedLabelIds": [
+        "4e83a3ac-53b6-4dd9-bff1-0875f71b7915"
+      ]
+    },
+    "at": "2026-12-04T09:26:11.756Z",
+    "linearId": "cd272d5a-b758-4df0-b977-32d9d464f33a",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 7,
+    "op": "issueUpdate",
+    "target": "RWD-3",
+    "detail": {
+      "fromStateId": "b02a7e4c-7e5a-4a86-96de-330a0ed02e23",
+      "toStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971"
+    },
+    "at": "2026-12-04T09:26:11.934Z",
+    "linearId": "f96b1bd2-6469-415e-863a-5cfb250cb1a9",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 8,
+    "op": "issueUpdate",
+    "target": "RWD-1",
+    "detail": {
+      "fromStateId": "b02a7e4c-7e5a-4a86-96de-330a0ed02e23",
+      "toStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971"
+    },
+    "at": "2026-12-04T09:26:12.156Z",
+    "linearId": "fd5217ca-a8a8-46be-97c6-baaadb3d0d8e",
+    "phase": "rewind-agent"
+  },
+  {
+    "seq": 9,
+    "op": "issueUpdate",
+    "target": "RWD-3",
+    "detail": {
+      "fromStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971",
+      "toStateId": "b02a7e4c-7e5a-4a86-96de-330a0ed02e23"
+    },
+    "at": "2026-12-04T09:26:18.041Z",
+    "linearId": "bd464866-92fa-4377-a285-557f35cad8c8",
+    "phase": "rewind-undo"
+  },
+  {
+    "seq": 10,
+    "op": "issueUpdate",
+    "target": "RWD-1",
+    "detail": {
+      "fromStateId": "819b0f94-75ea-41a6-afd4-bd88942d6971",
+      "toStateId": "b02a7e4c-7e5a-4a86-96de-330a0ed02e23"
+    },
+    "at": "2026-12-04T09:26:18.940Z",
+    "linearId": "6f7288eb-2b20-4582-8d5b-f5a6c064b59c",
+    "phase": "rewind-undo"
+  },
+  {
+    "seq": 11,
+    "op": "issueUpdate",
+    "target": "RWD-6",
+    "detail": {
+      "addedLabelIds": [
+        "4e83a3ac-53b6-4dd9-bff1-0875f71b7915"
+      ],
+      "removedLabelIds": [
+        "53be94e9-bd1d-4fe8-979c-dd4c8860992e",
+        "9126b087-5b39-4ec7-8c8f-7353daada281"
+      ]
+    },
+    "at": "2026-12-04T09:26:19.537Z",
+    "linearId": "dbccb05b-7f2c-4d5b-99fa-3cfa197ed9a8",
+    "phase": "rewind-undo"
+  },
+  {
+    "seq": 12,
+    "op": "issueUpdate",
+    "target": "RWD-5",
+    "detail": {
+      "fromPriority": 1,
+      "toPriority": 3
+    },
+    "at": "2026-12-04T09:26:20.115Z",
+    "linearId": "85d253a8-7c4b-462a-89c1-dc0a6c9a355e",
+    "phase": "rewind-undo"
+  }
+]

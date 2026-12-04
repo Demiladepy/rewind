@@ -18,7 +18,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { closeAll } from "../packages/eve-rewind/extension/lib/db.ts";
 import { list } from "../packages/eve-rewind/extension/lib/journal.ts";
 import { apiLog } from "../packages/eve-rewind/extension/lib/simulator.ts";
-import { DB_URL, ROOT, db, post, resetSimulator, script, snapshot, startBuilt, teammateEdit, untilTurn, type TurnResult } from "./lib.ts";
+import { Conversation, DB_URL, ROOT, db, resetSimulator, script, snapshot, startBuilt, teammateEdit, type TurnResult } from "./lib.ts";
 import { LinearHistory, gql, linearSnapshot, resetLinear, team } from "./linear-live.ts";
 
 type Snap = { live: { issues: Record<string, unknown>[]; comments: unknown[] }; traces: string[]; hash: string };
@@ -49,7 +49,7 @@ const simulator: Workspace = {
   log: async () => apiLog(await db()),
   edit: (issue, patch) => teammateEdit(issue, patch),
   issue: (n) => `ENG-${n}`,
-  target: (n) => `sim_issue_ENG-${n}`,
+  target: (n) => `sim_issue_i${n}`, // the simulator logs its own issue ids, which come from fixture keys
   done: ["stateId", "sim_state_done"],
   serverEnv: {},
   describe: "Postgres simulator (packages/eve-rewind/extension/lib/simulator.ts): logs every API write",
@@ -207,40 +207,12 @@ function pkgVersion(name: string): string {
   }
 }
 
-/** A conversation over the eve HTTP channel. */
-class Conversation {
-  id = "";
-  ends = 0;
-  base: string;
-  constructor(base: string) {
-    this.base = base;
-  }
-  async send(message: string, timeoutMs = 60_000) {
-    if (!this.id) this.id = (await post(`${this.base}/eve/v1/session`, { message })).sessionId;
-    else await post(`${this.base}/eve/v1/session/${this.id}`, { message });
-    return this.wait(timeoutMs);
-  }
-  async answer(interactionId: string, optionId: string) {
-    await post(`${this.base}/eve/v1/session/${this.id}`, { answers: [{ interactionId, optionId }] });
-    return this.wait();
-  }
-  /** Wait for the next turn ending on this session (also used after a restart). */
-  async wait(timeoutMs = 60_000) {
-    const t = await untilTurn(this.base, this.id, { skip: this.ends, timeoutMs });
-    if (t.status === "settled" || t.status === "paused") this.ends += 1;
-    return t;
-  }
-  moveTo(base: string) {
-    this.base = base;
-  }
-}
+// ---------------------------------------------------------------------------------------------
 
 const I = (n: number) => WS.issue(n);
 const LINEAR = () => WS.kind === "linear";
 /** What the api-log counts: every API write (simulator) or every issue update (Linear's history). */
-const writes = (n: number, sim: string, live: string) => (LINEAR() ? `${live}` : `${sim}`).replace("#", String(n));
-
-// ---------------------------------------------------------------------------------------------
+const writes = (n: number, sim: string, live: string) => (LINEAR() ? live : sim).replace("#", String(n));
 
 async function bulkUndo() {
   const run = new Run("bulk-undo", "A bad bulk change, then 'undo that': the workspace returns to its exact prior state.");
@@ -324,6 +296,7 @@ async function conflict() {
     run.claim({ id: "question", says: "the question names the teammate's value (Low)", type: "transcript", phase: "undo-asks", path: "questions.0.prompt", includes: "now Low" });
     run.claim({ id: "kept", says: `the teammate's edit on ${I(1)} survived`, type: "field", file: "rewound.json", issue: I(1), field: "priority", equals: 4 });
     run.claim({ id: "restored", says: `${I(2)} went back to High`, type: "field", file: "rewound.json", issue: I(2), field: "priority", equals: 2 });
+    run.claim({ id: "agent-wrote-1", says: `the agent's turn wrote to ${I(1)} once (checks the log names this issue as the next claim expects)`, type: "api-count", phase: "agent", target: WS.target(1), equals: 1 });
     run.claim({ id: "no-write-1", says: `undo made no write to ${I(1)}`, type: "api-count", phase: "undo", target: WS.target(1), equals: 0 });
     run.claim({ id: "one-write", says: `undo made exactly 1 write (${I(2)})`, type: "api-count", phase: "undo", equals: 1 });
     run.claim({ id: "counts", says: "undo reports 1 later edit kept", type: "transcript", phase: "undo-answered", path: "results.0.output.keptLaterEdits", equals: 1 });

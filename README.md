@@ -18,23 +18,25 @@ Vercel or the eve team.
 2. **One rule.** Reads run. Reversible writes run freely, up to a per-turn limit. Irreversible actions
    (email) need a person. Tools Rewind has no adapter for fail closed: they need a person too.
 3. **Undo is exact, on real Linear.** A bad 5-write turn, then "undo": the workspace hash matches the
-   hash from before the turn. [Real Linear](evidence/runs/20261204T000547Z-linear-bulk-undo/verifier.txt) ·
-   [simulator](evidence/runs/20261204T000512Z-bulk-undo/verifier.txt).
+   hash from before the turn. [Real Linear](evidence/runs/20261204T092319Z-linear-bulk-undo/verifier.txt) ·
+   [simulator](evidence/runs/20261204T092237Z-bulk-undo/verifier.txt).
 4. **People win.** If a teammate edits an issue after the agent did, undo stops and asks; their edit is
-   kept and nothing is written to that issue. [Real Linear](evidence/runs/20261204T000547Z-linear-conflict/verifier.txt).
+   kept and nothing is written to that issue. [Real Linear](evidence/runs/20261204T092319Z-linear-conflict/verifier.txt).
 5. **Crashes don't duplicate.** The server is killed right after Linear accepted a write, before anything
    was recorded. The restarted server resumes the turn and eve tells the model the call may not have
    run. When the model calls again, Rewind answers from its journal and the live state: it landed, here
    is the entry. The change reached Linear once; recovery made no write.
-   [Real Linear](evidence/runs/20261204T000547Z-linear-crash-recovery/verifier.txt) ·
-   [comment variant](evidence/runs/20261204T000547Z-linear-crash-comment/verifier.txt).
+   [Real Linear](evidence/runs/20261204T092319Z-linear-crash-recovery/verifier.txt) ·
+   [comment variant](evidence/runs/20261204T092319Z-linear-crash-comment/verifier.txt).
 6. **Same turn, without Rewind.** The twin runs replay the same turns with plain Linear write tools.
    Asked to undo, the plain agent can delete its comment but cannot restore 4 of the 5 changes: nothing
    it was told records the old values. After the same crash, the plain agent posts the comment
-   twice; with Rewind, once. [Undo twin](evidence/runs/20261204T000547Z-linear-twin-undo/verifier.txt) ·
-   [crash twin](evidence/runs/20261204T000547Z-linear-twin-crash/verifier.txt).
-7. **Every claim is re-checkable.** `pnpm reverify` re-derives all 122 claims from the saved files with
+   twice; with Rewind, once. [Undo twin](evidence/runs/20261204T092319Z-linear-twin-undo/verifier.txt) ·
+   [crash twin](evidence/runs/20261204T092319Z-linear-twin-crash/verifier.txt).
+7. **Every claim is re-checkable.** `pnpm reverify` re-derives all 124 claims from the saved files with
    no model, no database, no network and no Rewind code.
+
+![The Rewind timeline after the demo: a bulk change and its undo, a kept teammate edit, an irreversible email, and a write recovered after a restart](docs/timeline.png)
 
 ---
 
@@ -150,6 +152,22 @@ export default defineAgent({ model: "...", approval: rewindPolicy() });
 
 The timeline is served at `/eve/v1/rewind?code=<access code>`.
 
+### See it in two minutes (no model key, no Linear account)
+
+```bash
+pnpm install && REWIND_DATABASE_URL=postgres://... pnpm build
+```
+
+```bash
+REWIND_DATABASE_URL=postgres://... pnpm demo --step
+```
+
+`pnpm demo` starts a real `eve start` server with Rewind and the Linear simulator, plays the person,
+and prints the board after each act: a bad bulk change and its undo, a teammate's edit that undo
+refuses to overwrite, an email that cannot be undone, and a server killed right after a write. The
+model is the scripted harness, so every run is the same. Open the timeline URL it prints to watch the
+journal fill in. `--step` waits for Enter between acts; `--hold` keeps the server up afterwards.
+
 ### Run the demo agent locally (no Linear account needed)
 
 ```bash
@@ -190,24 +208,30 @@ pnpm reverify
 
 | Run | What happened | Claims |
 |---|---|---|
-| [bulk-undo](evidence/runs/20261204T000547Z-linear-bulk-undo) | 5 writes (2 status, 1 priority, 1 labels, 1 comment), then undo: Linear's history shows 4 issue updates each way, the comment is gone, workspace hash equal to before | 10/10 |
-| [conflict](evidence/runs/20261204T000547Z-linear-conflict) | a direct API edit (standing in for a teammate) changes RWD-1 after the agent; undo pauses and asks; the edit is kept; 1 write (RWD-2), 0 to RWD-1 | 9/9 |
-| [crash-recovery](evidence/runs/20261204T000547Z-linear-crash-recovery) | server exits after Linear accepted a status change; restarted server resumes; Linear's history shows the update once and nothing from recovery; undo restores exactly | 11/11 |
-| [crash-comment](evidence/runs/20261204T000547Z-linear-crash-comment) | same, for a comment: one comment on the issue (the same id) after recovery, undo deletes it | 8/8 |
-| [twin-undo](evidence/runs/20261204T000547Z-linear-twin-undo) | same bad turn with plain tools and with Rewind: plain undo restores 0 of 4 field changes (deletes the comment); Rewind restores all 5, hash equal | 11/11 |
-| [twin-crash](evidence/runs/20261204T000547Z-linear-twin-crash) | same crash with a plain comment tool and with Rewind: 2 comments vs 1 | 10/10 |
+| [bulk-undo](evidence/runs/20261204T092319Z-linear-bulk-undo) | 5 writes (2 status, 1 priority, 1 labels, 1 comment), then undo: Linear's history shows 4 issue updates each way, the comment is gone, workspace hash equal to before | 10/10 |
+| [conflict](evidence/runs/20261204T092319Z-linear-conflict) | a direct API edit (standing in for a teammate) changes RWD-1 after the agent; undo pauses and asks; the edit is kept; 1 write (RWD-2), 0 to RWD-1 | 10/10 |
+| [crash-recovery](evidence/runs/20261204T092319Z-linear-crash-recovery) | server exits after Linear accepted a status change; restarted server resumes; Linear's history shows the update once and nothing from recovery; undo restores exactly | 11/11 |
+| [crash-comment](evidence/runs/20261204T092319Z-linear-crash-comment) | same, for a comment: one comment on the issue (the same id) after recovery, undo deletes it | 8/8 |
+| [twin-undo](evidence/runs/20261204T092319Z-linear-twin-undo) | same bad turn with plain tools and with Rewind: plain undo restores 0 of 4 field changes (deletes the comment); Rewind restores all 5, hash equal | 11/11 |
+| [twin-crash](evidence/runs/20261204T092319Z-linear-twin-crash) | same crash with a plain comment tool and with Rewind: 2 comments vs 1 | 10/10 |
 
 **Against the simulator** (deterministic, logs every API call including comments):
 
 | Run | What happened | Claims |
 |---|---|---|
-| [bulk-undo](evidence/runs/20261204T000512Z-bulk-undo) | as above; 5 API writes, then exactly 5 restore calls (4 updates, 1 comment delete) | 11/11 |
-| [conflict](evidence/runs/20261204T000512Z-conflict) | as above | 8/8 |
-| [crash-recovery](evidence/runs/20261204T000512Z-crash-recovery) | as above; 1 API write in the run, 0 during recovery | 11/11 |
-| [crash-comment](evidence/runs/20261204T000512Z-crash-comment) | as above; `commentCreate` called once in the whole run | 9/9 |
-| [twin-undo](evidence/runs/20261204T000512Z-twin-undo) | as above | 11/11 |
-| [twin-crash](evidence/runs/20261204T000512Z-twin-crash) | as above | 10/10 |
-| [suite](evidence/runs/20261204T000512Z-suite) | 37 engine and policy tests, 10 eve evals (54 gates) | 3/3 |
+| [bulk-undo](evidence/runs/20261204T092237Z-bulk-undo) | as above; 5 API writes, then exactly 5 restore calls (4 updates, 1 comment delete) | 11/11 |
+| [conflict](evidence/runs/20261204T092237Z-conflict) | as above | 9/9 |
+| [crash-recovery](evidence/runs/20261204T092237Z-crash-recovery) | as above; 1 API write in the run, 0 during recovery | 11/11 |
+| [crash-comment](evidence/runs/20261204T092237Z-crash-comment) | as above; `commentCreate` called once in the whole run | 9/9 |
+| [twin-undo](evidence/runs/20261204T092237Z-twin-undo) | as above | 11/11 |
+| [twin-crash](evidence/runs/20261204T092237Z-twin-crash) | as above | 10/10 |
+| [suite](evidence/runs/20261204T092237Z-suite) | 37 engine and policy tests, 10 eve evals (54 gates) | 3/3 |
+
+**Checking the checks.** A count claim that filters on a target fails if that target never appears in
+the log, so "0 writes to ENG-1" cannot be true because of a typo in the target. Adding that rule on
+2026-12-04 caught one such claim in an earlier simulator run (the simulator logs its own issue ids, not
+identifiers); the runs above were regenerated with it, and each "0 writes to X" claim now sits next to a
+claim that X was written earlier in the same run.
 
 **What these runs use.** A real `eve start` server (eve 1.7.0), its HTTP channel, workflow recovery and
 the Rewind extension as built. The model is a script (`apps/harness/agent/script.ts`) that replays tool
@@ -246,7 +270,7 @@ packages/eve-rewind/   the extension and rewindPolicy() (tests in test/)
 apps/sprint-ops/       demo agent: Claude via AI Gateway, Linear or the simulator
 apps/harness/          scripted-model agent for evals and evidence
 apps/twin-plain/       the twin-run's control: same scripted agent, plain Linear tools, no Rewind
-scripts/               evidence.ts, reverify.ts, linear-live.ts, export-state.ts, seed-linear.ts, reset-sim.ts
+scripts/               demo.ts, evidence.ts, reverify.ts, linear-live.ts, export-state.ts, seed-linear.ts, reset-sim.ts
 evidence/runs/         saved runs
 fixtures/sprint.json   the fictional demo team
 ```

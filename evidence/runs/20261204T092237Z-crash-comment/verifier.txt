@@ -1,0 +1,14 @@
+Rewind evidence verifier: 20261204T092237Z-crash-comment
+claims: 9
+
+PASS  crashed: the first server's stream died mid-turn  ["stream-closed"]
+PASS  intent-first: at the crash, the journal held the intent row  [1 row(s)]
+PASS  landed: the comment existed in Linear at the crash  [1 comment(s)]
+PASS  created-once: the comment was created through the API exactly once in the whole run  [1 call(s)]
+PASS  no-duplicate: after recovery ENG-5 has one comment, not two  [1 comment(s)]
+PASS  same-comment: it is the same comment that existed at the crash (same id)  [after-crash.json 45bd4f3a36690f02 vs after.json 45bd4f3a36690f02]
+PASS  resumed-note: the repeated call is told it already happened  [found]
+PASS  resolved: the journal entry was resolved by recovery  [1 row(s)]
+PASS  exact: undo deletes it: the workspace equals its prior state  [before.json a69275f536cf9dd4 vs rewound.json a69275f536cf9dd4]
+
+all 9 claims hold

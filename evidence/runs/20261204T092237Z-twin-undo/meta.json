@@ -1,0 +1,23 @@
+{
+  "scenario": "twin-undo",
+  "description": "The same bad 5-write turn twice: once with plain Linear write tools (no Rewind), once with Rewind. Then each is asked to undo it.",
+  "startedAt": "2026-12-04T09:22:56.234Z",
+  "finishedAt": "2026-12-04T09:23:01.299Z",
+  "runtime": {
+    "server": "eve start (built apps/harness): real eve runtime, HTTP channel and Rewind extension",
+    "model": "scripted (apps/harness/agent/script.ts): replays tool calls, makes no decisions",
+    "linear": "Postgres simulator (packages/eve-rewind/extension/lib/simulator.ts): logs every API write",
+    "eve": "1.7.0",
+    "node": "v24.23.0"
+  },
+  "fixtureSha256": "f59a8506748b184eb6967335a712d3621dbc1fc2764b8f462eee197baae01c63",
+  "reverify": "node scripts/reverify.ts evidence/runs/20261204T092237Z-twin-undo",
+  "plainTools": "apps/twin-plain/agent/tools: set_status, set_priority, set_labels, comment, delete_comment. Each returns what Linear's issueUpdate/commentCreate returns.",
+  "plainUndoRule": "a change can be undone without Rewind only if its old value is in the conversation; scripts/evidence.ts plainUndoPlan()",
+  "plainUnrecoverable": [
+    "set_status ENG-1",
+    "set_status ENG-3",
+    "set_priority ENG-5",
+    "set_labels ENG-6"
+  ]
+}

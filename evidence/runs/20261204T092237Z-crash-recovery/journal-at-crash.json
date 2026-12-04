@@ -1,0 +1,18 @@
+[
+  {
+    "id": "d654c06d-ed1e-49bf-8d83-4880642a5852",
+    "sessionId": "wrun_01M905T0G0QC9D2JD3F18F2PN4",
+    "turnId": "turn_0",
+    "callId": "mock-tool-call-1-0-1-1",
+    "tool": "rewind__linear_set_status",
+    "class": "reversible",
+    "target": "ENG-3",
+    "summary": "ENG-3 status: In Progress → Done",
+    "status": "intent",
+    "resolvedBy": null,
+    "isUndo": false,
+    "rewindOf": null,
+    "note": null,
+    "createdAt": "2026-12-04T09:22:47.318Z"
+  }
+]

@@ -1,0 +1,47 @@
+$ node --test --test-concurrency=1 test/*.test.ts
+
+✔ every reversible field restores exactly to the before-state (190.155478ms)
+✔ the intent row exists before the external call is made (43.087121ms)
+✔ a no-op write changes nothing and journals nothing (32.712936ms)
+✔ drift: the value changes between the write and the read-back; Rewind records what Linear holds (42.466041ms)
+✔ Linear rejects two labels from one group; Rewind records the write as never applied (36.672939ms)
+✔ conflict: a human's later edit is never overwritten silently (46.534613ms)
+✔ conflict: overwrite only when the person chooses it (45.979773ms)
+✔ undo is idempotent: a second run changes nothing (47.735923ms)
+✔ two concurrent undos of one entry restore once (51.726922ms)
+✔ stacked writes to one field undo newest first back to the original (52.798555ms)
+✔ crash after the write landed: recovery reads Linear and records the truth (209.289922ms)
+✔ crash before the write: recovery records that it never landed (206.46523ms)
+✔ a retried call after a crash does not write twice (195.610638ms)
+✔ a replayed field write after a crash reports that it landed, not 'no change' (197.826992ms)
+✔ a replayed field write that never landed is written once, on the same journal row (200.623353ms)
+✔ after a crash, the model's repeated call (new call id) is told it already landed (228.949137ms)
+✔ after a crash, a repeated comment (new call id) is not posted twice (220.737496ms)
+✔ an identical creation in the same turn is refused, not duplicated (39.747215ms)
+✔ comments: undo deletes; an edited comment is a conflict (46.197823ms)
+✔ created issues: undo archives (compensable) (37.891968ms)
+✔ email is irreversible: undo says so and shows exactly what was sent (24.77403ms)
+✔ crash mid-send: the simulator can tell whether the email went (174.251784ms)
+✔ a real email provider cannot be asked, so recovery says unknown (217.357885ms)
+✔ scopes: by tool, and since a time (46.919219ms)
+✔ blast radius counts this turn's reversible and compensable writes only (45.77358ms)
+✔ explainer facts: each change re-checked live; a later edit by someone else is named with both values (128.881595ms)
+✔ unknown tools fail closed (1.072919ms)
+✔ irreversible tools need a person (0.135968ms)
+✔ reads pass through untouched (0.108892ms)
+✔ reversible writes run freely under the limit and gate at it (0.252471ms)
+✔ parallel calls in one response count before any of them journals (0.693937ms)
+✔ a recheck of a call already let through is not counted twice (0.133523ms)
+✔ if writes cannot be counted, the policy fails closed (0.159742ms)
+✔ undo and the workspace catalog pass; undo is not a gated write (1.214692ms)
+✔ the explainer subagent is a read: it passes even at a zero write limit (0.164833ms)
+✔ mount name is respected (0.182304ms)
+✔ sandbox tools pass by default and can be gated (0.171338ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3232.663638

@@ -1,0 +1,16 @@
+Rewind evidence verifier: 20261204T092237Z-crash-recovery
+claims: 11
+
+PASS  crashed: the first server's stream died mid-turn  ["stream-closed"]
+PASS  intent-first: at the crash, the journal held the intent row (written before the API call)  [1 row(s)]
+PASS  landed: the write had landed in Linear before the crash  ["sim_state_done"]
+PASS  one-write: the original write reached Linear once  [1 call(s)]
+PASS  no-repeat: recovery made no write: the change was not repeated  [0 call(s)]
+PASS  resumed: the resumed turn settled on the new server  ["settled"]
+PASS  told-model: the model was given Rewind's recovery report: the write LANDED  [found]
+PASS  tool-status: the repeated call is answered with the earlier, verified entry  ["verified"]
+PASS  tool-note: and told plainly that it already happened  [found]
+PASS  resolved: the journal entry was resolved by recovery, not by a second write  [1 row(s)]
+PASS  exact: undo after recovery returns the exact prior state  [before.json a69275f536cf9dd4 vs rewound.json a69275f536cf9dd4]
+
+all 11 claims hold
