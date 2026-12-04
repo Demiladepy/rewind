@@ -129,6 +129,7 @@ export async function untilTurn(base: string, sessionId: string, o: { skip?: num
   let closedReason: string | undefined;
   let endedTurn: string | null = null;
   let lines = 0; // stored lines read so far: the cursor for a reconnect
+  const seenLines = new Set<string>();
   try {
     // eve ends a quiet stream's lease ({"$eve":"stream.lease-ended"}); the reader reconnects from
     // its cursor. Only "stream.ended", a dead server or the timeout ends the read.
@@ -154,6 +155,10 @@ export async function untilTurn(base: string, sessionId: string, o: { skip?: num
             break outer;
           }
           if (!Array.isArray(rec.facts)) continue;
+          // A reconnect can replay lines this reader already has (with a real model the server's
+          // cursor counts more than these fact lines). Each stored line is unique: skip repeats.
+          if (seenLines.has(line)) continue;
+          seenLines.add(line);
           lines += 1;
           for (const f of rec.facts) {
             facts.push({ ...f, at: rec.at });

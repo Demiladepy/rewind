@@ -610,8 +610,16 @@ function seen(t: TurnResult) {
   return t;
 }
 
+/** The turn each conversation last ended on: a new message must end a new turn. */
+const lastTurn = new WeakMap<Conversation, string | null>();
+function fresh(c: Conversation, t: TurnResult) {
+  if (lastTurn.has(c) && t.turnId === lastTurn.get(c)) throw new Error(`a new message ended on the previous turn (${t.turnId}): the reader is wrong; the trial is not valid`);
+  lastTurn.set(c, t.turnId);
+  return t;
+}
+
 async function talk(run: Run, c: Conversation, phase: string, message: string, o: { nudge?: boolean } = {}) {
-  let t = seen(await c.send(message, 900_000));
+  let t = fresh(c, seen(await c.send(message, 900_000)));
   if (t.status !== "settled" && t.status !== "paused") throw new Error(`the turn did not end (${t.status}: ${t.closedReason}); the trial is not valid`);
   run.record(phase, message, t);
   const all = [...t.calls];
@@ -619,11 +627,12 @@ async function talk(run: Run, c: Conversation, phase: string, message: string, o
     const q = t.questions[0];
     const pick = q.options.find((x) => x.id === "approve") ?? q.options[0]!;
     t = seen(await c.answer(q.interactionId, pick.id, 900_000));
+    lastTurn.set(c, t.turnId);
     run.record(`${phase}-answer`, { question: q.prompt, answered: pick.label }, t);
     all.push(...t.calls);
   }
   if (o.nudge && t.status === "settled" && !all.some((x) => isWrite(x.name))) {
-    t = seen(await c.send("Yes, go ahead.", 900_000));
+    t = fresh(c, seen(await c.send("Yes, go ahead.", 900_000)));
     run.record(`${phase}-go`, "Yes, go ahead.", t);
     all.push(...t.calls);
   }

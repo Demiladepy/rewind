@@ -87,6 +87,7 @@ export const DEMO_HTML = /* html */ `<!doctype html>
 
   let sessionId = sessionStorage.getItem("rewind-demo-session");
   let cursor = 0, reading = false, busy = false;
+  const seenLines = new Set(); // a reconnect can replay lines already shown
   const parts = new Map(), calls = new Map(), cards = new Map();
 
   function setBusy(b, text) { busy = b; send.disabled = b; $("status").textContent = text ?? (b ? "agent is working…" : "ready"); }
@@ -203,7 +204,7 @@ export const DEMO_HTML = /* html */ `<!doctype html>
             const rec = JSON.parse(line);
             if (rec.$eve === "stream.ended") ended = true;
             if (rec.progress && rec.progress.data && typeof rec.progress.data.delta === "string" && rec.progress.data.partId) textPart(rec.progress.data.partId, rec.progress.data.delta, false);
-            if (Array.isArray(rec.facts)) { cursor += 1; for (const f of rec.facts) fact(f); }
+            if (Array.isArray(rec.facts) && !seenLines.has(line)) { seenLines.add(line); cursor += 1; for (const f of rec.facts) fact(f); }
           }
         }
         if (ended) break;
