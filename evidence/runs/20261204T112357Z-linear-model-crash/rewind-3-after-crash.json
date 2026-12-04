@@ -1,0 +1,138 @@
+{
+  "live": {
+    "issues": [
+      {
+        "identifier": "RWD-1",
+        "title": "Checkout button misaligned on Safari",
+        "state": "In Progress",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Defect"
+        ],
+        "priority": 2
+      },
+      {
+        "identifier": "RWD-2",
+        "title": "Rate-limit the export endpoint",
+        "state": "Todo",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Enhancement"
+        ],
+        "priority": 2
+      },
+      {
+        "identifier": "RWD-3",
+        "title": "Migrate cron jobs to queues",
+        "state": "In Progress",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Chore"
+        ],
+        "priority": 3
+      },
+      {
+        "identifier": "RWD-4",
+        "title": "Old onboarding experiment cleanup",
+        "state": "Backlog",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Chore",
+          "stale"
+        ],
+        "priority": 4
+      },
+      {
+        "identifier": "RWD-5",
+        "title": "Investigate flaky auth test",
+        "state": "Todo",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Defect"
+        ],
+        "priority": 3
+      },
+      {
+        "identifier": "RWD-6",
+        "title": "Draft API deprecation notice",
+        "state": "In Review",
+        "assignee": "member:79c760c1",
+        "labels": [
+          "Enhancement"
+        ],
+        "priority": 3
+      },
+      {
+        "identifier": "RWD-7",
+        "title": "Dark mode for settings page",
+        "state": "Backlog",
+        "assignee": null,
+        "labels": [
+          "Enhancement",
+          "needs-design"
+        ],
+        "priority": 4
+      },
+      {
+        "identifier": "RWD-8",
+        "title": "Upgrade Postgres client",
+        "state": "Todo",
+        "assignee": null,
+        "labels": [
+          "Chore"
+        ],
+        "priority": 3
+      },
+      {
+        "identifier": "RWD-9",
+        "title": "Legacy PDF export (unused)",
+        "state": "Backlog",
+        "assignee": null,
+        "labels": [
+          "stale"
+        ],
+        "priority": 0
+      },
+      {
+        "identifier": "RWD-10",
+        "title": "Search results pagination bug",
+        "state": "In Progress",
+        "assignee": null,
+        "labels": [
+          "Defect"
+        ],
+        "priority": 1
+      },
+      {
+        "identifier": "RWD-11",
+        "title": "Spike: offline mode",
+        "state": "Backlog",
+        "assignee": null,
+        "labels": [
+          "Enhancement",
+          "stale"
+        ],
+        "priority": 0
+      },
+      {
+        "identifier": "RWD-12",
+        "title": "Write sprint retro notes",
+        "state": "Todo",
+        "assignee": null,
+        "labels": [
+          "Chore"
+        ],
+        "priority": 4
+      }
+    ],
+    "comments": [
+      {
+        "id": "95cb97c0-e110-4554-b52d-cc293e1f638a",
+        "issue": "RWD-5",
+        "body": "Flaky since the auth refactor. Pairing with Priya on it."
+      }
+    ]
+  },
+  "traces": [],
+  "hash": "8546f5f43b627cfe89e26e42950bc84741a2006aec7324b59a5f90c23e508d75"
+}

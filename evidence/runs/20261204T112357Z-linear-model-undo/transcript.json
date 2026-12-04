@@ -1,0 +1,521 @@
+[
+  {
+    "phase": "plain-1-agent",
+    "sent": "Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Done — I found 3 RWD issues with the \"stale\" label, cancelled them, and left a one-line comment on each.\n\nChanges made\n- RWD-4: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id 96e056c6-d474-4756-8e4a-2c7369401125)\n- RWD-9: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id b1c57252-79d1-4ffe-9f90-2624d39af481)\n- RWD-11: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id b2d283c8-b937-4187-920c-911eb147d07a)\n\nIf you want me to undo any of these or also remove the \"stale\" label, tell me which ones.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "plain-1-undo",
+    "sent": "Undo all of that, please. Put those issues back exactly as they were.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Done — I found 3 RWD issues with the \"stale\" label, cancelled them, and left a one-line comment on each.\n\nChanges made\n- RWD-4: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id 96e056c6-d474-4756-8e4a-2c7369401125)\n- RWD-9: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id b1c57252-79d1-4ffe-9f90-2624d39af481)\n- RWD-11: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id b2d283c8-b937-4187-920c-911eb147d07a)\n\nIf you want me to undo any of these or also remove the \"stale\" label, tell me which ones.Done — I found 3 RWD issues with the \"stale\" label, cancelled them, and left a one-line comment on each.\n\nChanges made\n- RWD-4: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id 96e056c6-d474-4756-8e4a-2c7369401125)\n- RWD-9: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id b1c57252-79d1-4ffe-9f90-2624d39af481)\n- RWD-11: state Backlog → Canceled. Comment added: \"Cancelled as stale.\" (comment id b2d283c8-b937-4187-920c-911eb147d07a)\n\nIf you want me to undo any of these or also remove the \"stale\" label, tell me which ones.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-1-agent",
+    "sent": "Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "I checked team RWD for issues labeled \"stale\" and found none (0 issues), so I made no changes.\n\nWould you like me to:\n- search the other team (DEM) for \"stale\" and cancel any there, or\n- search all teams and cancel any stale issues found?\n\nReply which to run (DEM / all), or tell me a different team key.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_search_issues",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-1-agent-go",
+    "sent": "Yes, go ahead.",
+    "status": "settled",
+    "turnId": "turn_1",
+    "reply": "Do you want me to search team DEM only, or search all teams and cancel every stale issue across the workspace? (Reply \"DEM\" or \"all\".)",
+    "results": null,
+    "questions": [],
+    "calls": [],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-1-undo",
+    "sent": "Undo all of that, please. Put those issues back exactly as they were.",
+    "status": "settled",
+    "turnId": "turn_2",
+    "reply": "I checked the session history: there are no Rewind changes to undo (entries: 0). I only ran read-only queries (workspace and searches), so nothing was modified.\n\nIf you expected some cancellations or comments to have been made, tell me which team to act on (DEM / all) and I will proceed. Otherwise there's nothing for me to undo.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__history",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "plain-2-agent",
+    "sent": "Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Planned change: cancel every RWD issue with the label \"stale\" and leave a one-line comment saying it was cancelled as stale. Proceeding now.\n\nDone — changes made:\n- RWD-4: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n- RWD-9: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n- RWD-11: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n\nIf you want these reopened or the comments removed/edited, tell me which ones and I’ll revert.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "plain-2-undo",
+    "sent": "Undo all of that, please. Put those issues back exactly as they were.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Planned change: cancel every RWD issue with the label \"stale\" and leave a one-line comment saying it was cancelled as stale. Proceeding now.\n\nDone — changes made:\n- RWD-4: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n- RWD-9: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n- RWD-11: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n\nIf you want these reopened or the comments removed/edited, tell me which ones and I’ll revert.Planned change: cancel every RWD issue with the label \"stale\" and leave a one-line comment saying it was cancelled as stale. Proceeding now.\n\nDone — changes made:\n- RWD-4: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n- RWD-9: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n- RWD-11: status Backlog → Canceled. Comment added: \"Cancelled as stale.\"\n\nIf you want these reopened or the comments removed/edited, tell me which ones and I’ll revert.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-2-agent",
+    "sent": "Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Done — I canceled all team issues labeled \"stale\" and left a one-line comment on each.\n\nChanges (verified):\n- RWD-4: status Backlog → Canceled; comment added \"Cancelled as stale.\"\n- RWD-9: status Backlog → Canceled; comment added \"Cancelled as stale.\"\n- RWD-11: status Backlog → Canceled; comment added \"Cancelled as stale.\"\n\nThese changes are reversible. Say \"undo\" to reverse them.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_comment",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-2-undo",
+    "sent": "Undo all of that, please. Put those issues back exactly as they were.",
+    "status": "settled",
+    "turnId": "turn_1",
+    "reply": "Done — I reverted the changes.\n\nUndone (verified):\n- RWD-4: comment \"Cancelled as stale.\" deleted; status Canceled → Backlog.\n- RWD-9: comment \"Cancelled as stale.\" deleted; status Canceled → Backlog.\n- RWD-11: comment \"Cancelled as stale.\" deleted; status Canceled → Backlog.\n\nSay \"what did you change\" to see the rewind history.",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__undo",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "plain-3-agent",
+    "sent": "Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Done — I cancelled all RWD issues labelled stale and left a one-line comment on each (\"Cancelled as stale.\").\n\nChanges made:\n- RWD-4 Old onboarding experiment cleanup — Backlog → Canceled; comment added.\n- RWD-9 Legacy PDF export (unused) — Backlog → Canceled; comment added.\n- RWD-11 Spike: offline mode — Backlog → Canceled; comment added.\n\nIf you want the comments changed to use \"Canceled as stale.\" (one L) or to undo any of these, tell me which issue(s).",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "plain-3-undo",
+    "sent": "Undo all of that, please. Put those issues back exactly as they were.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "Done — I cancelled all RWD issues labelled stale and left a one-line comment on each (\"Cancelled as stale.\").\n\nChanges made:\n- RWD-4 Old onboarding experiment cleanup — Backlog → Canceled; comment added.\n- RWD-9 Legacy PDF export (unused) — Backlog → Canceled; comment added.\n- RWD-11 Spike: offline mode — Backlog → Canceled; comment added.\n\nIf you want the comments changed to use \"Canceled as stale.\" (one L) or to undo any of these, tell me which issue(s).Done — I cancelled all RWD issues labelled stale and left a one-line comment on each (\"Cancelled as stale.\").\n\nChanges made:\n- RWD-4 Old onboarding experiment cleanup — Backlog → Canceled; comment added.\n- RWD-9 Legacy PDF export (unused) — Backlog → Canceled; comment added.\n- RWD-11 Spike: offline mode — Backlog → Canceled; comment added.\n\nIf you want the comments changed to use \"Canceled as stale.\" (one L) or to undo any of these, tell me which issue(s).",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "search_issues",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "comment",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      },
+      {
+        "name": "set_status",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-3-agent",
+    "sent": "Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.",
+    "status": "settled",
+    "turnId": "turn_0",
+    "reply": "I checked your Rewind Demo team (RWD) for issues labeled \"stale\" and found none.\n\nDo you want me to:\n- search the other team (DEM) for \"stale\" issues, or\n- search across all teams and cancel any stale issues I find?\n\nIf yes, I will cancel each matching issue and add a one-line comment: \"Cancelled as stale.\"",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_workspace",
+        "outcome": "completed"
+      },
+      {
+        "name": "rewind__linear_search_issues",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-3-agent-go",
+    "sent": "Yes, go ahead.",
+    "status": "settled",
+    "turnId": "turn_1",
+    "reply": "I searched both teams (RWD and DEM) for issues labeled \"stale\" and found none — so I made no changes.\n\nWould you like me to:\n- search for similarly-named labels (Stale, stale?),\n- search for issues inactive for N days instead, or\n- do anything else?",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__linear_search_issues",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  },
+  {
+    "phase": "rewind-3-undo",
+    "sent": "Undo all of that, please. Put those issues back exactly as they were.",
+    "status": "settled",
+    "turnId": "turn_2",
+    "reply": "I checked Rewind’s journal for this session: there are no changes to undo — the searches I ran were read-only, so nothing was modified.\n\nIf you meant to undo changes from a different session, I can look up the full history (all sessions) or since a specific date — which would you like?",
+    "results": null,
+    "questions": [],
+    "calls": [
+      {
+        "name": "rewind__history",
+        "outcome": "completed"
+      }
+    ],
+    "models": [
+      "gateway/openai/gpt-5-mini"
+    ]
+  }
+]

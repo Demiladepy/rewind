@@ -111,7 +111,7 @@ export interface TurnResult {
   reply: string;
   /** Pending questions or approvals when the turn paused. */
   questions: { interactionId: string; kind: string; prompt: string; options: { id: string; label: string }[] }[];
-  calls: { callId: string; name: string; outcome: string | null; output: unknown }[];
+  calls: { callId: string; name: string; input: unknown; outcome: string | null; output: unknown }[];
   closedReason?: string;
 }
 
@@ -196,10 +196,14 @@ export async function untilTurn(base: string, sessionId: string, o: { skip?: num
     return { interactionId, kind: String(r.kind ?? "?"), prompt: String(r.prompt ?? ""), options: (r.options ?? []).map((x: any) => ({ id: x.id, label: x.label })) };
   });
   const names = new Map<string, string>();
-  for (const f of mine) if (f.type === "call.requested") names.set(f.data.callId, f.data.capability?.name ?? "?");
+  const inputs = new Map<string, unknown>();
+  for (const f of mine) if (f.type === "call.requested") {
+    names.set(f.data.callId, f.data.capability?.name ?? "?");
+    inputs.set(f.data.callId, f.data.input);
+  }
   const calls = mine
     .filter((f) => f.type === "call.settled")
-    .map((f) => ({ callId: f.data.callId, name: names.get(f.data.callId) ?? "?", outcome: f.data.outcome ?? null, output: f.data.output }));
+    .map((f) => ({ callId: f.data.callId, name: names.get(f.data.callId) ?? "?", input: inputs.get(f.data.callId), outcome: f.data.outcome ?? null, output: f.data.output }));
   return { facts, turnId, status, reply, questions, calls, closedReason };
 }
 

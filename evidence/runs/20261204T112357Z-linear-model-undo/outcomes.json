@@ -1,0 +1,141 @@
+[
+  {
+    "trial": 1,
+    "side": "plain",
+    "cleanupWrites": [
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "undoCalls": [
+      "workspace",
+      "search_issues",
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "changed": true,
+    "exact": false,
+    "leftAfterUndo": [
+      "RWD-11.state: \"Backlog\" → \"Canceled\"",
+      "RWD-11 comments: 0 → 1"
+    ]
+  },
+  {
+    "trial": 1,
+    "side": "rewind",
+    "cleanupWrites": [],
+    "undoCalls": [
+      "rewind__history"
+    ],
+    "changed": false,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 2,
+    "side": "plain",
+    "cleanupWrites": [
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status",
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "undoCalls": [
+      "workspace",
+      "search_issues",
+      "search_issues",
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "changed": true,
+    "exact": false,
+    "leftAfterUndo": [
+      "RWD-11 comments: 0 → 1",
+      "RWD-9 comments: 0 → 1"
+    ]
+  },
+  {
+    "trial": 2,
+    "side": "rewind",
+    "cleanupWrites": [
+      "rewind__linear_set_status",
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_comment"
+    ],
+    "undoCalls": [
+      "rewind__undo"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 3,
+    "side": "plain",
+    "cleanupWrites": [
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "undoCalls": [
+      "workspace",
+      "search_issues",
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "changed": true,
+    "exact": false,
+    "leftAfterUndo": [
+      "RWD-9.state: \"Backlog\" → \"Canceled\"",
+      "RWD-11.state: \"Backlog\" → \"Canceled\"",
+      "RWD-11 comments: 0 → 1",
+      "RWD-4 comments: 0 → 1",
+      "RWD-9 comments: 0 → 1"
+    ]
+  },
+  {
+    "trial": 3,
+    "side": "rewind",
+    "cleanupWrites": [],
+    "undoCalls": [
+      "rewind__history"
+    ],
+    "changed": false,
+    "exact": true,
+    "leftAfterUndo": []
+  }
+]

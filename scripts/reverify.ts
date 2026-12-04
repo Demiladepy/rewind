@@ -22,7 +22,7 @@ type Claim =
   | { id: string; says: string; type: "log-includes"; file: string; text: string }
   | { id: string; says: string; type: "comment-count"; file: string; issue: string; equals: number }
   | { id: string; says: string; type: "log-matches"; file: string; pattern: string }
-  | { id: string; says: string; type: "call-count"; phase: string; name: string; equals: number };
+  | { id: string; says: string; type: "call-count"; phase: string; name: string; outcome?: string; equals: number };
 
 const read = (dir: string, f: string) => JSON.parse(readFileSync(join(dir, f), "utf8"));
 const sha = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
@@ -78,9 +78,9 @@ function check(dir: string, c: Claim): { ok: boolean; got: string } {
       return { ok: n === c.equals, got: `${n} comment(s)` };
     }
     case "call-count": {
-      // Tool calls the model made in a phase, by exact tool name.
-      const t = read(dir, "transcript.json") as { phase: string; calls?: { name: string }[] }[];
-      const n = t.filter((x) => x.phase === c.phase).flatMap((x) => x.calls ?? []).filter((x) => x.name === c.name).length;
+      // Tool calls in a phase, by exact tool name and, if given, outcome ("completed", "abandoned", ...).
+      const t = read(dir, "transcript.json") as { phase: string; calls?: { name: string; outcome?: string }[] }[];
+      const n = t.filter((x) => x.phase === c.phase).flatMap((x) => x.calls ?? []).filter((x) => x.name === c.name && (!c.outcome || x.outcome === c.outcome)).length;
       return { ok: n === c.equals, got: `${n} call(s)` };
     }
     case "log-includes": {

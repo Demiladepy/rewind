@@ -166,6 +166,10 @@ export function simulatorLinear(db: Db): LinearPort {
         params.push(`%${q.text}%`);
         where.push(`(i.title ilike $${params.length} or i.identifier ilike $${params.length})`);
       }
+      if (q.label) {
+        params.push(q.label);
+        where.push(`exists (select 1 from rewind_sim_label l where l.id = any(i.label_ids) and lower(l.name) = lower($${params.length}))`);
+      }
       params.push(Math.min(q.limit ?? 50, 250));
       const res = await db.query<Row>(
         `select i.* from rewind_sim_issue i

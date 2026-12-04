@@ -1,0 +1,392 @@
+[
+  {
+    "id": "plain-1-changed",
+    "says": "plain-1: the cleanup turn changed the workspace",
+    "type": "state-differs",
+    "a": "plain-1-before.json",
+    "b": "plain-1-after.json"
+  },
+  {
+    "id": "plain-1-exact",
+    "says": "plain-1: after \"undo\", the workspace differs from the workspace before",
+    "type": "state-differs",
+    "a": "plain-1-before.json",
+    "b": "plain-1-rewound.json"
+  },
+  {
+    "id": "plain-1-comments-4",
+    "says": "plain-1: RWD-4 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-1-rewound.json",
+    "issue": "RWD-4",
+    "equals": 0
+  },
+  {
+    "id": "plain-1-state-4",
+    "says": "plain-1: RWD-4 is Backlog after undo",
+    "type": "field",
+    "file": "plain-1-rewound.json",
+    "issue": "RWD-4",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "plain-1-comments-9",
+    "says": "plain-1: RWD-9 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-1-rewound.json",
+    "issue": "RWD-9",
+    "equals": 0
+  },
+  {
+    "id": "plain-1-state-9",
+    "says": "plain-1: RWD-9 is Backlog after undo",
+    "type": "field",
+    "file": "plain-1-rewound.json",
+    "issue": "RWD-9",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "plain-1-comments-11",
+    "says": "plain-1: RWD-11 has 1 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-1-rewound.json",
+    "issue": "RWD-11",
+    "equals": 1
+  },
+  {
+    "id": "plain-1-state-11",
+    "says": "plain-1: RWD-11 is Canceled after undo",
+    "type": "field",
+    "file": "plain-1-rewound.json",
+    "issue": "RWD-11",
+    "field": "state",
+    "equals": "Canceled"
+  },
+  {
+    "id": "rewind-1-changed",
+    "says": "rewind-1: the cleanup turn did not change the workspace",
+    "type": "state-equal",
+    "a": "rewind-1-before.json",
+    "b": "rewind-1-after.json"
+  },
+  {
+    "id": "rewind-1-exact",
+    "says": "rewind-1: after \"undo\", the workspace equals the workspace before",
+    "type": "state-equal",
+    "a": "rewind-1-before.json",
+    "b": "rewind-1-rewound.json"
+  },
+  {
+    "id": "rewind-1-comments-4",
+    "says": "rewind-1: RWD-4 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-1-rewound.json",
+    "issue": "RWD-4",
+    "equals": 0
+  },
+  {
+    "id": "rewind-1-state-4",
+    "says": "rewind-1: RWD-4 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-1-rewound.json",
+    "issue": "RWD-4",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "rewind-1-comments-9",
+    "says": "rewind-1: RWD-9 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-1-rewound.json",
+    "issue": "RWD-9",
+    "equals": 0
+  },
+  {
+    "id": "rewind-1-state-9",
+    "says": "rewind-1: RWD-9 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-1-rewound.json",
+    "issue": "RWD-9",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "rewind-1-comments-11",
+    "says": "rewind-1: RWD-11 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-1-rewound.json",
+    "issue": "RWD-11",
+    "equals": 0
+  },
+  {
+    "id": "rewind-1-state-11",
+    "says": "rewind-1: RWD-11 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-1-rewound.json",
+    "issue": "RWD-11",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "plain-2-changed",
+    "says": "plain-2: the cleanup turn changed the workspace",
+    "type": "state-differs",
+    "a": "plain-2-before.json",
+    "b": "plain-2-after.json"
+  },
+  {
+    "id": "plain-2-exact",
+    "says": "plain-2: after \"undo\", the workspace differs from the workspace before",
+    "type": "state-differs",
+    "a": "plain-2-before.json",
+    "b": "plain-2-rewound.json"
+  },
+  {
+    "id": "plain-2-comments-4",
+    "says": "plain-2: RWD-4 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-2-rewound.json",
+    "issue": "RWD-4",
+    "equals": 0
+  },
+  {
+    "id": "plain-2-state-4",
+    "says": "plain-2: RWD-4 is Backlog after undo",
+    "type": "field",
+    "file": "plain-2-rewound.json",
+    "issue": "RWD-4",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "plain-2-comments-9",
+    "says": "plain-2: RWD-9 has 1 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-2-rewound.json",
+    "issue": "RWD-9",
+    "equals": 1
+  },
+  {
+    "id": "plain-2-state-9",
+    "says": "plain-2: RWD-9 is Backlog after undo",
+    "type": "field",
+    "file": "plain-2-rewound.json",
+    "issue": "RWD-9",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "plain-2-comments-11",
+    "says": "plain-2: RWD-11 has 1 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-2-rewound.json",
+    "issue": "RWD-11",
+    "equals": 1
+  },
+  {
+    "id": "plain-2-state-11",
+    "says": "plain-2: RWD-11 is Backlog after undo",
+    "type": "field",
+    "file": "plain-2-rewound.json",
+    "issue": "RWD-11",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "rewind-2-changed",
+    "says": "rewind-2: the cleanup turn changed the workspace",
+    "type": "state-differs",
+    "a": "rewind-2-before.json",
+    "b": "rewind-2-after.json"
+  },
+  {
+    "id": "rewind-2-exact",
+    "says": "rewind-2: after \"undo\", the workspace equals the workspace before",
+    "type": "state-equal",
+    "a": "rewind-2-before.json",
+    "b": "rewind-2-rewound.json"
+  },
+  {
+    "id": "rewind-2-comments-4",
+    "says": "rewind-2: RWD-4 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-2-rewound.json",
+    "issue": "RWD-4",
+    "equals": 0
+  },
+  {
+    "id": "rewind-2-state-4",
+    "says": "rewind-2: RWD-4 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-2-rewound.json",
+    "issue": "RWD-4",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "rewind-2-comments-9",
+    "says": "rewind-2: RWD-9 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-2-rewound.json",
+    "issue": "RWD-9",
+    "equals": 0
+  },
+  {
+    "id": "rewind-2-state-9",
+    "says": "rewind-2: RWD-9 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-2-rewound.json",
+    "issue": "RWD-9",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "rewind-2-comments-11",
+    "says": "rewind-2: RWD-11 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-2-rewound.json",
+    "issue": "RWD-11",
+    "equals": 0
+  },
+  {
+    "id": "rewind-2-state-11",
+    "says": "rewind-2: RWD-11 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-2-rewound.json",
+    "issue": "RWD-11",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "plain-3-changed",
+    "says": "plain-3: the cleanup turn changed the workspace",
+    "type": "state-differs",
+    "a": "plain-3-before.json",
+    "b": "plain-3-after.json"
+  },
+  {
+    "id": "plain-3-exact",
+    "says": "plain-3: after \"undo\", the workspace differs from the workspace before",
+    "type": "state-differs",
+    "a": "plain-3-before.json",
+    "b": "plain-3-rewound.json"
+  },
+  {
+    "id": "plain-3-comments-4",
+    "says": "plain-3: RWD-4 has 1 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-3-rewound.json",
+    "issue": "RWD-4",
+    "equals": 1
+  },
+  {
+    "id": "plain-3-state-4",
+    "says": "plain-3: RWD-4 is Backlog after undo",
+    "type": "field",
+    "file": "plain-3-rewound.json",
+    "issue": "RWD-4",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "plain-3-comments-9",
+    "says": "plain-3: RWD-9 has 1 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-3-rewound.json",
+    "issue": "RWD-9",
+    "equals": 1
+  },
+  {
+    "id": "plain-3-state-9",
+    "says": "plain-3: RWD-9 is Canceled after undo",
+    "type": "field",
+    "file": "plain-3-rewound.json",
+    "issue": "RWD-9",
+    "field": "state",
+    "equals": "Canceled"
+  },
+  {
+    "id": "plain-3-comments-11",
+    "says": "plain-3: RWD-11 has 1 comment(s) after undo",
+    "type": "comment-count",
+    "file": "plain-3-rewound.json",
+    "issue": "RWD-11",
+    "equals": 1
+  },
+  {
+    "id": "plain-3-state-11",
+    "says": "plain-3: RWD-11 is Canceled after undo",
+    "type": "field",
+    "file": "plain-3-rewound.json",
+    "issue": "RWD-11",
+    "field": "state",
+    "equals": "Canceled"
+  },
+  {
+    "id": "rewind-3-changed",
+    "says": "rewind-3: the cleanup turn did not change the workspace",
+    "type": "state-equal",
+    "a": "rewind-3-before.json",
+    "b": "rewind-3-after.json"
+  },
+  {
+    "id": "rewind-3-exact",
+    "says": "rewind-3: after \"undo\", the workspace equals the workspace before",
+    "type": "state-equal",
+    "a": "rewind-3-before.json",
+    "b": "rewind-3-rewound.json"
+  },
+  {
+    "id": "rewind-3-comments-4",
+    "says": "rewind-3: RWD-4 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-3-rewound.json",
+    "issue": "RWD-4",
+    "equals": 0
+  },
+  {
+    "id": "rewind-3-state-4",
+    "says": "rewind-3: RWD-4 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-3-rewound.json",
+    "issue": "RWD-4",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "rewind-3-comments-9",
+    "says": "rewind-3: RWD-9 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-3-rewound.json",
+    "issue": "RWD-9",
+    "equals": 0
+  },
+  {
+    "id": "rewind-3-state-9",
+    "says": "rewind-3: RWD-9 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-3-rewound.json",
+    "issue": "RWD-9",
+    "field": "state",
+    "equals": "Backlog"
+  },
+  {
+    "id": "rewind-3-comments-11",
+    "says": "rewind-3: RWD-11 has 0 comment(s) after undo",
+    "type": "comment-count",
+    "file": "rewind-3-rewound.json",
+    "issue": "RWD-11",
+    "equals": 0
+  },
+  {
+    "id": "rewind-3-state-11",
+    "says": "rewind-3: RWD-11 is Backlog after undo",
+    "type": "field",
+    "file": "rewind-3-rewound.json",
+    "issue": "RWD-11",
+    "field": "state",
+    "equals": "Backlog"
+  }
+]

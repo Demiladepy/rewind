@@ -44,6 +44,8 @@ export interface IssueQuery {
   stateType?: string;
   assigneeId?: string | null;
   text?: string;
+  /** Label name, case-insensitive: issues that carry this label. */
+  label?: string;
   includeArchived?: boolean;
   limit?: number;
 }

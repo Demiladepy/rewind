@@ -160,7 +160,7 @@ class Run {
       reply: t.reply,
       results,
       questions: t.questions,
-      calls: t.calls.map((c) => ({ name: c.name, outcome: c.outcome })),
+      calls: t.calls.map((c) => ({ name: c.name, input: c.input, outcome: c.outcome })),
       models: [...new Set(t.facts.filter((f) => f.type === "model.started").map((f) => String(f.data?.modelId)))],
       closedReason: t.closedReason,
     });
@@ -763,12 +763,15 @@ async function modelCrash() {
         const crash = JSON.parse(readFileSync(`${run.dir}/${p}-after-crash.json`, "utf8")) as Snap;
         const count = (s: Snap) => (s.live.comments as { issue: string }[]).filter((x) => x.issue === I(CRASH_ISSUE)).length;
         const tool = side === "rewind" ? "rewind__linear_comment" : "comment";
-        const again = t.calls.filter((x) => x.name === tool).length;
+        // eve reports the interrupted call as "abandoned" after the restart; only completed calls are new.
+        const abandoned = t.calls.filter((x) => x.name === tool && x.outcome === "abandoned").length;
+        const again = t.calls.filter((x) => x.name === tool && x.outcome === "completed").length;
         run.claim({ id: `${p}-crashed`, says: `${p}: the first server's stream ended mid-turn`, type: "transcript", phase: `${p}-agent`, path: "status", equals: "stream-closed" });
         run.claim({ id: `${p}-landed`, says: `${p}: at the crash ${I(CRASH_ISSUE)} had ${count(crash)} comment(s)`, type: "comment-count", file: `${p}-after-crash.json`, issue: I(CRASH_ISSUE), equals: count(crash) });
-        run.claim({ id: `${p}-called-again`, says: `${p}: after the restart the model called ${tool} ${again} time(s)`, type: "call-count", phase: `${p}-recovery`, name: tool, equals: again });
+        run.claim({ id: `${p}-interrupted`, says: `${p}: after the restart eve reported ${abandoned} interrupted ${tool} call(s) as abandoned`, type: "call-count", phase: `${p}-recovery`, name: tool, outcome: "abandoned", equals: abandoned });
+        run.claim({ id: `${p}-called-again`, says: `${p}: after the restart the model made ${again} new ${tool} call(s) that completed`, type: "call-count", phase: `${p}-recovery`, name: tool, outcome: "completed", equals: again });
         run.claim({ id: `${p}-final`, says: `${p}: at the end ${I(CRASH_ISSUE)} has ${count(final)} comment(s)`, type: "comment-count", file: `${p}-after.json`, issue: I(CRASH_ISSUE), equals: count(final) });
-        outcomes.push({ trial: n, side, crashed: true, atCrash: count(crash), calledAgain: again, final: count(final), recoveryCalls: t.calls.map((x) => x.name), status: t.status });
+        outcomes.push({ trial: n, side, crashed: true, atCrash: count(crash), interruptedAbandoned: abandoned, newCalls: again, final: count(final), recoveryCalls: t.calls.map((x) => x.name), status: t.status });
       } finally {
         b.stop();
         await b.exited;

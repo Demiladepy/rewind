@@ -74,6 +74,7 @@ export async function realLinear(apiKey: string): Promise<LinearPort> {
       if (q.assigneeId === null) filter.assignee = { null: true };
       else if (q.assigneeId) filter.assignee = { id: { eq: q.assigneeId } };
       if (q.text) filter.title = { containsIgnoreCase: q.text };
+      if (q.label) filter.labels = { some: { name: { eqIgnoreCase: q.label } } };
       const data = await gql<{ issues: { nodes: GqlIssue[] } }>(
         `query($filter: IssueFilter, $first: Int, $archived: Boolean) {
            issues(filter: $filter, first: $first, includeArchived: $archived) { nodes { ${ISSUE_FIELDS} } }
