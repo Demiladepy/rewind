@@ -133,8 +133,9 @@ lands in the journal. `test/vercel-live.test.ts` runs these against a real sandb
 repository: `github/issue` (title, body, state, labels, assignees; delete closes, undo reopens; a
 created issue is closed as not planned on undo) and `github/file` (a text file on the branch; each
 change is a commit and undo commits the old text back). `test/github-live.test.ts`: the issue tests
-passed 2 of 2 on a scratch repository on 2026-12-05; the file tests have not run yet (the session's
-GitHub proxy refuses contents writes).
+passed 2 of 2 on a scratch repository on 2026-12-05, through a proxy that supplies its own GitHub
+credentials; the file tests have not passed yet (three hosted trials were refused by GitHub for
+the token's permissions, see evidence/runs).
 
 **Google** (`extension/lib/google.ts`): with `google: { clientId, clientSecret, refreshToken, spreadsheetId }`
 the same tools reach a Google account: `google_calendar/event`, `gmail/thread`, `gmail/draft`,
