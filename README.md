@@ -145,8 +145,9 @@ spreadsheet and files, changes and undoes each, and trashes them after: 4 of 4 p
 2026-12-05. The hosted demo does not connect a Google account.
 
 **Notion** (`extension/lib/notion.ts`): with `notion: { token, databaseId }`, `notion/page` for the
-pages of one database (title, status, tags, due; delete archives, undo restores). Not yet run
-against a real workspace.
+pages of one database (title, status, tags, due; delete archives, undo restores).
+`test/notion-live.test.ts`: 2 of 2 passed on a real workspace on 2026-12-05. The hosted demo is
+connected to one demo database.
 
 **Your own tables** (`extension/lib/sql-rows.ts`): with `sql: { tables: [{ name, key, writable }] }`
 the agent can update, insert and delete rows of those tables (Neon or any Postgres). Table and

@@ -19,6 +19,8 @@ export default rewind({
   ...(env.REWIND_GITHUB_TOKEN && env.REWIND_GITHUB_REPO
     ? { github: { token: env.REWIND_GITHUB_TOKEN, owner: env.REWIND_GITHUB_REPO.split("/")[0]!, repo: env.REWIND_GITHUB_REPO.split("/")[1]!, branch: "main" } }
     : {}),
+  // One Notion database shared with the integration, when its token is set.
+  ...(env.REWIND_NOTION_TOKEN && env.REWIND_NOTION_DATABASE ? { notion: { token: env.REWIND_NOTION_TOKEN, databaseId: env.REWIND_NOTION_DATABASE } } : {}),
   blastRadius: { maxWritesPerTurnWithoutApproval: 10 }, // a config choice, not a measured value
   timeline: { accessCode: env.REWIND_TIMELINE_CODE || undefined },
   // Adds rewind__explainer: a read-only subagent that summarises the agent's changes for a person.
