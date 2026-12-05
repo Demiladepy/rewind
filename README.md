@@ -136,6 +136,18 @@ change is a commit and undo commits the old text back). `test/github-live.test.t
 passed 2 of 2 on a scratch repository on 2026-12-05; the file tests have not run yet (the session's
 GitHub proxy refuses contents writes).
 
+**Google** (`extension/lib/google.ts`): with `google: { clientId, clientSecret, refreshToken, spreadsheetId }`
+the same tools reach a Google account: `google_calendar/event`, `gmail/thread`, `gmail/draft`,
+`sheets/range` and `drive/file`, with the stand-in's field names. Rewind never emails attendees and
+never sends mail; times compare as instants; a sheet write is padded to its range, so undo clears
+cells the agent filled in. `test/google-live.test.ts` creates its own events, message, draft,
+spreadsheet and files, changes and undoes each, and trashes them after: 4 of 4 passed on
+2026-12-05. The hosted demo does not connect a Google account.
+
+**Notion** (`extension/lib/notion.ts`): with `notion: { token, databaseId }`, `notion/page` for the
+pages of one database (title, status, tags, due; delete archives, undo restores). Not yet run
+against a real workspace.
+
 **Your own tables** (`extension/lib/sql-rows.ts`): with `sql: { tables: [{ name, key, writable }] }`
 the agent can update, insert and delete rows of those tables (Neon or any Postgres). Table and
 column names come from the mount, never from the model; values are bound parameters. A deleted row
@@ -341,8 +353,8 @@ runs. Small, deterministic sets: "no failures seen", not
   same message id.
 - The real-model runs use one model (gpt-5-mini) and 3 trials per side per flow: a sign of
   behaviour, not a rate. They have not been run with Claude.
-- The everyday records (calendar, mail, sheets, files, notes) run on a Postgres stand-in with made-up
-  data. No real Google or Notion account is connected in this release.
+- The hosted demo's everyday records (calendar, mail, sheets, files, notes) run on a Postgres stand-in
+  with made-up data. The Google adapters are tested live (see above) but not connected to the demo.
 - Vercel: only plain environment variables and build settings, on one project. Deleting a variable is
   not offered (Vercel has no trash to restore from). The hosted demo does not include the Vercel
   adapter: its token would reach every project in the team.
