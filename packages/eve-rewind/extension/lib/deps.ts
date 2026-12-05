@@ -9,6 +9,8 @@ import { adapterKey, type RecordAdapter } from "./records.ts";
 import { RECORD_SIM_SCHEMA } from "./records-sim.ts";
 import { sqlRowAdapters, type SqlTable } from "./sql-rows.ts";
 import { githubAdapters } from "./github.ts";
+import { googleAdapters } from "./google.ts";
+import { notionAdapters } from "./notion.ts";
 import { vercelAdapters } from "./vercel.ts";
 import { SIM_SCHEMA, simulatorEmail, simulatorLinear } from "./simulator.ts";
 import type { Deps } from "./types.ts";
@@ -26,6 +28,10 @@ export interface RewindConfig {
   vercel?: { token: string; projectId: string; teamId?: string };
   /** One GitHub repository whose issues and text files the agent may change. */
   github?: { token: string; owner: string; repo: string; branch?: string };
+  /** A Google account (OAuth refresh token): Calendar, Gmail, Drive, and one spreadsheet. */
+  google?: { clientId: string; clientSecret: string; refreshToken: string; calendarId?: string; spreadsheetId?: string };
+  /** One Notion database whose pages the agent may change. */
+  notion?: { token: string; databaseId: string };
   /** Rows of the app's own Postgres tables (Neon or any Postgres) the agent may change. */
   sql?: { databaseUrl?: string; tables: SqlTable[] };
 }
@@ -57,6 +63,8 @@ export function depsFor(config: RewindConfig): Promise<Deps> {
       }
       if (config.vercel) for (const a of vercelAdapters(config.vercel)) records.set(adapterKey(a.system, a.kind), a);
       if (config.github) for (const a of githubAdapters(config.github)) records.set(adapterKey(a.system, a.kind), a);
+      if (config.google) for (const a of googleAdapters(config.google)) records.set(adapterKey(a.system, a.kind), a);
+      if (config.notion) for (const a of notionAdapters(config.notion)) records.set(adapterKey(a.system, a.kind), a);
       if (config.sql) {
         const url = config.sql.databaseUrl ?? config.journal.databaseUrl;
         for (const a of sqlRowAdapters({ databaseUrl: url, tables: config.sql.tables }, url === config.journal.databaseUrl ? db : undefined)) records.set(adapterKey(a.system, a.kind), a);

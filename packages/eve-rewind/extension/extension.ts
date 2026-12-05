@@ -48,6 +48,21 @@ export default defineExtension({
      * branch (each change a commit; undo commits the old text back). Use a token limited to it.
      */
     github: z.object({ token: z.string().min(1), owner: z.string().min(1), repo: z.string().min(1), branch: z.string().optional() }).optional(),
+    /**
+     * Optional. A Google account, through an OAuth client and a refresh token: Calendar events,
+     * Gmail threads and drafts, Drive files, and one spreadsheet's cells. Use a demo account.
+     */
+    google: z
+      .object({
+        clientId: z.string().min(1),
+        clientSecret: z.string().min(1),
+        refreshToken: z.string().min(1),
+        calendarId: z.string().optional(),
+        spreadsheetId: z.string().optional(),
+      })
+      .optional(),
+    /** Optional. One Notion database (shared with the integration) whose pages the agent may change. */
+    notion: z.object({ token: z.string().min(1), databaseId: z.string().min(1) }).optional(),
     sql: z
       .object({
         databaseUrl: z.string().min(1).optional(),

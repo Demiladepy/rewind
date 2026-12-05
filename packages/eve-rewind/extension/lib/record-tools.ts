@@ -1,7 +1,8 @@
 /** Shared logic for the generic record tools (tools/records.ts). Kept out of the tool module so tests can call it. */
-import { LIFE_SIM, type KindSpec } from "./life.ts";
+import { LIFE_SIM, PAGE, type KindSpec } from "./life.ts";
 import { sqlAbout, tableKind } from "./sql-rows.ts";
 import { GITHUB_FILE, GITHUB_ISSUE } from "./github.ts";
+import { GOOGLE_KINDS } from "./google.ts";
 import { VERCEL_ENV, VERCEL_PROJECT } from "./vercel.ts";
 import { PREVIEW_REFUSAL, inPreview } from "./plan.ts";
 import { adapterKey, createRecord, writeRecord, type RecordAdapter, type RecordWriteResult } from "./records.ts";
@@ -26,6 +27,8 @@ export function recordTypes(config: RewindConfig): RecordType[] {
   if (config.life?.simulator) for (const { system, spec } of LIFE_SIM) add(system, spec);
   if (config.vercel) for (const spec of [VERCEL_ENV, VERCEL_PROJECT]) add("vercel", spec);
   if (config.github) for (const spec of [GITHUB_ISSUE, GITHUB_FILE]) add("github", spec);
+  if (config.google) for (const k of GOOGLE_KINDS) if (!k.needs || config.google[k.needs]) add(k.system, k.spec);
+  if (config.notion) add("notion", { ...PAGE, about: PAGE.about.replace("A note or database page.", "A page in the Notion database.") });
   for (const t of config.sql?.tables ?? []) {
     out.push({ type: adapterKey("postgres", tableKind(t)), noun: `${t.name} row`, about: sqlAbout(t), writable: t.writable, canCreate: true, canDelete: true });
   }
@@ -101,6 +104,9 @@ export async function createRecordOf(d: Deps, call: CallRef, tool: string, type:
 
 function specOf(a: RecordAdapter): KindSpec | undefined {
   if (a.system === "vercel") return [VERCEL_ENV, VERCEL_PROJECT].find((s) => s.kind === a.kind);
+  if (a.system === "notion") return PAGE;
+  const g = GOOGLE_KINDS.find((k) => k.system === a.system && k.spec.kind === a.kind);
+  if (g) return g.spec;
   if (a.system === "github") return [GITHUB_ISSUE, GITHUB_FILE].find((s) => s.kind === a.kind);
   return LIFE_SIM.find((x) => x.system === a.system && x.spec.kind === a.kind)?.spec;
 }

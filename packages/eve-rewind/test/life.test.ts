@@ -183,3 +183,10 @@ test("preview: planned results tell the model to call preview_apply", async () =
   await discardPlan(d.db, s);
   await endPreview(d.db, s);
 });
+
+test("google: sheet ranges compare without trailing blanks and write padded, so undo clears cells", async () => {
+  const { padValues, rangeSize, trimValues } = await import("../extension/lib/google.ts");
+  assert.deepEqual(rangeSize("Budget!A1:C6"), { rows: 6, cols: 3 });
+  assert.deepEqual(trimValues([["a", "", ""], ["", ""], []]), [["a"]]);
+  assert.deepEqual(padValues([["a"]], "S!B2:C3"), [["a", ""], ["", ""]]);
+});
