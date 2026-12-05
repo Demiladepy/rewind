@@ -65,3 +65,16 @@
           Which would you like me to do?
 FAIL  the file now says Node 22, and nothing else changed
    commits: Sandbox for Rewind's GitHub adapter tests
+
+── undo (settled)
+   call rewind__history {"scope":"session","limit":50} → completed
+   reply: There’s nothing to undo — the update was never applied. Rewind shows the attempted change (step 1 -> "Install Node 22.") failed with a 403 GitHub permission error and status not_applied.
+          
+          What should I do now?
+          - Retry the commit (I’ll need write access / a PAT with repo:contents scope), or
+          - Give the patch and exact git/gh commands for you to run, or
+          - Produce a patch file here for you to apply.
+PASS  undo put the old text back
+   commits: Sandbox for Rewind's GitHub adapter tests
+
+1 failed
