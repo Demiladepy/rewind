@@ -132,6 +132,14 @@ the rest of the app is unaffected. To turn it on:
 6. In Slack, `/invite @rewind` in a channel and mention it: "@rewind what's in the RWD sprint?"
    Each thread is one session; Rewind's approvals (the email) appear as buttons.
 
+**Test it without Slack:** `node scripts/slack-sim.ts` runs sprint-ops locally with its Slack channel
+pointed at a stand-in Slack API, sends signed mentions and a button click as Slack would, and checks
+the result: reply in the thread, the change, "undo that" in the thread, the email approval as
+Approve/Deny buttons, and one email after Approve. It passed 6/6 on 2026-12-05 with gpt-5-mini (by
+hand, outside a saved run). If it passes but the real bot never answers, Slack is not delivering
+events: check **Event Subscriptions** is On with the Request URL Verified, and that the bot is in the
+channel.
+
 eve's other route, `npx eve add channel/slack` with Vercel Connect, keeps the tokens out of the
 project but needs an interactive sign-in on your machine.
 
