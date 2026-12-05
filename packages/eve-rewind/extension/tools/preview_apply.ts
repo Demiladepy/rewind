@@ -39,7 +39,11 @@ export default defineWorkflowTool({
       applied,
       notApplied: results.length - applied,
       results,
-      message: applied === results.length ? "Every planned change was applied and verified." : "Some changes were not applied; see results (a record changed after the plan was made, most likely).",
+      preview: "off",
+      message:
+        applied === results.length
+          ? `Done for real: the person approved, preview is now off, and all ${applied} changes are live and verified. Each can be undone.`
+          : `Preview is now off. ${applied} of ${results.length} changes are live and verified; the others were not applied (see results: most likely the record changed after the plan was made).`,
     };
   },
 });

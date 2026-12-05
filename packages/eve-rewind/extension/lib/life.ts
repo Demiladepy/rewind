@@ -46,7 +46,7 @@ export const THREAD: KindSpec = {
   kind: "thread",
   noun: "email thread",
   about:
-    "An email thread. Fields: subject, from, snippet, date, labels (e.g. INBOX, UNREAD, STARRED, or your own label names), trashed. Archive = remove INBOX; mark read = remove UNREAD. Deleting moves it to trash; undo brings it back. Read-only: subject, from, snippet, date.",
+    "An email thread. Fields: subject, from, snippet, date, labels (e.g. INBOX, UNREAD, STARRED, or your own label names), trashed. To archive, send the current labels without INBOX (keep the others, e.g. UNREAD); to mark read, send them without UNREAD. Deleting moves it to trash; undo brings it back. Read-only: subject, from, snippet, date.",
   writable: ["labels", "trashed"],
   deletePatch: { trashed: true },
   searchFields: ["subject", "from", "snippet", "labels"],

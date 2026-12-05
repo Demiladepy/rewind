@@ -33,6 +33,33 @@ export default defineExtension({
      * Postgres (demos, tests); real accounts are added as adapters.
      */
     life: z.object({ simulator: z.literal(true) }).optional(),
+    /**
+     * Optional. One Vercel project the agent may change: its plain environment variables and its
+     * build settings. Use a token scoped to that project's team; keep it out of the repository.
+     */
+    vercel: z.object({ token: z.string().min(1), projectId: z.string().min(1), teamId: z.string().optional() }).optional(),
+    /**
+     * Optional. Rows of your own Postgres tables (Neon or any Postgres) the agent may change,
+     * add and delete, each undoable. Only the listed tables and columns are reachable. Defaults to
+     * the journal's database.
+     */
+    sql: z
+      .object({
+        databaseUrl: z.string().min(1).optional(),
+        tables: z
+          .array(
+            z.object({
+              name: z.string().min(1),
+              key: z.string().min(1),
+              writable: z.array(z.string().min(1)).min(1),
+              search: z.array(z.string().min(1)).optional(),
+              labelColumn: z.string().optional(),
+              about: z.string().optional(),
+            }),
+          )
+          .min(1),
+      })
+      .optional(),
     explainer: z.object({ model: z.string().min(1), modelContextWindowTokens: z.number().int().positive().optional() }).optional(),
   }),
 });

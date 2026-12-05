@@ -1,5 +1,7 @@
 /** Shared logic for the generic record tools (tools/records.ts). Kept out of the tool module so tests can call it. */
 import { LIFE_SIM, type KindSpec } from "./life.ts";
+import { sqlAbout, tableKind } from "./sql-rows.ts";
+import { VERCEL_ENV, VERCEL_PROJECT } from "./vercel.ts";
 import { PREVIEW_REFUSAL, inPreview } from "./plan.ts";
 import { adapterKey, createRecord, writeRecord, type RecordAdapter, type RecordWriteResult } from "./records.ts";
 import type { RewindConfig } from "./deps.ts";
@@ -21,6 +23,10 @@ export function recordTypes(config: RewindConfig): RecordType[] {
   const add = (system: string, s: KindSpec) =>
     out.push({ type: adapterKey(system, s.kind), noun: s.noun, about: s.about, writable: s.writable, canCreate: !!s.createdFields, canDelete: !!s.deletePatch });
   if (config.life?.simulator) for (const { system, spec } of LIFE_SIM) add(system, spec);
+  if (config.vercel) for (const spec of [VERCEL_ENV, VERCEL_PROJECT]) add("vercel", spec);
+  for (const t of config.sql?.tables ?? []) {
+    out.push({ type: adapterKey("postgres", tableKind(t)), noun: `${t.name} row`, about: sqlAbout(t), writable: t.writable, canCreate: true, canDelete: true });
+  }
   return out;
 }
 
@@ -61,7 +67,13 @@ export async function deleteRecord(d: Deps, call: CallRef, tool: string, type: s
   if (!a.deletePatch) throw new Error(`${a.noun}s cannot be deleted through Rewind (there is no trash to restore from).`);
   await sweep(d, { sessionId: call.sessionId });
   const plan = await inPreview(d.db, call.sessionId);
-  return writeRecord(d, call, { tool, adapter: a, id, patch: a.deletePatch, plan });
+  let patch = a.deletePatch;
+  if (a.deletePatchFor) {
+    const live = await a.read(id);
+    if (!live) throw new Error(`${a.noun} ${id} not found`);
+    patch = a.deletePatchFor(live.fields);
+  }
+  return writeRecord(d, call, { tool, adapter: a, id, patch, plan });
 }
 
 export async function createRecordOf(d: Deps, call: CallRef, tool: string, type: string, fields: Record<string, unknown>): Promise<RecordWriteResult> {
@@ -79,6 +91,7 @@ export async function createRecordOf(d: Deps, call: CallRef, tool: string, type:
 }
 
 function specOf(a: RecordAdapter): KindSpec | undefined {
+  if (a.system === "vercel") return [VERCEL_ENV, VERCEL_PROJECT].find((s) => s.kind === a.kind);
   return LIFE_SIM.find((x) => x.system === a.system && x.spec.kind === a.kind)?.spec;
 }
 

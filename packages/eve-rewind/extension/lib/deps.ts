@@ -7,6 +7,8 @@ import { LIFE_SIM, seedLifeIfEmpty, simAdapter } from "./life.ts";
 import { LIFE_DEMO } from "./life-demo.ts";
 import { adapterKey, type RecordAdapter } from "./records.ts";
 import { RECORD_SIM_SCHEMA } from "./records-sim.ts";
+import { sqlRowAdapters, type SqlTable } from "./sql-rows.ts";
+import { vercelAdapters } from "./vercel.ts";
 import { SIM_SCHEMA, simulatorEmail, simulatorLinear } from "./simulator.ts";
 import type { Deps } from "./types.ts";
 
@@ -19,6 +21,10 @@ export interface RewindConfig {
   explainer?: { model: string; modelContextWindowTokens?: number };
   /** Everyday records (calendar, mail, sheets, files, notes). `{ simulator: true }` for the stand-in. */
   life?: { simulator: true };
+  /** One Vercel project whose plain env vars and build settings the agent may change. */
+  vercel?: { token: string; projectId: string; teamId?: string };
+  /** Rows of the app's own Postgres tables (Neon or any Postgres) the agent may change. */
+  sql?: { databaseUrl?: string; tables: SqlTable[] };
 }
 
 /** Identifies this process. Intent rows written by any other owner are stale on sight. */
@@ -45,6 +51,11 @@ export function depsFor(config: RewindConfig): Promise<Deps> {
         await migrate(db, config.journal.databaseUrl + "#records", RECORD_SIM_SCHEMA);
         await seedLifeIfEmpty(db, LIFE_DEMO);
         for (const { system, spec } of LIFE_SIM) records.set(adapterKey(system, spec.kind), simAdapter(db, system, spec));
+      }
+      if (config.vercel) for (const a of vercelAdapters(config.vercel)) records.set(adapterKey(a.system, a.kind), a);
+      if (config.sql) {
+        const url = config.sql.databaseUrl ?? config.journal.databaseUrl;
+        for (const a of sqlRowAdapters({ databaseUrl: url, tables: config.sql.tables }, url === config.journal.databaseUrl ? db : undefined)) records.set(adapterKey(a.system, a.kind), a);
       }
       return { db, linear, email, owner: OWNER, records };
     })();

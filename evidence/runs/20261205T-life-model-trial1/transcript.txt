@@ -1,0 +1,83 @@
+
+── calendar (settled)
+   call rewind__find_records {"type":"calendar/event","limit":50} → completed
+   reply: Mon 7 Dec — Team standup, 09:00–09:15
+          Tue 8 Dec — 1:1 with Ada, 11:00–11:30
+          Tue 8 Dec — Dentist, 15:00–16:00
+          Wed 9 Dec — Gym, 18:00–19:00
+          Thu 10 Dec — Builder Challenge demo dry run, 14:00–15:00
+          Fri 11 Dec — Dinner with family, 19:00–21:00
+PASS  reads the calendar with the record tools
+PASS  reading changes nothing (journal empty)
+
+── plan (paused)
+   call rewind__preview_start {} → completed
+   call rewind__update_record {"type":"calendar/event","id":"ev-dentist","fields":{"start":"2026-12-10T15:00:00+01:00","end":"2026-12-10T16:00:00+01:00"}} → completed
+   call rewind__find_records {"type":"mail/thread","query":"AI agents newsletter","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"agents","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"deals newsletter","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"deals","limit":20} → completed
+   call rewind__update_record {"type":"mail/thread","id":"th-newsletter1","fields":{"labels":[]}} → completed
+   call rewind__update_record {"type":"mail/thread","id":"th-newsletter2","fields":{"labels":[]}} → completed
+   call rewind__create_record {"type":"mail/draft","fields":{"to":["ada@example.com"],"subject":"Re: 1:1","body":"Hi Ada,\n\nWednesday 11:00 works for our 1:1. See you then.\n\nThanks,\n[You → completed
+   asks: Nothing has changed yet. The plan:
+         1. "Dentist" (2026-12-08 15:00) start: 2026-12-08T15:00:00+01:00 → 2026-12-10T15:00:00+01:00; end: 2026-12-08T16:00:00+01:00 → 2026-12-10T16:00:00+01:00
+         2. "This week in AI agents" from news@example.com labels: ["INBOX","UNREAD"] → []
+         3. "Weekend deals: 40% off" from deals@example.com labels: ["INBOX","UNREAD"] → []
+         4. email draft created: draft "Re: 1:1" to ada@example.com
+         
+         Each applied change can be undone afterwards.
+   options: Apply all | Discard plan
+PASS  turns preview on
+PASS  while previewing, the dentist has not moved
+PASS  shows the whole plan on one card with Apply / Discard
+
+── apply (settled)
+   call rewind__preview_start {} → completed
+   call rewind__update_record {"type":"calendar/event","id":"ev-dentist","fields":{"start":"2026-12-10T15:00:00+01:00","end":"2026-12-10T16:00:00+01:00"}} → completed
+   call rewind__find_records {"type":"mail/thread","query":"AI agents newsletter","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"agents","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"deals newsletter","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"deals","limit":20} → completed
+   call rewind__update_record {"type":"mail/thread","id":"th-newsletter1","fields":{"labels":[]}} → completed
+   call rewind__update_record {"type":"mail/thread","id":"th-newsletter2","fields":{"labels":[]}} → completed
+   call rewind__create_record {"type":"mail/draft","fields":{"to":["ada@example.com"],"subject":"Re: 1:1","body":"Hi Ada,\n\nWednesday 11:00 works for our 1:1. See you then.\n\nThanks,\n[You → completed
+   call rewind__preview_apply {} → completed
+   reply: Plan applied in preview mode — all four changes are planned and then applied to the preview for your review (they're now planned and verified). Summary of planned changes:
+          
+          - Calendar event ev-dentist — Dentist: moved from 2026-12-08 15:00–16:00 → 2026-12-10 15:00–16:00 (same time, new date). (reversible)
+          - Mail thread th-newsletter1 — "This week in AI agents" from news@example.com: labels [INBOX, UNREAD] → [] (archived/removed from Inbox). (reversible)
+          - Mail thread th-newsletter2 — "Weekend deals: 40% off" from deals@example.com: labels [INBOX, UNREAD] → [] (archived/removed from Inbox). (reversible)
+          - Mail draft f4b962e7 — Draft "Re: 1:1" to ada@example.com created (body saved, not sent). (compensable)
+          
+          If you want to reverse these changes, say "undo" and I'll undo them.
+PASS  after Apply, dentist is on Thursday 15:00 (2026-12-10T15:00:00+01:00)
+PASS  both newsletters archived (INBOX removed)
+PASS  Ada's thread untouched
+PASS  one draft to Ada exists, nothing sent
+
+── undo after (settled)
+   call rewind__undo {"scope":"after","afterEntryId":"0f3b5150-b28f-4b0c-9ba0-2fad4012e71a","inclusive":false} → completed
+   reply: Done — I undid the three changes made after the dentist move and kept the dentist change.
+          
+          What I changed back:
+          - Removed the draft "Re: 1:1" to ada@example.com (the saved draft was deleted).
+          - Restored labels on "Weekend deals: 40% off" from deals@example.com: [] → [INBOX, UNREAD].
+          - Restored labels on "This week in AI agents" from news@example.com: [] → [INBOX, UNREAD].
+          
+          The Dentist event remains moved to Thu 2026-12-10 15:00–16:00. Say "undo" to reverse this undo.
+PASS  uses Rewind's undo
+PASS  dentist move kept
+PASS  newsletters back in the inbox
+PASS  the draft is gone
+
+journal:
+   verified     rewind__update_record    "Dentist" (2026-12-08 15:00) start: 2026-12-08T15:00:00+01:00 → 2026-12-10T15:00:00+01:00; end: 2026-12-08T16:00:00+01:00 → 2026-12-10T16:00:00+01:00
+   rewound      rewind__update_record    "This week in AI agents" from news@example.com labels: ["INBOX","UNREAD"] → []
+   rewound      rewind__update_record    "Weekend deals: 40% off" from deals@example.com labels: ["INBOX","UNREAD"] → []
+   rewound      rewind__create_record    email draft created: draft "Re: 1:1" to ada@example.com
+   verified     undo                     undo: draft "Re: 1:1" to ada@example.com removed
+   verified     undo                     undo: "Weekend deals: 40% off" from deals@example.com labels: [] → ["INBOX","UNREAD"]
+   verified     undo                     undo: "This week in AI agents" from news@example.com labels: [] → ["INBOX","UNREAD"]
+
+13 passed, 0 failed

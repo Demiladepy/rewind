@@ -40,6 +40,11 @@ export interface RecordAdapter {
   readonly writable: readonly string[];
   /** The patch that deletes a record (to trash, archive or cancel), so deletion is undoable. */
   readonly deletePatch?: Record<string, unknown>;
+  /**
+   * The patch that deletes this record, given its live fields, when deletion loses more than the
+   * deletePatch's fields (a SQL row: every column), so the journal keeps all of it for undo.
+   */
+  deletePatchFor?(fields: Record<string, unknown>): Record<string, unknown>;
   /** Find records. `query` is free text; adapters search what makes sense (title, sender...). */
   list(query: string | undefined, limit: number): Promise<{ id: string; label: string; fields: Record<string, unknown> }[]>;
   /** Read a record's fields. `null` when it does not exist (or the caller cannot see it). */
@@ -206,8 +211,9 @@ export async function probeRecord(deps: RecordDeps, e: JournalEntry): Promise<Re
 }
 
 /** Fields that mark a record as removed (trash, archive, cancelled), when an adapter uses them. */
-function removedState(_a: RecordAdapter, fields: Record<string, unknown>): boolean {
-  return fields.trashed === true || fields.archived === true || fields.status === "cancelled" || fields.deleted === true;
+function removedState(a: RecordAdapter, fields: Record<string, unknown>): boolean {
+  if (a.deletePatch && Object.entries(a.deletePatch).every(([k, v]) => sameRecordValue(a, k, fields[k], v))) return true;
+  return fields.exists === false || fields.trashed === true || fields.archived === true || fields.status === "cancelled" || fields.deleted === true;
 }
 
 /** Probe an unresolved record entry and record the truth. */

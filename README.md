@@ -122,6 +122,18 @@ With `life: { simulator: true }` in the mount, the agent gets `find_records`, `g
 drafts), budget sheet, files and notes, kept in Postgres with made-up data. Real Google and Notion
 adapters plug into the same interface; they are not in this release yet.
 
+**Vercel** (`extension/lib/vercel.ts`): with `vercel: { token, projectId, teamId }` the same tools
+reach one Vercel project: `vercel/env` (plain environment variables: change value or targets, add one;
+undo puts it back or deletes it) and `vercel/project` (build settings such as install command and
+Node version). Encrypted and sensitive variables are listed without a value and refused, so no secret
+lands in the journal. `test/vercel-live.test.ts` runs these against a real sandbox project when
+`REWIND_VERCEL_TOKEN` and `REWIND_VERCEL_PROJECT` are set (4 of 4 passed on 2026-12-05).
+
+**Your own tables** (`extension/lib/sql-rows.ts`): with `sql: { tables: [{ name, key, writable }] }`
+the agent can update, insert and delete rows of those tables (Neon or any Postgres). Table and
+column names come from the mount, never from the model; values are bound parameters. A deleted row
+is kept in the journal and undo inserts it again with the same key.
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record
@@ -324,6 +336,11 @@ runs. Small, deterministic sets: "no failures seen", not
   behaviour, not a rate. They have not been run with Claude.
 - The everyday records (calendar, mail, sheets, files, notes) run on a Postgres stand-in with made-up
   data. No real Google or Notion account is connected in this release.
+- Vercel: only plain environment variables and build settings, on one project. Deleting a variable is
+  not offered (Vercel has no trash to restore from). The hosted demo does not include the Vercel
+  adapter: its token would reach every project in the team.
+- SQL rows: single-column primary keys only. Column types that come back from Postgres in another
+  form than they were written (numeric as text, for example) read as drift.
 - Preview covers record changes only. Linear and email writes are refused while preview is on, not
   planned.
 - Undo compares values, not authors: any later change, by a person or an automation, counts as someone
