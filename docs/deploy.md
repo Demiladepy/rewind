@@ -23,6 +23,11 @@ every `anthropic/*` id answers "Free tier users do not have access to this model
 The model is chosen when the app is built, so set these before deploying (Vercel env vars apply to
 builds).
 
+The deployment (2026-12-05) runs on the free tier with gpt-5-mini. To switch it to Claude after
+buying credit: delete `SPRINT_OPS_MODEL` and `SPRINT_OPS_MODEL_RPM` from the Vercel project
+(Production and Preview) and redeploy (or push to `main`). The deployment reaches AI Gateway through
+the project's OIDC token, so no key is needed, and the credit must be on the same Vercel team.
+
 ## 2. Database: Neon
 
 Rewind's journal needs Postgres. On Vercel, eve's own workflow state uses Vercel Workflow, so this
@@ -109,22 +114,24 @@ the journal (read from the database). Then open `/demo`, log in, and try the sug
 
 ## 4. Slack (optional: the plan's video B)
 
-eve's Slack channel is set up by its own guided command, which signs in to Vercel and creates the
-Slack app through Vercel Connect (eve docs: channels/slack). From `apps/sprint-ops`:
+`apps/sprint-ops/agent/channels/slack.ts` is already in the repo, using portable credentials
+(`SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`). Until they are set, Slack requests are refused (401) and
+the rest of the app is unaffected. To turn it on:
 
-```bash
-npx eve add channel/slack
-```
+1. https://api.slack.com/apps → **Create New App** → **From a manifest** → pick your workspace →
+   paste [`docs/slack-app-manifest.json`](slack-app-manifest.json) → **Create**. Slack may say the
+   Request URL is not verified yet: expected, the app does not know the signing secret yet.
+2. **Basic Information** → copy the **Signing Secret**.
+3. **Install App** → **Install to Workspace** → **Allow** → copy the **Bot User OAuth Token**
+   (`xoxb-…`).
+4. Add both to the Vercel project (Production and Preview) as `SLACK_SIGNING_SECRET` and
+   `SLACK_BOT_TOKEN`, then redeploy (or push).
+5. **Event Subscriptions** → next to the Request URL, **Retry** until it shows Verified → **Save**.
+6. In Slack, `/invite @rewind` in a channel and mention it: "@rewind what's in the RWD sprint?"
+   Each thread is one session; Rewind's approvals (the email) appear as buttons.
 
-Pick the Vercel Connect option, install the app in your workspace when asked, then:
-
-```bash
-npx eve deploy
-```
-
-It writes `agent/channels/slack.ts`; commit that file (it holds no secret). In Slack, invite the bot
-to a channel and mention it. Each thread is one session; approvals (the email) appear as buttons.
-The `/demo` page is enough for judging; Slack is for the video.
+eve's other route, `npx eve add channel/slack` with Vercel Connect, keeps the tokens out of the
+project but needs an interactive sign-in on your machine.
 
 ## 5. Resend (real email)
 
