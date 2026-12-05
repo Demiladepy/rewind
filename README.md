@@ -134,8 +134,8 @@ repository: `github/issue` (title, body, state, labels, assignees; delete closes
 created issue is closed as not planned on undo) and `github/file` (a text file on the branch; each
 change is a commit and undo commits the old text back). `test/github-live.test.ts`: the issue tests
 passed 2 of 2 on a scratch repository on 2026-12-05, through a proxy that supplies its own GitHub
-credentials; the file tests have not passed yet (three hosted trials were refused by GitHub for
-the token's permissions, see evidence/runs).
+credentials; file edits passed on the deployed agent on 2026-12-05 (trial 4; trials 1–3 were refused by
+GitHub because the token had no repository permissions, see evidence/runs).
 
 **Google** (`extension/lib/google.ts`): with `google: { clientId, clientSecret, refreshToken, spreadsheetId }`
 the same tools reach a Google account: `google_calendar/event`, `gmail/thread`, `gmail/draft`,

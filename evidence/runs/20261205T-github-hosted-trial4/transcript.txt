@@ -1,0 +1,26 @@
+
+── edit (settled)
+   call rewind__find_records {"type":"github/file","query":"docs/setup.md","limit":20} → completed
+   call rewind__get_record {"type":"github/file","id":"docs/setup.md"} → completed
+   call rewind__update_record {"type":"github/file","id":"docs/setup.md","fields":{"content":"# Setup\n\n1. Install Node 22.\n2. Run `pnpm install`.\n3. Copy `.env.example` to `.env.local`.\ → completed
+   reply: I updated the file in the sandbox repo.
+          
+          Change made (status: verified):
+          - docs/setup.md — content: "1. Install Node 24." → "1. Install Node 22."
+          
+          Say "undo" to reverse this.
+PASS  the file now says Node 22, and nothing else changed
+   commits: Rewind: update docs/setup.md | Sandbox for Rewind's GitHub adapter tests
+
+── undo (settled)
+   call rewind__undo {"scope":"last_turn"} → completed
+   reply: Done — the change was undone.
+          
+          What I did (status: rewound):
+          - docs/setup.md — reverted content from "Install Node 22." back to "Install Node 24."
+          
+          If you want to reapply a different edit, tell me what to change.
+PASS  undo put the old text back
+   commits: Rewind: update docs/setup.md | Rewind: update docs/setup.md | Sandbox for Rewind's GitHub adapter tests
+
+all passed
