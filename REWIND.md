@@ -558,6 +558,23 @@ Thread follow-ups: the rule, the crash-recovery clip, the one-line install, the 
 | 7 | Thu Dec 10 | Record unedited video; post on X; open registry PR | |
 | 8 | Fri Dec 11 | Buffer: fixes, re-record if needed, reply to comments. Deadline day. | |
 
+### 17.1 Expansion (from December 5)
+
+Days 1 to 6 landed early, so the build grew past Linear. Status on Dec 5:
+
+| Item | State |
+|---|---|
+| Generic record engine (any system as records: intent, verify, conflict-checked undo, crash probe) | done, tested |
+| Everyday records on a Postgres stand-in: calendar, mail threads and drafts, sheet ranges, files, notes | done, tested; real-model trials 1 to 3 in evidence/runs |
+| Preview ("show me first"), apply as one card, stale-plan check | done, tested |
+| Undo everything after step N | done, tested |
+| Vercel: plain env vars and build settings of one project | done, live-tested on a sandbox project |
+| Database writes: rows of listed tables (Neon or any Postgres) | done, tested |
+| Google Calendar, Gmail, Sheets, Drive | waiting for an OAuth client from a demo Google account |
+| Notion | waiting for an integration secret and a shared page |
+| GitHub | waiting for a sandbox repository and token |
+| Slack live check | waiting for the bot to be invited and mentioned |
+
 ## 18. Risks and honest limits
 
 | Risk | Mitigation |
