@@ -121,6 +121,8 @@ the rest of the app is unaffected. To turn it on:
 1. https://api.slack.com/apps → **Create New App** → **From a manifest** → pick your workspace →
    paste [`docs/slack-app-manifest.json`](slack-app-manifest.json) → **Create**. Slack may say the
    Request URL is not verified yet: expected, the app does not know the signing secret yet.
+   If you already made an empty app, open it → **Features** → **App Manifest**, replace the JSON with
+   the manifest, and **Save Changes** instead.
 2. **Basic Information** → copy the **Signing Secret**.
 3. **Install App** → **Install to Workspace** → **Allow** → copy the **Bot User OAuth Token**
    (`xoxb-…`).
