@@ -7,6 +7,7 @@
  */
 import { pick, sameFields } from "./fields.ts";
 import { staleIntents, updateEntry, byId } from "./journal.ts";
+import { probeRecord } from "./records.ts";
 import type { Deps, JournalEntry } from "./types.ts";
 
 export type Probe =
@@ -52,6 +53,14 @@ export async function probe(deps: Deps, e: JournalEntry): Promise<Probe> {
       }
       const found = await deps.email.lookup(e.idempotencyKey);
       return found ? { state: "landed", actual: { messageId: found.messageId } } : { state: "not_landed", actual: null };
+    }
+    case "record":
+    case "record_created": {
+      const p = await probeRecord(deps, e);
+      if (p.state === "landed" && e.targetKind === "record_created" && !e.rewindOf && typeof p.actual.id === "string" && p.actual.id !== e.targetId) {
+        await deps.db.query("update rewind_journal set target_id = $2 where id = $1", [e.id, p.actual.id]);
+      }
+      return p;
     }
   }
 }

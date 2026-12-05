@@ -7,7 +7,7 @@ import { createComment, sendEmail, writeIssueFields } from "../extension/lib/wri
 
 const [, , url, op, callJson, argJson] = process.argv;
 const db = await connect(url!);
-const deps = { db, linear: simulatorLinear(db), email: simulatorEmail(db), owner: OWNER };
+const deps = { db, linear: simulatorLinear(db), email: simulatorEmail(db), owner: OWNER , records: new Map()};
 const call = JSON.parse(callJson!);
 const arg = JSON.parse(argJson!);
 if (op === "fields") await writeIssueFields(deps, call, arg);

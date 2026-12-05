@@ -34,7 +34,7 @@ export function depsFor(config: RewindConfig): Promise<Deps> {
         : "simulator" in config.email
           ? simulatorEmail(db)
           : resendEmail(config.email.resend.apiKey, config.email.resend.from);
-      return { db, linear, email, owner: OWNER };
+      return { db, linear, email, owner: OWNER, records: new Map() };
     })();
     d.catch(() => cache.delete(key));
     cache.set(key, d);

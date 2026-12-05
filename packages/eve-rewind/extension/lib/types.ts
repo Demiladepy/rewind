@@ -96,6 +96,8 @@ export interface Deps {
   db: Db;
   linear: LinearPort;
   email: EmailPort | null;
+  /** Generic record adapters (Google, Notion, Vercel, GitHub...), keyed `${system}/${kind}`. */
+  records: ReadonlyMap<string, import("./records.ts").RecordAdapter>;
   /** Identifies this process. An intent row owned by another process is stale at once. */
   owner: string;
 }
@@ -116,9 +118,12 @@ export type EntryStatus =
   | "not_applied"
   | "rewound"
   | "rewind_conflict"
-  | "rewind_skipped";
+  | "rewind_skipped"
+  /** Preview mode: journalled with its diff, not applied until a person approves the plan. */
+  | "planned";
 
-export type TargetKind = "issue_fields" | "comment" | "issue" | "email";
+/** `record` and `record_created` are written by the generic adapters in records.ts. */
+export type TargetKind = "issue_fields" | "comment" | "issue" | "email" | "record" | "record_created";
 
 export interface JournalEntry {
   id: string;
@@ -131,7 +136,8 @@ export interface JournalEntry {
   actor: string | null;
   tool: string;
   class: ReversibilityClass;
-  targetSystem: "linear" | "email";
+  /** "linear", "email", or a record adapter's system, e.g. "google_calendar". */
+  targetSystem: string;
   targetKind: TargetKind;
   targetId: string;
   targetLabel: string | null;

@@ -16,7 +16,7 @@ export async function freshDeps(): Promise<Deps> {
   await migrate(db, DB_URL + "#sim", SIM_SCHEMA);
   await db.query("truncate rewind_journal, rewind_calls");
   await loadFixture(db, fixture);
-  return { db, linear: simulatorLinear(db), email: simulatorEmail(db), owner: OWNER };
+  return { db, linear: simulatorLinear(db), email: simulatorEmail(db), owner: OWNER , records: new Map()};
 }
 
 let n = 0;

@@ -93,6 +93,7 @@ export interface EntryUpdate {
   resolvedBy?: string | null;
   note?: string | null;
   summary?: string;
+  owner?: string | null;
 }
 
 /**
@@ -117,6 +118,7 @@ export async function updateEntry(
   if (u.resolvedBy !== undefined) add("resolved_by", u.resolvedBy);
   if (u.note !== undefined) add("note", u.note);
   if (u.summary !== undefined) add("summary", u.summary);
+  if (u.owner !== undefined) add("owner", u.owner);
   let where = "id = $1";
   if (onlyFrom) {
     params.push(onlyFrom);

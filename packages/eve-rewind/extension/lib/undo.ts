@@ -13,6 +13,7 @@ import { fault } from "./fault.ts";
 import { pick, sameFields, sameValue } from "./fields.ts";
 import { byId, insertEntry, updateEntry } from "./journal.ts";
 import { resolve } from "./recover.ts";
+import { planRecordUndo } from "./records.ts";
 import type { CallRef, Deps, IssueFields, JournalEntry } from "./types.ts";
 
 export type UndoMode = "safe" | "overwrite";
@@ -100,7 +101,7 @@ async function restore(
   const v = await spec.verify();
   await updateEntry(deps.db, u.id, { status: v.ok ? "verified" : "drifted", actualAfter: v.actual });
   if (!v.ok) {
-    return out(e, "failed", e.summary, { detail: "The restore was sent, but Linear does not show the restored value. Check the issue." });
+    return out(e, "failed", e.summary, { detail: `The restore was sent, but ${e.targetSystem === "linear" ? "Linear" : e.targetSystem} does not show the restored value. Check it by hand.` });
   }
   await updateEntry(deps.db, e.id, { status: "rewound", note: e.note });
   return out(e, "rewound", e.summary, { detail: spec.summary });
@@ -135,6 +136,9 @@ export async function undoEntry(deps: Deps, call: CallRef, entryId: string, mode
       return undoComment(deps, call, e, mode);
     case "issue":
       return undoCreatedIssue(deps, call, e, mode);
+    case "record":
+    case "record_created":
+      return undoRecord(deps, call, e, mode);
     default:
       return out(e, "not_undoable", e.summary, { detail: `No undo for ${e.targetKind}.` });
   }
@@ -250,6 +254,28 @@ async function undoCreatedIssue(deps: Deps, call: CallRef, e: JournalEntry, mode
       const after = await deps.linear.getIssue(e.targetId);
       return { ok: !after || after.archived, actual: { archived: !after || after.archived } };
     },
+  });
+}
+
+async function undoRecord(deps: Deps, call: CallRef, e: JournalEntry, mode: UndoMode): Promise<UndoOutcome> {
+  const p = await planRecordUndo(deps, e, mode);
+  if (p.kind === "failed") return out(e, "failed", e.summary, { detail: p.detail });
+  if (p.kind === "already") {
+    await updateEntry(deps.db, e.id, { status: "rewound", resolvedBy: e.resolvedBy ?? "already-restored" });
+    return out(e, "already", e.summary, { detail: p.detail });
+  }
+  if (p.kind === "conflict") {
+    await updateEntry(deps.db, e.id, { status: "rewind_conflict" });
+    return out(e, "conflict", e.summary, { detail: p.detail, conflict: p.conflict });
+  }
+  return restore(deps, call, e, {
+    targetKind: e.targetKind,
+    fields: p.fields ?? [],
+    before: p.before ?? {},
+    intended: p.intended ?? {},
+    summary: p.summary ?? e.summary,
+    apply: p.apply!,
+    verify: p.verify!,
   });
 }
 
