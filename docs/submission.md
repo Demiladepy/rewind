@@ -108,4 +108,4 @@ Do not open the PR before a maintainer agrees.
 - [ ] With Gateway credit: re-run `model-undo model-crash` with Claude (build without
       `SPRINT_OPS_MODEL`) and add the runs to the README beside the gpt-5-mini ones.
 - [ ] Record the video; put the link at the top of the README.
-- [ ] Re-run `pnpm reverify` on a clean clone.
+- [x] Re-run `pnpm reverify` on a clean clone (2026-12-05, at 93aa889: all 202 claims hold).
