@@ -15,6 +15,10 @@ export default rewind({
   // Everyday records on the Postgres stand-in: a calendar, an inbox, a budget sheet, files and
   // notes. Adds rewind__find_records / get_record / update_record / create_record / delete_record.
   life: { simulator: true },
+  // One scratch GitHub repository (issues and text files), when a token limited to it is set.
+  ...(env.REWIND_GITHUB_TOKEN && env.REWIND_GITHUB_REPO
+    ? { github: { token: env.REWIND_GITHUB_TOKEN, owner: env.REWIND_GITHUB_REPO.split("/")[0]!, repo: env.REWIND_GITHUB_REPO.split("/")[1]!, branch: "main" } }
+    : {}),
   blastRadius: { maxWritesPerTurnWithoutApproval: 10 }, // a config choice, not a measured value
   timeline: { accessCode: env.REWIND_TIMELINE_CODE || undefined },
   // Adds rewind__explainer: a read-only subagent that summarises the agent's changes for a person.
