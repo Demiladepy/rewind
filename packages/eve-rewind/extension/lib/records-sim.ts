@@ -74,12 +74,19 @@ export function simulatorRecords(db: Db, o: SimRecordOptions): RecordAdapter & {
     read,
     async list(query, limit) {
       const rows = await listSimRecords(db, o.system, o.kind);
-      const q = query?.trim().toLowerCase();
-      const hit = (r: { label: string; fields: Record<string, unknown> }) =>
-        !q ||
-        r.label.toLowerCase().includes(q) ||
-        (o.searchFields ?? []).some((f) => JSON.stringify(r.fields[f] ?? "").toLowerCase().includes(q));
-      return rows.filter(hit).slice(0, limit);
+      const words = searchWords(query);
+      if (!words.length) return rows.slice(0, limit);
+      // Word by word, ranked by how many words a record matches: "AI agents newsletter" finds
+      // the thread about AI agents even though no thread says "newsletter".
+      const scored = rows.map((r) => {
+        const text = [r.label, ...(o.searchFields ?? []).map((f) => JSON.stringify(r.fields[f] ?? ""))].join(" ").toLowerCase();
+        return { r, score: words.filter((w) => text.includes(w)).length };
+      });
+      return scored
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .map((x) => x.r);
     },
     write: (id, patch) => patchRow(id, patch, "agent"),
     async create(input, key) {
@@ -116,4 +123,11 @@ export async function listSimRecords(db: Db, system: string, kind: string): Prom
     [system, kind],
   );
   return r.rows;
+}
+
+const STOP = new Set(["the", "and", "for", "from", "with", "my", "our", "your", "email", "emails", "mail", "event", "events", "a", "an", "to", "of", "in", "on"]);
+
+/** Search words: lower-case, split on anything that is not a letter, digit, @ or dot. */
+export function searchWords(query: string | undefined): string[] {
+  return [...new Set((query ?? "").toLowerCase().split(/[^\p{L}\p{N}@.]+/u).filter((w) => w.length >= 2 && !STOP.has(w)))];
 }

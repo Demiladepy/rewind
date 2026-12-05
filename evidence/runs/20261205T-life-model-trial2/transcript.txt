@@ -1,0 +1,62 @@
+
+── calendar (settled)
+   call rewind__find_records {"type":"calendar/event","query":"2026-12-07..2026-12-11","limit":50} → completed
+   reply: No events scheduled on your calendar from Monday, Dec 7 to Friday, Dec 11.
+PASS  reads the calendar with the record tools
+PASS  reading changes nothing (journal empty)
+
+── plan (settled)
+   call rewind__preview_start {} → completed
+   call rewind__find_records {"type":"calendar/event","query":"Dentist","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"AI agents newsletter","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"deals newsletter","limit":20} → completed
+   call rewind__find_records {"type":"mail/thread","query":"newsletter","limit":50} → completed
+   call rewind__find_records {"type":"mail/thread","query":"Ada","limit":20} → completed
+   call rewind__update_record {"type":"calendar/event","id":"ev-dentist","fields":{"start":"2026-12-10T15:00:00+01:00","end":"2026-12-10T16:00:00+01:00"}} → completed
+   call rewind__create_record {"type":"mail/draft","fields":{"to":["ada@example.com"],"subject":"Re: Can we move our 1:1?","body":"Wednesday 11:00 works for me for our 1:1. See you then.\n\n → completed
+   reply: Preview is on — nothing will change until you apply the plan.
+          
+          Planned actions:
+          - Move calendar event "Dentist" (ev-dentist)
+            - from 2026-12-08 15:00–16:00 → to 2026-12-10 15:00–16:00
+            - status: planned (entryId 3276b4ef-a953-420b-b34c-f8641e9c9fc9)
+          
+          - Archive two newsletter emails ("AI agents" and "deals")
+            - Not found in your mail: no archive actions planned. If you have different subject text or senders, tell me so I can search again.
+          
+          - Draft reply to Ada (thread th-ada / ada@example.com)
+            - draft created: subject "Re: Can we move our 1:1?", body "Wednesday 11:00 works for me for our 1:1. See you then."
+            - status: planned (entryId 510dc5b5-d51b-47c2-b384-6c92411a85c6)
+            - note: draft only — I will not send it unless you ask.
+          
+          What next?
+          - Say "apply" to apply these planned changes, or "discard" to cancel the plan.
+          - Nothing has changed yet. After applying, say "undo" to reverse the applied changes.
+PASS  turns preview on
+PASS  while previewing, the dentist has not moved
+FAIL  shows the whole plan on one card with Apply / Discard
+FAIL  after Apply, dentist is on Thursday 15:00 (2026-12-08T15:00:00+01:00)
+FAIL  both newsletters archived (INBOX removed)
+PASS  Ada's thread untouched
+FAIL  one draft to Ada exists, nothing sent
+
+── undo after (settled)
+   call rewind__preview_discard {"entryIds":["510dc5b5-d51b-47c2-b384-6c92411a85c6"]} → completed
+   reply: Done — I discarded the planned draft and turned preview off. The dentist move remains planned.
+          
+          Summary:
+          - Kept: move "Dentist" to 2026-12-10 15:00–16:00 (planned, entryId 3276b4ef-a953-420b-b34c-f8641e9c9fc9)
+          - Removed: draft reply to Ada (entryId 510dc5b5-d51b-47c2-b384-6c92411a85c6) — discarded from the preview plan
+          
+          Next steps:
+          - Say "apply" to apply the planned dentist move, or "discard" to cancel it.
+FAIL  uses Rewind's undo
+FAIL  dentist move kept
+PASS  newsletters back in the inbox
+PASS  the draft is gone
+
+journal:
+   planned      rewind__update_record    "Dentist" (2026-12-08 15:00) start: 2026-12-08T15:00:00+01:00 → 2026-12-10T15:00:00+01:00; end: 2026-12-08T16:00:00+01:00 → 2026-12-10T16:00:00+01:00
+   not_applied  rewind__create_record    email draft created: draft "Re: Can we move our 1:1?" to ada@example.com
+
+7 passed, 6 failed

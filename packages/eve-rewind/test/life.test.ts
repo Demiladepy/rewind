@@ -162,3 +162,24 @@ test("undo after step N: everything after one entry in the conversation, newest 
   assert.equal(await field("files/file", "f-receipt", "folder"), "Receipts", "step 2 kept");
   assert.equal(await field("files/file", "f-receipt", "name"), "Rent receipt Dec 2026.pdf", "step 1 kept");
 });
+
+test("life: search is word by word, ranked; no match says how to search", async () => {
+  const r = await findRecords(d, "mail/thread", "AI agents newsletter", 10);
+  assert.equal(r.records[0]?.id, "th-newsletter1");
+  const deals = await findRecords(d, "mail/thread", "deals newsletter", 10);
+  assert.deepEqual(deals.records.map((x) => x.id), ["th-newsletter2"]);
+  const week = await findRecords(d, "calendar/event", "2026-12-07..2026-12-11", 50);
+  assert.ok(week.records.length >= 5, "a date range as text still finds the week's events");
+  const none = await findRecords(d, "notes/page", "zzzz", 10);
+  assert.equal(none.records.length, 0);
+  assert.match(String((none as { note?: string }).note), /without a query/);
+});
+
+test("preview: planned results tell the model to call preview_apply", async () => {
+  const s = "session-preview-3";
+  await startPreview(d.db, s);
+  const r = await updateRecord(d, callRef("t-r", s), "rewind__update_record", "notes/page", "n-gifts", { status: "Done" });
+  assert.match(r.note!, /call preview_apply/);
+  await discardPlan(d.db, s);
+  await endPreview(d.db, s);
+});

@@ -43,7 +43,14 @@ function adapter(d: Deps, type: string): RecordAdapter {
 export async function findRecords(d: Deps, type: string, query: string | undefined, limit: number) {
   const a = adapter(d, type);
   const rows = await a.list(query, limit);
-  return { type, source: a.source, records: rows.map((r) => ({ id: r.id, label: r.label, fields: r.fields })) };
+  return {
+    type,
+    source: a.source,
+    records: rows.map((r) => ({ id: r.id, label: r.label, fields: r.fields })),
+    ...(rows.length === 0 && query?.trim()
+      ? { note: `Nothing matched "${query}". Search matches words in the text (titles, senders, names), not dates or ranges. Try fewer or other words, or call again without a query to list every ${a.noun}.` }
+      : {}),
+  };
 }
 
 export async function getRecord(d: Deps, type: string, id: string) {
@@ -59,7 +66,7 @@ export async function updateRecord(d: Deps, call: CallRef, tool: string, type: s
   if (bad.length) throw new Error(`Cannot set ${bad.join(", ")} on a ${a.noun}. Writable: ${a.writable.join(", ")}`);
   await sweep(d, { sessionId: call.sessionId });
   const plan = await inPreview(d.db, call.sessionId);
-  return writeRecord(d, call, { tool, adapter: a, id, patch: fields, plan });
+  return withPlanReminder(await writeRecord(d, call, { tool, adapter: a, id, patch: fields, plan }));
 }
 
 export async function deleteRecord(d: Deps, call: CallRef, tool: string, type: string, id: string): Promise<RecordWriteResult> {
@@ -73,7 +80,7 @@ export async function deleteRecord(d: Deps, call: CallRef, tool: string, type: s
     if (!live) throw new Error(`${a.noun} ${id} not found`);
     patch = a.deletePatchFor(live.fields);
   }
-  return writeRecord(d, call, { tool, adapter: a, id, patch, plan });
+  return withPlanReminder(await writeRecord(d, call, { tool, adapter: a, id, patch, plan }));
 }
 
 export async function createRecordOf(d: Deps, call: CallRef, tool: string, type: string, fields: Record<string, unknown>): Promise<RecordWriteResult> {
@@ -87,12 +94,19 @@ export async function createRecordOf(d: Deps, call: CallRef, tool: string, type:
   const spec = specOf(a);
   const input = { ...(spec?.createDefaults ?? {}), ...fields };
   const label = spec ? spec.label(input) : a.noun;
-  return createRecord(d, call, { tool, adapter: a, input, label, plan });
+  return withPlanReminder(await createRecord(d, call, { tool, adapter: a, input, label, plan }));
 }
 
 function specOf(a: RecordAdapter): KindSpec | undefined {
   if (a.system === "vercel") return [VERCEL_ENV, VERCEL_PROJECT].find((s) => s.kind === a.kind);
   return LIFE_SIM.find((x) => x.system === a.system && x.spec.kind === a.kind)?.spec;
+}
+
+const PLAN_REMINDER =
+  "Planned, not made: nothing has changed. When every change the person asked for is planned, call preview_apply: it shows them the plan with Apply and Discard buttons. Do not ask them to type 'apply'.";
+
+function withPlanReminder(r: RecordWriteResult): RecordWriteResult {
+  return r.status === "planned" ? { ...r, note: PLAN_REMINDER } : r;
 }
 
 export { PREVIEW_REFUSAL };
