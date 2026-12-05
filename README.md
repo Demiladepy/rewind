@@ -129,6 +129,13 @@ Node version). Encrypted and sensitive variables are listed without a value and 
 lands in the journal. `test/vercel-live.test.ts` runs these against a real sandbox project when
 `REWIND_VERCEL_TOKEN` and `REWIND_VERCEL_PROJECT` are set (4 of 4 passed on 2026-12-05).
 
+**GitHub** (`extension/lib/github.ts`): with `github: { token, owner, repo }` the agent reaches one
+repository: `github/issue` (title, body, state, labels, assignees; delete closes, undo reopens; a
+created issue is closed as not planned on undo) and `github/file` (a text file on the branch; each
+change is a commit and undo commits the old text back). `test/github-live.test.ts`: the issue tests
+passed 2 of 2 on a scratch repository on 2026-12-05; the file tests have not run yet (the session's
+GitHub proxy refuses contents writes).
+
 **Your own tables** (`extension/lib/sql-rows.ts`): with `sql: { tables: [{ name, key, writable }] }`
 the agent can update, insert and delete rows of those tables (Neon or any Postgres). Table and
 column names come from the mount, never from the model; values are bound parameters. A deleted row

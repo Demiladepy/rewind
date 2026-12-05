@@ -43,6 +43,11 @@ export default defineExtension({
      * add and delete, each undoable. Only the listed tables and columns are reachable. Defaults to
      * the journal's database.
      */
+    /**
+     * Optional. One GitHub repository the agent may change: its issues and the text files on one
+     * branch (each change a commit; undo commits the old text back). Use a token limited to it.
+     */
+    github: z.object({ token: z.string().min(1), owner: z.string().min(1), repo: z.string().min(1), branch: z.string().optional() }).optional(),
     sql: z
       .object({
         databaseUrl: z.string().min(1).optional(),
