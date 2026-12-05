@@ -27,6 +27,12 @@ export default defineExtension({
      * resolves the subagent before every model call of the host agent, and an unresolvable model
      * fails the host's turn, not only the explainer's.
      */
+    /**
+     * Optional. Everyday records the agent can change through Rewind: calendar events, email
+     * threads and drafts, spreadsheet ranges, files and notes. `{ simulator: true }` keeps them in
+     * Postgres (demos, tests); real accounts are added as adapters.
+     */
+    life: z.object({ simulator: z.literal(true) }).optional(),
     explainer: z.object({ model: z.string().min(1), modelContextWindowTokens: z.number().int().positive().optional() }).optional(),
   }),
 });

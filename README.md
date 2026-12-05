@@ -113,12 +113,31 @@ re-checked against the live workspace (still as the agent left it, changed since
 gone); its model turns those facts into a short summary such as "6 changes, 4 can be undone, 2 were
 edited by someone since".
 
+**Everyday records** (`extension/lib/records.ts`, `life.ts`): the same guarantees for any system whose
+changes can be read back as named fields. An adapter reads, writes, creates and removes one kind of
+record; the engine journals intent first, verifies, undoes with the conflict check, and probes after a
+crash. Deleting is a field (`trashed`, `archived`, `status: cancelled`), so a delete comes back on undo.
+With `life: { simulator: true }` in the mount, the agent gets `find_records`, `get_record`,
+`update_record`, `create_record` and `delete_record` over a stand-in calendar, inbox (threads and
+drafts), budget sheet, files and notes, kept in Postgres with made-up data. Real Google and Notion
+adapters plug into the same interface; they are not in this release yet.
+
+**Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
+the conversation; record changes are then journalled as `planned` and nothing external changes.
+`preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record
+first and skips any that someone edited after the plan was made. Changes Rewind cannot plan (Linear,
+email) are refused while preview is on.
+
+**Undo after step N**: `undo` with scope `after` and an entry id from `history` undoes every change in
+the conversation after that step (and the step itself with `inclusive`), newest first.
+
 **Classes** (`extension/lib/classify.ts`):
 
 | Class | Tools | Undo |
 |---|---|---|
 | reversible | status, assignee, labels, priority | exact restore |
-| compensable | comment, create issue | delete / archive; people may already have been notified |
+| reversible | update or delete a record (event, email labels, sheet cells, file, note) | exact restore; deletes come back from the trash |
+| compensable | comment, create issue, create a record (event, draft, note) | delete / archive; people may already have been notified |
 | irreversible | send email | none; Rewind shows exactly what was sent |
 | unknown | any tool without a Rewind adapter | none; the policy requires a person's approval |
 
@@ -303,6 +322,10 @@ runs. Small, deterministic sets: "no failures seen", not
   same message id.
 - The real-model runs use one model (gpt-5-mini) and 3 trials per side per flow: a sign of
   behaviour, not a rate. They have not been run with Claude.
+- The everyday records (calendar, mail, sheets, files, notes) run on a Postgres stand-in with made-up
+  data. No real Google or Notion account is connected in this release.
+- Preview covers record changes only. Linear and email writes are refused while preview is on, not
+  planned.
 - Undo compares values, not authors: any later change, by a person or an automation, counts as someone
   else's edit, and undo asks before touching it.
 

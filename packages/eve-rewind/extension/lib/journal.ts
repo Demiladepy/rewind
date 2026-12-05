@@ -152,7 +152,7 @@ export async function writesThisTurn(db: Db, sessionId: string, turnId: string):
   const res = await db.query<{ n: string }>(
     `select count(*)::text as n from rewind_journal
       where session_id = $1 and turn_id = $2 and rewind_of is null
-        and class in ('reversible', 'compensable')`,
+        and class in ('reversible', 'compensable') and status <> 'planned'`,
     [sessionId, turnId],
   );
   return Number(res.rows[0]?.n ?? 0);
@@ -189,7 +189,9 @@ export type Scope =
   | { kind: "last_turn"; sessionId: string }
   | { kind: "turn"; sessionId: string; turnId: string }
   | { kind: "entries"; ids: string[] }
-  | { kind: "since"; since: string; sessionId?: string };
+  | { kind: "since"; since: string; sessionId?: string }
+  /** Everything in the entry's session journalled after it ("undo everything after step 3"). */
+  | { kind: "after"; entryId: string; inclusive?: boolean };
 
 const UNDOABLE = ["verified", "drifted", "unknown", "intent", "rewind_conflict"];
 
@@ -212,6 +214,11 @@ export async function selectForUndo(db: Db, scope: Scope, tools?: string[]): Pro
   } else if (scope.kind === "entries") {
     params.push(scope.ids);
     where.push(`id = any($${params.length}::uuid[])`);
+  } else if (scope.kind === "after") {
+    params.push(scope.entryId);
+    const n = params.length;
+    where.push(`session_id = (select session_id from rewind_journal where id = $${n}::uuid)`);
+    where.push(`seq ${scope.inclusive ? ">=" : ">"} (select seq from rewind_journal where id = $${n}::uuid)`);
   } else {
     params.push(scope.since);
     where.push(`created_at >= $${params.length}::timestamptz`);
@@ -228,6 +235,12 @@ export async function selectForUndo(db: Db, scope: Scope, tools?: string[]): Pro
     `select ${COLUMNS} from rewind_journal where ${where.join(" and ")} order by seq desc`,
     params,
   );
+  return res.rows.map(toEntry);
+}
+
+/** A session's planned (preview) entries, in the order they were planned. */
+export async function plannedInSession(db: Db, sessionId: string): Promise<JournalEntry[]> {
+  const res = await db.query<Row>(`select ${COLUMNS} from rewind_journal where session_id = $1 and status = 'planned' order by seq asc`, [sessionId]);
   return res.rows.map(toEntry);
 }
 

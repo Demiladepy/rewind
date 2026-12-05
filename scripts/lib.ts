@@ -4,6 +4,9 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { connect, migrate } from "../packages/eve-rewind/extension/lib/db.ts";
+import { LIFE_DEMO } from "../packages/eve-rewind/extension/lib/life-demo.ts";
+import { seedLife } from "../packages/eve-rewind/extension/lib/life.ts";
+import { RECORD_SIM_SCHEMA } from "../packages/eve-rewind/extension/lib/records-sim.ts";
 import { SIM_SCHEMA, exportSimulator, humanEdit, loadFixture, type SprintFixture } from "../packages/eve-rewind/extension/lib/simulator.ts";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -18,8 +21,10 @@ export async function db() {
 
 export async function resetSimulator() {
   const d = await db();
-  await d.query("truncate rewind_journal, rewind_calls");
+  await migrate(d, DB_URL + "#records", RECORD_SIM_SCHEMA);
+  await d.query("truncate rewind_journal, rewind_calls, rewind_plan_mode");
   await loadFixture(d, fixture);
+  await seedLife(d, LIFE_DEMO);
 }
 
 /** A teammate edits an issue directly, outside the agent. */

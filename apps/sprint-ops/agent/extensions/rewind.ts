@@ -12,6 +12,9 @@ export default rewind({
   linear: env.LINEAR_API_KEY ? { apiKey: env.LINEAR_API_KEY } : { simulator: true },
   // Email is irreversible: the policy always asks a person before a send.
   email: env.RESEND_API_KEY && env.EMAIL_FROM ? { resend: { apiKey: env.RESEND_API_KEY, from: env.EMAIL_FROM } } : { simulator: true },
+  // Everyday records on the Postgres stand-in: a calendar, an inbox, a budget sheet, files and
+  // notes. Adds rewind__find_records / get_record / update_record / create_record / delete_record.
+  life: { simulator: true },
   blastRadius: { maxWritesPerTurnWithoutApproval: 10 }, // a config choice, not a measured value
   timeline: { accessCode: env.REWIND_TIMELINE_CODE || undefined },
   // Adds rewind__explainer: a read-only subagent that summarises the agent's changes for a person.

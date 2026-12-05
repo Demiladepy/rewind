@@ -12,6 +12,7 @@ import { catalogOf, describeChange } from "./describe.ts";
 import { fault } from "./fault.ts";
 import { inputHash, isFieldName, norm, pick, sameFields } from "./fields.ts";
 import { byKey, insertEntry, recoveredWriteTo, sameInputThisTurn, updateEntry } from "./journal.ts";
+import { PREVIEW_REFUSAL, inPreview } from "./plan.ts";
 import { resolve, sweep } from "./recover.ts";
 import { inFlight } from "./undo.ts";
 import type { CallRef, Deps, EmailMessage, IssueFields, JournalEntry } from "./types.ts";
@@ -51,6 +52,12 @@ async function settleSession(deps: Deps, call: CallRef) {
   await sweep(deps, { sessionId: call.sessionId, by: "recovery" });
 }
 
+/** In preview, writes that cannot be planned are refused, so a preview never changes anything. */
+async function refuseInPreview(deps: Deps, call: CallRef, cls: ReversibilityClass, summary: string): Promise<WriteResult | null> {
+  if (!(await inPreview(deps.db, call.sessionId))) return null;
+  return { ok: false, entryId: null, class: cls, status: "refused", changed: false, summary, undoable: false, note: PREVIEW_REFUSAL };
+}
+
 /** If this exact call already journalled something, finish or report it instead of writing again. */
 async function resumeExisting(deps: Deps, e: JournalEntry): Promise<WriteResult | "write"> {
   if (e.status === "not_applied") {
@@ -83,6 +90,8 @@ export async function writeIssueFields(
 ): Promise<WriteResult> {
   const fields = Object.keys(req.patch).filter(isFieldName);
   if (fields.length === 0) throw new Error("Nothing to change");
+  const previewed = await refuseInPreview(deps, call, "reversible", `${req.issue}: not changed (preview)`);
+  if (previewed) return previewed;
   await settleSession(deps, call);
 
   // A replayed call (eve re-runs an interrupted step with the same call id) answers from its own
@@ -190,6 +199,8 @@ export async function createComment(
   call: CallRef,
   req: { tool: string; issue: string; body: string },
 ): Promise<WriteResult> {
+  const previewed = await refuseInPreview(deps, call, "compensable", `${req.issue}: no comment (preview)`);
+  if (previewed) return previewed;
   await settleSession(deps, call);
   const issue = await deps.linear.getIssue(req.issue);
   if (!issue) throw new Error(`Issue ${req.issue} not found`);
@@ -243,6 +254,8 @@ export async function createIssue(
   call: CallRef,
   req: { tool: string; teamId: string; title: string; description?: string; stateId?: string; assigneeId?: string; labelIds?: string[]; priority?: number },
 ): Promise<WriteResult> {
+  const previewed = await refuseInPreview(deps, call, "compensable", `issue not created (preview)`);
+  if (previewed) return previewed;
   await settleSession(deps, call);
   const { tool, ...input } = req;
   const hash = inputHash(tool, input);
@@ -293,6 +306,8 @@ export async function createIssue(
 /** Send an email. Class: irreversible. The policy has already required a person's approval. */
 export async function sendEmail(deps: Deps, call: CallRef, req: { tool: string; message: EmailMessage }): Promise<WriteResult> {
   if (!deps.email) throw new Error("Email is not configured for Rewind (set the `email` option on the extension mount).");
+  const previewed = await refuseInPreview(deps, call, "irreversible", `email not sent (preview)`);
+  if (previewed) return previewed;
   await settleSession(deps, call);
   const hash = inputHash(req.tool, req.message);
   const refused = await guardRepeat(deps, call, hash);

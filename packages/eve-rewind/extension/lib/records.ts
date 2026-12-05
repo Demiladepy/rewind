@@ -34,6 +34,14 @@ export interface RecordAdapter {
   readonly noun: string;
   /** "live" for the real API, "simulator" for the Postgres stand-in. Shown on the timeline. */
   readonly source: "live" | "simulator";
+  /** For the model: what this kind of record is and what its fields mean. */
+  readonly about: string;
+  /** Fields the agent may set with `update`. */
+  readonly writable: readonly string[];
+  /** The patch that deletes a record (to trash, archive or cancel), so deletion is undoable. */
+  readonly deletePatch?: Record<string, unknown>;
+  /** Find records. `query` is free text; adapters search what makes sense (title, sender...). */
+  list(query: string | undefined, limit: number): Promise<{ id: string; label: string; fields: Record<string, unknown> }[]>;
   /** Read a record's fields. `null` when it does not exist (or the caller cannot see it). */
   read(id: string): Promise<{ label: string; fields: Record<string, unknown> } | null>;
   /** Set some fields. Only the keys given change. */

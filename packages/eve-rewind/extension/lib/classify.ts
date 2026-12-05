@@ -21,6 +21,17 @@ export const REWIND_TOOLS: Readonly<Record<string, ReversibilityClass>> = {
   linear_comment: "compensable",
   linear_create_issue: "compensable",
   send_email: "irreversible",
+  // Everyday records (present when the mount configures them). Deleting moves to a trash.
+  find_records: "read",
+  get_record: "read",
+  update_record: "reversible",
+  delete_record: "reversible",
+  create_record: "compensable",
+  // Preview: start and discard change nothing external. Apply asks the person inside its own
+  // workflow (the whole plan, as diffs) and every change it makes is journalled and undoable.
+  preview_start: "read",
+  preview_discard: "read",
+  preview_apply: "restore",
   // undo only restores journalled before-states; a conflict with a later human edit asks a person
   // inside the workflow, so the policy does not add a gate of its own.
   undo: "restore",

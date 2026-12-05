@@ -38,6 +38,12 @@ create index if not exists rewind_journal_turn_idx on rewind_journal (session_id
 create index if not exists rewind_journal_created_idx on rewind_journal (created_at desc);
 create index if not exists rewind_journal_status_idx on rewind_journal (status) where status in ('intent', 'unknown');
 
+-- Preview mode per conversation: while on, record writes are planned, not applied.
+create table if not exists rewind_plan_mode (
+  session_id  text primary key,
+  started_at  timestamptz not null default now()
+);
+
 create table if not exists rewind_calls (
   session_id   text not null,
   call_id      text not null,

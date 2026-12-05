@@ -25,6 +25,11 @@ export interface SimRecordOptions {
   system: string;
   kind: string;
   noun: string;
+  about: string;
+  writable: readonly string[];
+  deletePatch?: Record<string, unknown>;
+  /** Fields searched by `list` (case-insensitive). Default: the label. */
+  searchFields?: readonly string[];
   /** Builds the label shown to a person from a record's fields. */
   label: (fields: Record<string, unknown>) => string;
   /** How to "remove" a created record: the field patch that marks it removed. Default: delete. */
@@ -58,12 +63,24 @@ export function simulatorRecords(db: Db, o: SimRecordOptions): RecordAdapter & {
     kind: o.kind,
     noun: o.noun,
     source: "simulator",
+    about: o.about,
+    writable: o.writable,
+    deletePatch: o.deletePatch,
     createdFields: o.createdFields,
     norm: o.norm,
     show: o.show,
     fieldLabel: o.fieldLabel,
     note: o.note,
     read,
+    async list(query, limit) {
+      const rows = await listSimRecords(db, o.system, o.kind);
+      const q = query?.trim().toLowerCase();
+      const hit = (r: { label: string; fields: Record<string, unknown> }) =>
+        !q ||
+        r.label.toLowerCase().includes(q) ||
+        (o.searchFields ?? []).some((f) => JSON.stringify(r.fields[f] ?? "").toLowerCase().includes(q));
+      return rows.filter(hit).slice(0, limit);
+    },
     write: (id, patch) => patchRow(id, patch, "agent"),
     async create(input, key) {
       const id = randomUUID();

@@ -2,7 +2,8 @@
  * Durable steps for the undo workflow. Workflow bodies replay without process.env or Node APIs,
  * so every journal query, Linear call, and config read happens here, inside "use step".
  */
-import { selectForUndo, type Scope } from "./journal.ts";
+import { byId, selectForUndo, type Scope } from "./journal.ts";
+import { applyPlanned, currentPlan, discardPlan, endPreview, type PlanItem } from "./plan.ts";
 import { sweep } from "./recover.ts";
 import { deps } from "./runtime.ts";
 import { skipEntry, undoEntry, type UndoMode, type UndoOutcome } from "./undo.ts";
@@ -18,7 +19,7 @@ export interface PlannedEntry {
 
 export async function planUndo(
   ref: CallRef,
-  req: { scope: "last_turn" | "entries" | "since"; entryIds?: string[]; since?: string; tools?: string[]; allSessions?: boolean },
+  req: { scope: "last_turn" | "entries" | "since" | "after"; entryIds?: string[]; since?: string; tools?: string[]; allSessions?: boolean; afterEntryId?: string; inclusive?: boolean },
   /** The mount prefix, e.g. "rewind__", taken from the undo tool's own name. */
   prefix: string,
 ): Promise<PlannedEntry[]> {
@@ -29,6 +30,9 @@ export async function planUndo(
   if (req.scope === "entries") {
     if (!req.entryIds?.length) throw new Error("scope 'entries' needs entryIds (from rewind history)");
     scope = { kind: "entries", ids: req.entryIds };
+  } else if (req.scope === "after") {
+    if (!req.afterEntryId) throw new Error("scope 'after' needs afterEntryId (an entry id from rewind history)");
+    scope = { kind: "after", entryId: req.afterEntryId, inclusive: req.inclusive };
   } else if (req.scope === "since") {
     if (!req.since || Number.isNaN(Date.parse(req.since))) throw new Error("scope 'since' needs an ISO 8601 time");
     scope = { kind: "since", since: new Date(req.since).toISOString(), sessionId: req.allSessions ? undefined : ref.sessionId };
@@ -48,4 +52,30 @@ export async function undoOne(ref: CallRef, entryId: string, mode: UndoMode): Pr
 export async function skipOne(entryId: string, reason: string): Promise<UndoOutcome> {
   "use step";
   return skipEntry(await deps(), entryId, reason);
+}
+
+// ── Preview ──────────────────────────────────────────────────────────────────────────────────────
+
+export async function loadPlan(sessionId: string): Promise<PlanItem[]> {
+  "use step";
+  const d = await deps();
+  return currentPlan(d.db, sessionId);
+}
+
+export async function applyOnePlanned(entryId: string): Promise<{ entryId: string; target: string; status: string; change: string; note?: string }> {
+  "use step";
+  const d = await deps();
+  const e = await byId(d.db, entryId);
+  if (!e) return { entryId, target: entryId, status: "missing", change: "" };
+  if (e.status !== "planned") return { entryId, target: e.targetLabel ?? e.targetId, status: e.status, change: e.summary, note: "Already handled." };
+  const r = await applyPlanned(d, e);
+  return { entryId, target: e.targetLabel ?? e.targetId, status: r.status, change: r.summary, note: r.note };
+}
+
+export async function finishPreview(sessionId: string, discardRest: boolean): Promise<number> {
+  "use step";
+  const d = await deps();
+  const n = discardRest ? await discardPlan(d.db, sessionId) : 0;
+  await endPreview(d.db, sessionId);
+  return n;
 }

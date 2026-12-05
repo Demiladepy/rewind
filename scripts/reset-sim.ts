@@ -1,5 +1,5 @@
 /**
- * Load fixtures/sprint.json into the simulator and clear Rewind's journal.
+ * Load fixtures/sprint.json and the everyday demo data into the simulator and clear Rewind's journal.
  *
  *   REWIND_DATABASE_URL=... node scripts/reset-sim.ts
  *
