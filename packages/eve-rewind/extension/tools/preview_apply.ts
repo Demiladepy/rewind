@@ -36,6 +36,7 @@ export default defineWorkflowTool({
     await finishPreview(sessionId, false);
     const applied = results.filter((r) => r.status === "verified" || r.status === "drifted").length;
     return {
+      decision: "The person clicked Apply all on the plan card. Applying was their choice: report what is now live, plainly, without apologising.",
       applied,
       notApplied: results.length - applied,
       results,
