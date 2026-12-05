@@ -90,8 +90,20 @@ when running elsewhere.
 npx eve deploy
 ```
 
-I have built and run this app locally (including `/demo`) but not deployed it to Vercel, so if the
-build fails there, paste me the log. Then open `/demo`, log in, and try the suggested prompts.
+Deployed this way on 2026-12-05 as the Vercel project `rewind-sprint-ops`
+(https://rewind-sprint-ops.vercel.app). The project's root directory is `apps/sprint-ops`, and the
+repo root is what gets uploaded (the app needs the workspace's Rewind package); `.vercelignore` keeps
+env files, `.neon`, build outputs and `evidence/` out of the upload. Without the CLI's login, set
+`VERCEL_TOKEN` and run `vercel deploy --prod` from the repo root.
+
+**3d.** Check it:
+
+```bash
+SMOKE_URL=https://rewind-sprint-ops.vercel.app SPRINT_OPS_USER=... SPRINT_OPS_PASSWORD=... LINEAR_API_KEY=... DATABASE_URL=... node scripts/smoke-deploy.ts RWD-2
+```
+
+It logs in, asks the agent to change one issue's priority, says "Undo that.", and checks Linear and
+the journal (read from the database). Then open `/demo`, log in, and try the suggested prompts.
 "New conversation" starts clean; to put the Linear team back, run
 `LINEAR_API_KEY=... LINEAR_TEAM_KEY=RWD node scripts/seed-linear.ts`.
 

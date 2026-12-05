@@ -1,0 +1,14 @@
+# Never upload local secrets or links.
+.env*
+!.env.example
+.neon
+.vercel
+# Built or local-only.
+node_modules
+**/node_modules
+**/dist
+**/.eve
+**/.output
+.git
+# Not needed to build apps/sprint-ops.
+evidence

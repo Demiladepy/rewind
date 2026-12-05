@@ -649,12 +649,12 @@ Our edge: deeper use of eve (agent-level policy, durable workflow undo, hooks, e
 17. Postgres provider: Neon (`neon.ts`, pooled `DATABASE_URL`). The apps fall back to `DATABASE_URL`;
     `pg` with `attachDatabasePool` on Vercel, or `REWIND_DATABASE_DRIVER=neon-websocket` where TCP 5432
     is blocked. `pnpm demo` ran end to end on Neon over the WebSocket driver (2026-12-04, by hand).
+18. Deployed to Vercel (`rewind-sprint-ops`, 2026-12-05). `scripts/smoke-deploy.ts` passed against it:
+    a change and its undo on real Linear, journalled in Neon through `pg` from Vercel's runtime.
 
 **Still open:**
 1. Slack channel setup through Vercel Connect, and how approval buttons render for agent-level `"user-approval"` (needs the owner's Vercel and Slack accounts).
-2. The `pg` driver against Neon from Vercel's runtime (TCP; untested until the first deploy).
-3. Real-model runs with Claude (needs AI Gateway credit).
-4. The first Vercel deploy (docs/deploy.md).
+2. Real-model runs with Claude (needs AI Gateway credit).
 
 ## Sources
 

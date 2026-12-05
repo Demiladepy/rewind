@@ -102,8 +102,8 @@ Do not open the PR before a maintainer agrees.
 
 - [ ] Rotate the Linear API key used during development (it was pasted in a chat).
 - [ ] Publish `@demilade/eve-rewind` to npm, or say in the README that it installs from the repo.
-- [ ] Hosted demo: Vercel project for `apps/sprint-ops`, hosted Postgres, `REWIND_TIMELINE_CODE` set,
-      access code in the submission notes only.
+- [x] Hosted demo: https://rewind-sprint-ops.vercel.app/demo on Neon, `REWIND_TIMELINE_CODE` set
+      (2026-12-05; smoke test passed). Put the demo login in the submission notes only.
 - [x] Check the model id `anthropic/claude-opus-5.5` against AI Gateway (exists; not on the free tier).
 - [ ] With Gateway credit: re-run `model-undo model-crash` with Claude (build without
       `SPRINT_OPS_MODEL`) and add the runs to the README beside the gpt-5-mini ones.
