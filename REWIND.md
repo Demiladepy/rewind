@@ -572,7 +572,7 @@ Days 1 to 6 landed early, so the build grew past Linear. Status on Dec 5:
 | Database writes: rows of listed tables (Neon or any Postgres) | done, tested |
 | Google Calendar, Gmail, Sheets, Drive | done, live-tested on a real account (4 of 4); not on the hosted demo |
 | Notion | done, live-tested (2 of 2); hosted demo connects one demo database |
-| GitHub | issues live-tested (2 of 2); file edits checked on the hosted demo |
+| GitHub | issues live-tested (2 of 2); file edit and undo passed on the hosted demo (trial 4) |
 | Slack live check | waiting for the bot to be invited and mentioned |
 
 ## 18. Risks and honest limits
