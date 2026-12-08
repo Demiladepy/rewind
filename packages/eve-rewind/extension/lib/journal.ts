@@ -199,7 +199,9 @@ export type Scope =
   | { kind: "entries"; ids: string[] }
   | { kind: "since"; since: string; sessionId?: string }
   /** Everything in the entry's session journalled after it ("undo everything after step 3"). */
-  | { kind: "after"; entryId: string; inclusive?: boolean };
+  | { kind: "after"; entryId: string; inclusive?: boolean }
+  /** Everything journalled in these sessions (a subagent's, from lineage.ts). */
+  | { kind: "sessions"; sessionIds: string[] };
 
 const UNDOABLE = ["verified", "drifted", "unknown", "intent", "rewind_conflict"];
 
@@ -222,6 +224,9 @@ export async function selectForUndo(db: Db, scope: Scope, tools?: string[]): Pro
   } else if (scope.kind === "entries") {
     params.push(scope.ids);
     where.push(`id = any($${params.length}::uuid[])`);
+  } else if (scope.kind === "sessions") {
+    params.push(scope.sessionIds);
+    where.push(`session_id = any($${params.length}::text[])`);
   } else if (scope.kind === "after") {
     params.push(scope.entryId);
     const n = params.length;
@@ -254,6 +259,8 @@ export async function plannedInSession(db: Db, sessionId: string): Promise<Journ
 
 export interface ListOptions {
   sessionId?: string;
+  /** With sessionId: also these sessions (the conversation's subagents). */
+  alsoSessions?: string[];
   since?: string;
   limit?: number;
 }
@@ -263,8 +270,8 @@ export async function list(db: Db, o: ListOptions = {}): Promise<JournalEntry[]>
   const params: unknown[] = [];
   const where: string[] = [];
   if (o.sessionId) {
-    params.push(o.sessionId);
-    where.push(`session_id = $${params.length}`);
+    params.push([o.sessionId, ...(o.alsoSessions ?? [])]);
+    where.push(`session_id = any($${params.length}::text[])`);
   }
   if (o.since) {
     params.push(o.since);

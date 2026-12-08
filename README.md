@@ -272,6 +272,16 @@ alone denied ([trial 3](evidence/runs/20261208T-undo-preferences-trial3/README.m
 [trial 1](evidence/runs/20261208T-undo-preferences-trial1/README.md) found a matching bug, fixed
 since).
 
+**Subagents and remote agents** (`extension/lib/lineage.ts`): a subagent runs in its own eve
+session, so its writes are journalled there. Rewind's hook records each session eve opens
+(`child.opened`) under its parent, with the agent's name, so one call undoes everything one agent
+did: "undo everything the research subagent did" (`rewind__undo` scope `subagent`), including that
+subagent's own subagents, and history labels each change with its agent. The same holds for a
+remote agent on another deployment when both journal into one database. Checked with a declared
+subagent ([trial 1](evidence/runs/20261208T-subagent-undo-trial1/README.md), 12 of 12) and with a
+second server as a remote agent ([trial 1](evidence/runs/20261208T-remote-agent-undo-trial1/README.md),
+12 of 12): the other agent's changes came back, the parent's own stayed.
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record
@@ -503,6 +513,7 @@ runs. Small, deterministic sets: "no failures seen", not
 
 - Rewind restores state, not notifications. A comment can be deleted; the email it triggered was sent.
 - Only tools with a Rewind adapter are undoable. Everything else goes to a person for approval.
+- A remote agent's changes can be undone from the parent only when both deployments journal into the same database; the cross-deployment run was two local servers, not two Vercel projects.
 - Undo preferences match by text: a rule catches a write only when the tool name or input names what the rule names (a sheet passed by id alone is not caught).
 - Email is irreversible by design. With Resend, a crash mid-send can only be reported as `unknown`:
   Resend can't be asked whether a key was sent. (The send itself uses Rewind's key as Resend's

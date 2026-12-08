@@ -20,5 +20,8 @@ export default defineAgent({
     // REWIND_REVIEW=jev: Jev reviews undoable writes past the per-turn limit and writes that can
     // notify people (comments, new issues); irreversible and unknown calls still go to a person.
     review: process.env.REWIND_REVIEW === "jev",
+    // Handing work to the research subagent changes nothing by itself; its own writes go through
+    // the same policy in its own agent.ts.
+    extra: { research: "read", partner: "read" },
   }),
 });

@@ -7,12 +7,14 @@ export default defineWorkflowTool({
   description: [
     "Undo changes the agent made, newest first, using Rewind's journal.",
     "Scopes: last_turn (default; 'undo that'), entries (specific entryIds from rewind history), since (an ISO time; 'everything since Tuesday 3pm'), after (every change in this conversation after one entry: 'undo everything after step 3'; set inclusive to undo that entry too).",
+    "subagent: everything a subagent this conversation delegated to changed, including its own subagents ('undo everything the research subagent did'); name it in agent, or leave agent out for every subagent.",
     "Optionally limit to some tools, e.g. ['linear_set_assignee'] to undo reassignments but keep status changes.",
     "Before restoring, Rewind checks each field still holds what the agent wrote. If a person changed it since, Rewind asks them whether to keep their edit or overwrite it. It never overwrites silently.",
     "Irreversible actions such as sent email are reported as not undoable.",
   ].join(" "),
   inputSchema: z.object({
-    scope: z.enum(["last_turn", "entries", "since", "after"]).default("last_turn"),
+    scope: z.enum(["last_turn", "entries", "since", "after", "subagent"]).default("last_turn"),
+    agent: z.string().optional().describe("For 'subagent': the subagent's name, e.g. research"),
     afterEntryId: z.string().uuid().optional().describe("For 'after': the entry id from rewind history"),
     inclusive: z.boolean().optional().describe("For 'after': also undo that entry"),
     entryIds: z.array(z.string().uuid()).optional(),

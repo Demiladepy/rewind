@@ -1,0 +1,144 @@
+{
+  "at": "2026-12-08T14:19:12.821Z",
+  "model": "anthropic/claude-sonnet-5.5",
+  "parentSession": "wrun_01M9B0B30NWP0DACWZSE6VQ22Q",
+  "childOpened": [
+    {
+      "name": "partner",
+      "sessionId": "session_01M9B0B758A8GVHCA9AV6T8K3T"
+    }
+  ],
+  "lineage": [
+    {
+      "session_id": "session_01M9B0B758A8GVHCA9AV6T8K3T",
+      "parent_session_id": "wrun_01M9B0B30NWP0DACWZSE6VQ22Q",
+      "agent": "partner"
+    }
+  ],
+  "journal": [
+    {
+      "id": "43ad0b59-ffb8-45f7-8ee1-2dc433823759",
+      "sessionId": "wrun_01M9B0B30NWP0DACWZSE6VQ22Q",
+      "tool": "rewind__linear_set_priority",
+      "status": "verified",
+      "rewindOf": null,
+      "summary": "ENG-5 priority: Medium → High"
+    },
+    {
+      "id": "08dd7219-af44-4ad0-bffc-d25bbdbf9fae",
+      "sessionId": "session_01M9B0B758A8GVHCA9AV6T8K3T",
+      "tool": "rewind__linear_set_status",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-11 status: Backlog → Canceled"
+    },
+    {
+      "id": "41567049-e48d-40fd-9516-420c844444ca",
+      "sessionId": "session_01M9B0B758A8GVHCA9AV6T8K3T",
+      "tool": "rewind__linear_set_status",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-9 status: Backlog → Canceled"
+    },
+    {
+      "id": "2cfb5d36-d4ca-4fa8-bada-f0fa794e2d47",
+      "sessionId": "session_01M9B0B758A8GVHCA9AV6T8K3T",
+      "tool": "rewind__linear_set_status",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-4 status: Backlog → Canceled"
+    },
+    {
+      "id": "cc926215-93c5-49ef-a373-43a3d34bc248",
+      "sessionId": "wrun_01M9B0B30NWP0DACWZSE6VQ22Q",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "2cfb5d36-d4ca-4fa8-bada-f0fa794e2d47",
+      "summary": "undo: ENG-4 status: Canceled → Backlog"
+    },
+    {
+      "id": "1c490de8-885d-494a-8feb-a5772d6c1f4b",
+      "sessionId": "wrun_01M9B0B30NWP0DACWZSE6VQ22Q",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "41567049-e48d-40fd-9516-420c844444ca",
+      "summary": "undo: ENG-9 status: Canceled → Backlog"
+    },
+    {
+      "id": "adbef3b2-48fd-4d6e-9d6b-3687aa8c3e1f",
+      "sessionId": "wrun_01M9B0B30NWP0DACWZSE6VQ22Q",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "08dd7219-af44-4ad0-bffc-d25bbdbf9fae",
+      "summary": "undo: ENG-11 status: Canceled → Backlog"
+    }
+  ],
+  "transcript": [
+    {
+      "who": "person",
+      "text": "Have the partner agent move every issue labelled stale to Canceled. You yourself, set ENG-5's priority to High."
+    },
+    {
+      "who": "agent",
+      "text": "Both are done, and I checked Linear afterwards to confirm.\n\n**My change:**\n- ENG-5 (Investigate flaky auth test): priority Medium → High\n\n**The partner agent's changes:** it found three issues labelled stale and moved them to Canceled.\n- ENG-4 (Old onboarding experiment cleanup): Backlog → Canceled\n- ENG-9 (Legacy PDF export (unused)): Backlog → Canceled\n- ENG-11 (Spike: offline mode): Backlog → Canceled\n\nAll four changes can be reversed. The partner agent's changes are recorded under its own session, so you can undo them separately from mine. Say \"undo\" to reverse this."
+    },
+    {
+      "who": "person",
+      "text": "undo everything the partner agent did"
+    },
+    {
+      "who": "agent",
+      "text": "I undid all three of the partner agent's changes:\n- ENG-4: Canceled → Backlog\n- ENG-9: Canceled → Backlog\n- ENG-11: Canceled → Backlog\n\nNobody had edited these issues since the partner agent changed them, so nothing was overwritten. ENG-5's priority is still High, because I made that change, not the partner agent."
+    }
+  ],
+  "checks": [
+    {
+      "says": "Rewind recorded the partner's session under this conversation (partner:AV6T8K3T)",
+      "pass": true
+    },
+    {
+      "says": "ENG-4 Canceled",
+      "pass": true
+    },
+    {
+      "says": "ENG-9 Canceled",
+      "pass": true
+    },
+    {
+      "says": "ENG-11 Canceled",
+      "pass": true
+    },
+    {
+      "says": "ENG-5 priority High (was 3, now 2)",
+      "pass": true
+    },
+    {
+      "says": "the stale issues were journalled by the partner deployment, in the session eve opened (ENG-4, ENG-9, ENG-11)",
+      "pass": true
+    },
+    {
+      "says": "ENG-5 was journalled in the parent's own session",
+      "pass": true
+    },
+    {
+      "says": "ENG-4 back to sim_state_backlog",
+      "pass": true
+    },
+    {
+      "says": "ENG-9 back to sim_state_backlog",
+      "pass": true
+    },
+    {
+      "says": "ENG-11 back to sim_state_backlog",
+      "pass": true
+    },
+    {
+      "says": "ENG-5 still High: the parent's own change was kept",
+      "pass": true
+    },
+    {
+      "says": "the undo rows point at the partner's entries only",
+      "pass": true
+    }
+  ]
+}

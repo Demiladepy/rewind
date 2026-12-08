@@ -3,6 +3,7 @@
  * so every journal query, Linear call, and config read happens here, inside "use step".
  */
 import { byId, selectForUndo, type Scope } from "./journal.ts";
+import { descendants, sessionsOf } from "./lineage.ts";
 import { applyPlanned, currentPlan, discardPlan, endPreview, type PlanItem } from "./plan.ts";
 import { sweep } from "./recover.ts";
 import { config, deps } from "./runtime.ts";
@@ -19,7 +20,7 @@ export interface PlannedEntry {
 
 export async function planUndo(
   ref: CallRef,
-  req: { scope: "last_turn" | "entries" | "since" | "after"; entryIds?: string[]; since?: string; tools?: string[]; allSessions?: boolean; afterEntryId?: string; inclusive?: boolean },
+  req: { scope: "last_turn" | "entries" | "since" | "after" | "subagent"; entryIds?: string[]; since?: string; tools?: string[]; allSessions?: boolean; afterEntryId?: string; inclusive?: boolean; agent?: string },
   /** The mount prefix, e.g. "rewind__", taken from the undo tool's own name. */
   prefix: string,
 ): Promise<PlannedEntry[]> {
@@ -36,6 +37,11 @@ export async function planUndo(
   } else if (req.scope === "since") {
     if (!req.since || Number.isNaN(Date.parse(req.since))) throw new Error("scope 'since' needs an ISO 8601 time");
     scope = { kind: "since", since: new Date(req.since).toISOString(), sessionId: req.allSessions ? undefined : ref.sessionId };
+  } else if (req.scope === "subagent") {
+    const mine = sessionsOf(await descendants(d.db, ref.sessionId), req.agent);
+    if (mine.length === 0) return [];
+    for (const c of mine) await sweep(d, { sessionId: c.sessionId });
+    scope = { kind: "sessions", sessionIds: mine.map((c) => c.sessionId) };
   } else {
     scope = { kind: "last_turn", sessionId: ref.sessionId };
   }

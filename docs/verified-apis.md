@@ -124,3 +124,30 @@ Found by running real servers and killing them mid-write (`scripts/evidence.ts`)
   window (the build could not read the AI Gateway catalog), the host's turn fails, not only the
   subagent's: `Cannot select model ... Return modelContextWindowTokens with this selection`. Rewind's
   `explainer` config takes `modelContextWindowTokens` for this reason.
+
+## 12. Memory, denial, lineage, notifications (eve 1.7.0, read 2026-12-08)
+
+From `node_modules/eve/docs/memory/*`, `human-in-the-loop.md`, `guides/hooks.md`,
+`guides/session-context.md`, `subagents/index.mdx`, `guides/remote-agents.md`, `extensions/index.md`,
+and the `.d.ts` files they name.
+
+- **Memory providers.** `defineMemoryProvider({ recall: { "turn.started"(ctx) }, tools(ctx) })` from
+  `eve/memory`; `defineMemory({ provider, scope, description })` in `agent/memory/<slot>.ts`;
+  `byPrincipal` from `eve/memory/scope`. Recall returns `{ messages: [{ id, content }] }`; a stable
+  `id` replaces the earlier copy. Every read and write is partitioned by `ctx.memory.scope.key`.
+  Provider tools are named `<slot>__<tool>`. Extensions cannot add slots, so Rewind ships a provider
+  and the agent declares the slot. In `eve dev`, `byPrincipal` returns one shared `local-dev` scope.
+- **An agent-level approval policy may deny.** Returning `{ type: "denied", reason }` denies the call
+  without a person, and the model receives `reason`. The settled call has `outcome: "rejected"`. eve
+  keeps the strictest of the agent's and the tool's decisions.
+- **Lineage.** A hook on `"child.opened"` gets `event.data.{ sessionId, name, owner, stream }` with
+  `ctx.session.id` the parent. A child session's tools see `ctx.session.parent.{ sessionId,
+  rootSessionId, callId, turn }`. For a remote agent, `child.opened.sessionId` is the session on the
+  remote deployment, which is the session id the remote's own tools journal under (seen in
+  `evidence/runs/20261208T-remote-agent-undo-trial1`).
+- **Mounting an extension inside a declared subagent.** `agent/subagents/<name>/extensions/<mount>.ts`
+  must itself call the package's factory (`export default rewind(config)`); re-exporting the root
+  mount file fails discovery ("Could not resolve extension package"). The build accepted the Rewind
+  mount there although the extension contributes a channel and schedules.
+- **Remote agents.** `defineRemoteAgent({ url, description })` inside `defineDynamic(() => ... | null)`
+  in `agent/subagents/<name>.ts`. Loopback callbacks work only when the remote runs `eve dev`.
