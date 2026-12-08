@@ -1,9 +1,10 @@
 /**
  * Undo notices end to end, with no Slack workspace: sprint-ops runs under `eve dev` with Slack
  * pointed at a stand-in, the Linear simulator, and the email simulator. A person asks for a change
- * in Slack, then "undo that". The notice schedule (`rewind__send-notices`) is fired through eve's
- * dev route, as its cron would. The stand-in accepts the first notice but drops the connection
- * before answering, as a lost response would; the next run must find that message, not post again.
+ * in Slack, then "undo that". The undo tries to send its notices at once; the stand-in accepts the
+ * Slack notice but drops the connection before answering, as a lost response would. The notice
+ * schedule (`rewind__send-notices`), fired through eve's dev route as its cron would, must then
+ * find that message, not post again.
  *
  *   AI_GATEWAY_API_KEY=... SPRINT_OPS_MODEL=anthropic/claude-sonnet-5.5 \
  *     REWIND_DATABASE_URL=postgres://rewind@127.0.0.1:54329/rewind_window node scripts/notify-run.ts [evidence/runs/<dir>]
@@ -164,28 +165,24 @@ try {
   await mention(url, "undo that", thread);
   await settle(from);
   check((await priority()) === before, `${LIN} is back to ${before} after "undo that"`);
-  const queued = await listOutbox(d);
-  check(queued.length === 2 && queued.every((r) => r.status === "pending"), `the undo queued 2 notices (Slack, email): ${queued.map((r) => r.key.split(":").pop()).join(", ")}`);
-  check(notices().length === 0, "nothing was sent before the schedule ran");
-
-  const f1 = await fire(url);
-  console.log(`fired rewind__send-notices: ${JSON.stringify(f1.body)}`);
+  // The undo queues one row per destination and tries to send them at once.
   const after1 = await listOutbox(d);
-  check(notices().length === 1 && notices()[0]!.dropped === true, "first run: Slack got the notice, but its answer was lost");
-  check(after1.find((r) => r.provider === "slack")?.status === "pending", "first run: the Slack row went back to pending (outcome unknown)");
-  check(after1.find((r) => r.provider === "email")?.status === "sent", "first run: the email was sent");
+  check(after1.length === 2, `the undo queued 2 notices (Slack, email): ${after1.map((r) => r.key.split(":").pop()).join(", ")}`);
+  check(notices().length === 1 && notices()[0]!.dropped === true, "sent at once: Slack got the notice, but its answer was lost");
+  check(after1.find((r) => r.provider === "slack")?.status === "pending", "the Slack row went back to pending (outcome unknown)");
+  check(after1.find((r) => r.provider === "email")?.status === "sent", "the email was sent at once");
 
   await d.query("update rewind_outbox set retry_at = now() - interval '1 second' where status = 'pending'");
   const f2 = await fire(url);
-  console.log(`fired rewind__send-notices again: ${JSON.stringify(f2.body)}`);
+  console.log(`fired rewind__send-notices: ${JSON.stringify(f2.body)}`);
   const after2 = await listOutbox(d);
-  check(after2.every((r) => r.status === "sent"), "second run: both rows are sent");
-  check(notices().length === 1, `second run: the earlier Slack message was found, not posted again (${notices().length} notice in ${OPS})`);
-  check(calls.some((c) => c.method === "conversations.history" && c.body.channel === OPS), "second run: it looked in the channel's history first");
+  check(after2.every((r) => r.status === "sent"), "schedule run: both rows are sent");
+  check(notices().length === 1, `schedule run: the earlier Slack message was found, not posted again (${notices().length} notice in ${OPS})`);
+  check(calls.some((c) => c.method === "conversations.history" && c.body.channel === OPS), "schedule run: it looked in the channel's history first");
   await fire(url);
   const emails = (await d.query<{ subject: string; body: string }>("select subject, body from rewind_sim_email")).rows;
   check(emails.length === 1 && /Rewind undid 1 change/.test(emails[0]!.subject), `one email: "${emails[0]?.subject}"`);
-  check(notices().length === 1 && emails.length === 1, "a third run sends nothing more");
+  check(notices().length === 1 && emails.length === 1, "another schedule run sends nothing more");
   console.log(`\nnotice text:\n${textOf(notices()[0]!)}`);
 
   const journal = (await list(d, { limit: 50 })).reverse().map((e) => ({ id: e.id, tool: e.tool, status: e.status, rewindOf: e.rewindOf, summary: e.summary }));

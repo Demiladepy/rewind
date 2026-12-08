@@ -253,13 +253,14 @@ against a stand-in GitHub API with signed webhooks
 
 **Undo notices** (`extension/lib/notify.ts`, eve's durable cross-channel notification pattern):
 after an undo, the people who should know get one Slack message and/or one email saying what was put
-back and what was not. The undo only writes rows to an outbox, keyed by the undo call; an
-every-minute schedule leases and sends them. The hard case is a send whose answer is lost: the
+back and what was not. The undo writes rows to an outbox, keyed by the undo call, and tries
+to send them at once; a schedule every 15 minutes (Vercel Hobby's shortest) retries what is left. The hard case is a send whose answer is lost: the
 email carries the outbox key as its idempotency key, and each Slack message carries it in its
 metadata, so a retry first looks for the earlier message and finds it instead of posting twice. On
 with `notify` in the extension config (the demo: `REWIND_NOTIFY_SLACK_CHANNEL`,
 `REWIND_NOTIFY_EMAIL`). Checked end to end with a stand-in Slack that drops the first answer
-([trial 1](evidence/runs/20261208T-undo-notice-trial1/README.md), 12 of 12).
+([trial 2](evidence/runs/20261208T-undo-notice-trial2/README.md), sending at once;
+[trial 1](evidence/runs/20261208T-undo-notice-trial1/README.md), schedule only).
 
 **Undo preferences** (`@demilade/eve-rewind/preferences`, an eve memory provider): a person says
 once "never touch ENG-1" or "always ask me before changing priority", and it holds in every later

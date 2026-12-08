@@ -20,7 +20,7 @@ export default defineExtension({
       .default({ maxWritesPerTurnWithoutApproval: 10 }),
     /**
      * Optional. After each undo, a notice to a Slack channel and/or email addresses, sent once
-     * from a durable outbox by a schedule (every minute). Email goes through the `email` adapter.
+     * from a durable outbox: tried right after the undo, then by a schedule every 15 minutes. Email goes through the `email` adapter.
      */
     notify: z
       .object({

@@ -98,3 +98,21 @@ export async function queueUndoNotice(ref: CallRef, results: { target: string; r
   if (!notice) return 0;
   return (await enqueue((await deps()).db, cfg, `undo:${ref.sessionId}:${ref.callId}`, notice)).length;
 }
+
+/**
+ * Right after queueing: try to send now, so a notice does not wait for the schedule (every 15
+ * minutes, Vercel Hobby's shortest). Safe to repeat: rows are leased, and a retry looks for an
+ * earlier delivery first. Whatever fails here stays pending for the schedule.
+ */
+export async function sendNoticesNow(): Promise<void> {
+  "use step";
+  const cfg = config().notify;
+  if (!cfg || (!cfg.slack && !cfg.email)) return;
+  try {
+    const { dispatch, slackPort } = await import("./notify.ts");
+    const d = await deps();
+    await dispatch(d.db, { slack: cfg.slack ? slackPort(cfg.slack) : null, email: d.email }, { limit: 5 });
+  } catch (err) {
+    console.error("[rewind] could not send undo notices now; the schedule will retry", err);
+  }
+}
