@@ -234,6 +234,15 @@ so expiring it is safe. Any agent can build its own digest from `undoWindow` and
 `@demilade/eve-rewind/window`. Checked end to end with the stand-in Slack server
 ([trial 1](evidence/runs/20261208T-undo-window-trial1/README.md), 7 of 7).
 
+**Linear Agent Sessions** (`apps/sprint-ops/agent/channels/linear.ts`, eve's Linear channel):
+delegate an issue to the agent in Linear, or mention it. Its steps show in the issue as Linear's
+own Agent Activities (each tool call an `action`, the answer a `response`, approvals an
+`elicitation`), the session links to the Rewind timeline, and replying "undo" in the session puts
+the changes back. Needs a Linear OAuth app of your own (`LINEAR_AGENT_ACCESS_TOKEN`,
+`LINEAR_WEBHOOK_SECRET`); the channel never uses Rewind's `LINEAR_API_KEY`. Checked against a
+stand-in Linear API with signed webhooks ([trial 1](evidence/runs/20261208T-linear-session-trial1/README.md),
+12 of 12), not yet in a real workspace.
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record

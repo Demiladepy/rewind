@@ -1,0 +1,228 @@
+{
+  "at": "2026-12-08T10:49:39.899Z",
+  "model": "anthropic/claude-sonnet-5.5",
+  "issue": "ENG-3",
+  "before": {
+    "priority": 3,
+    "comments": 0
+  },
+  "after": {
+    "priority": 3,
+    "comments": 0
+  },
+  "journal": [
+    {
+      "id": "469ee347-6ab6-4c2c-a755-16eb5746df1d",
+      "sessionId": "session_01M9AMB9SAREFY762KG0CSK1TB",
+      "tool": "rewind__linear_comment",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-3 comment added: \"Deprioritised for this sprint.\""
+    },
+    {
+      "id": "e2ca7af5-8db8-4c4b-8450-7738da40c057",
+      "sessionId": "session_01M9AMB9SAREFY762KG0CSK1TB",
+      "tool": "rewind__linear_set_priority",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-3 priority: Medium → Low"
+    },
+    {
+      "id": "b08854c6-712b-4f5e-af0b-0c2430680ff2",
+      "sessionId": "session_01M9AMB9SAREFY762KG0CSK1TB",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "e2ca7af5-8db8-4c4b-8450-7738da40c057",
+      "summary": "undo: ENG-3 priority: Low → Medium"
+    },
+    {
+      "id": "56236a91-0458-4ec9-a6dc-cbf4f799c1fc",
+      "sessionId": "session_01M9AMB9SAREFY762KG0CSK1TB",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "469ee347-6ab6-4c2c-a755-16eb5746df1d",
+      "summary": "undo: ENG-3 comment deleted"
+    }
+  ],
+  "linearApi": [
+    {
+      "at": 1796726957859,
+      "name": "AgentSessionUpdate",
+      "variables": {
+        "id": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+        "input": {
+          "addedExternalUrls": [
+            {
+              "label": "Rewind timeline",
+              "url": "https://rewind.example/eve/v1/rewind"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "at": 1796726957925,
+      "name": "AgentActivityCreate",
+      "variables": {
+        "input": {
+          "agentSessionId": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+          "content": {
+            "body": "Working on this.",
+            "type": "thought"
+          },
+          "ephemeral": true
+        }
+      }
+    },
+    {
+      "at": 1796726959326,
+      "name": "AgentActivityCreate",
+      "variables": {
+        "input": {
+          "agentSessionId": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+          "content": {
+            "action": "Linear get issue",
+            "parameter": "{\"issue\":\"ENG-3\"}",
+            "type": "action"
+          },
+          "ephemeral": true
+        }
+      }
+    },
+    {
+      "at": 1796726960324,
+      "name": "AgentActivityCreate",
+      "variables": {
+        "input": {
+          "agentSessionId": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+          "content": {
+            "action": "Linear set priority",
+            "parameter": "{\"issue\":\"ENG-3\",\"priority\":4}",
+            "type": "action"
+          },
+          "ephemeral": true
+        }
+      }
+    },
+    {
+      "at": 1796726960614,
+      "name": "AgentActivityCreate",
+      "variables": {
+        "input": {
+          "agentSessionId": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+          "content": {
+            "action": "Linear comment",
+            "parameter": "{\"issue\":\"ENG-3\",\"body\":\"Deprioritised for this sprint.\"}",
+            "type": "action"
+          },
+          "ephemeral": true
+        }
+      }
+    },
+    {
+      "at": 1796726961888,
+      "name": "AgentActivityCreate",
+      "variables": {
+        "input": {
+          "agentSessionId": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+          "content": {
+            "body": "I made two changes to ENG-3, and Rewind verified both:\n- **Priority:** Medium → Low.\n- **Comment:** I added \"Deprioritised for this sprint.\"\n\nUndoing the comment deletes it, but anyone already notified will have seen it.\n\nReply \"undo\" in this session to reverse both changes.",
+            "type": "response"
+          }
+        }
+      }
+    },
+    {
+      "at": 1796726969889,
+      "name": "AgentActivityCreate",
+      "variables": {
+        "input": {
+          "agentSessionId": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+          "content": {
+            "body": "Working on this.",
+            "type": "thought"
+          },
+          "ephemeral": true
+        }
+      }
+    },
+    {
+      "at": 1796726971018,
+      "name": "AgentActivityCreate",
+      "variables": {
+        "input": {
+          "agentSessionId": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+          "content": {
+            "action": "Undo",
+            "parameter": "{\"scope\":\"last_turn\"}",
+            "type": "action"
+          },
+          "ephemeral": true
+        }
+      }
+    },
+    {
+      "at": 1796726972158,
+      "name": "AgentActivityCreate",
+      "variables": {
+        "input": {
+          "agentSessionId": "0a3d7b7e-4490-4b30-a2a1-82a76857fc93",
+          "content": {
+            "body": "I undid both changes on ENG-3:\n- **Priority:** Low → Medium, which is what it was before.\n- **Comment:** I deleted \"Deprioritised for this sprint.\" Anyone notified of it may already have seen it.\n\nENG-3 is back as it was originally.",
+            "type": "response"
+          }
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "says": "a webhook with a wrong signature is refused (401)",
+      "pass": true
+    },
+    {
+      "says": "the signed created webhook is accepted (200)",
+      "pass": true
+    },
+    {
+      "says": "the session got a link to the Rewind timeline",
+      "pass": true
+    },
+    {
+      "says": "tool calls appeared as native action activities",
+      "pass": true
+    },
+    {
+      "says": "the agent answered with a response activity",
+      "pass": true
+    },
+    {
+      "says": "ENG-3 priority is Low after the turn (was 3, now 4)",
+      "pass": true
+    },
+    {
+      "says": "ENG-3 got one comment",
+      "pass": true
+    },
+    {
+      "says": "the signed prompted webhook is accepted (200)",
+      "pass": true
+    },
+    {
+      "says": "the undo appeared as an action activity in the session",
+      "pass": true
+    },
+    {
+      "says": "the agent answered the undo with a response activity",
+      "pass": true
+    },
+    {
+      "says": "ENG-3 priority is back to 3 (now 3)",
+      "pass": true
+    },
+    {
+      "says": "the comment is gone (0 on ENG-3)",
+      "pass": true
+    }
+  ]
+}
