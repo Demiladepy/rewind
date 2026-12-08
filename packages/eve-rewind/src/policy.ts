@@ -1,10 +1,12 @@
 import { classify, isWrite, type ClassifyOptions, type ReversibilityClass } from "../extension/lib/classify.ts";
+import type { OpenAPIUndoConfig } from "../extension/lib/connections.ts";
 
 /** The subset of eve's ApprovalContext this policy reads (see eve/tools/approval). */
 export interface PolicyContext {
   toolName: string;
   callId?: string;
-  session: { id: string; turn: { id: string } };
+  session: { id: string; turn: { id: string }; auth?: { current?: { principalId?: string } | null } };
+  toolInput?: unknown;
   abortSignal?: AbortSignal;
 }
 
@@ -19,9 +21,17 @@ export interface RewindPolicyOptions extends ClassifyOptions {
   writesThisTurn?: (session: PolicyContext["session"], signal?: AbortSignal) => Promise<number>;
   /** Sandbox-only tools (bash, write_file, ...) pass by default. "gate" asks a person instead. */
   sandbox?: "pass" | "gate";
+  /**
+   * eve OpenAPI connections Rewind journals: the same list as the extension's `openapi` config.
+   * Just before a write through one, the policy reads the resource and journals the before-state,
+   * so the write can be undone. Reads pass; writes Rewind cannot pair with a read ask a person.
+   */
+  openapi?: OpenAPIUndoConfig[];
 }
 
 const MAX_TRACKED_TURNS = 500;
+/** Owner of intent rows the policy writes. Not this process's engine: recovery may probe them. */
+const POLICY_OWNER = "policy";
 
 /**
  * Agent-level approval policy: `approval: rewindPolicy()` in defineAgent.
@@ -56,8 +66,42 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
     }
   }
 
+  async function connectionClass(ctx: PolicyContext): Promise<ReversibilityClass | null> {
+    if (!opts.openapi?.some((c) => ctx.toolName.startsWith(`${c.name}__`))) return null;
+    const { connectionFor, beforeConnectionCall } = await import("../extension/lib/connections.ts");
+    let hit: Awaited<ReturnType<typeof connectionFor>>;
+    try {
+      hit = await connectionFor(opts.openapi, ctx.toolName);
+    } catch {
+      return "unknown"; // the spec cannot be read: fail closed
+    }
+    if (!hit) return "unknown";
+    if (hit.plan.kind === "read") return "read";
+    if (hit.plan.kind === "other") return "irreversible";
+    const url = opts.databaseUrl ?? (process.env.REWIND_DATABASE_URL || process.env.DATABASE_URL);
+    if (!url || !ctx.callId) return "unknown";
+    try {
+      const { connect } = await import("../extension/lib/db.ts");
+      const call = {
+        sessionId: ctx.session.id,
+        turnId: ctx.session.turn.id,
+        callId: ctx.callId,
+        actor: ctx.session.auth?.current?.principalId ?? null,
+      };
+      const input = ctx.toolInput && typeof ctx.toolInput === "object" ? (ctx.toolInput as Record<string, unknown>) : {};
+      const entry = await beforeConnectionCall(await connect(url), POLICY_OWNER, hit.ix, hit.plan, call, input);
+      if (!entry) return "read"; // the write would change nothing
+    } catch (err) {
+      // No before-state, no undo: a person decides whether the write may go ahead anyway.
+      console.error(`[rewind] could not journal ${ctx.toolName} before it ran`, err);
+      return "unknown";
+    }
+    return hit.plan.kind === "update" ? "reversible" : "compensable";
+  }
+
   return async (ctx: PolicyContext): Promise<PolicyDecision> => {
-    const cls: ReversibilityClass = classify(ctx.toolName, opts);
+    const viaConnection = await connectionClass(ctx);
+    const cls: ReversibilityClass = viaConnection ?? classify(ctx.toolName, opts);
     switch (cls) {
       case "read":
       case "restore":
@@ -80,7 +124,9 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
         if (ctx.callId && set.has(ctx.callId)) return undefined; // eve rechecks an approved call
         let count: number;
         try {
-          count = Math.max(await journalled(ctx.session, ctx.abortSignal), set.size);
+          // A connection write journalled its own intent just above: do not count it against itself.
+          const own = viaConnection === "reversible" || viaConnection === "compensable" ? 1 : 0;
+          count = Math.max((await journalled(ctx.session, ctx.abortSignal)) - own, set.size);
         } catch {
           return "user-approval"; // cannot count writes: fail closed
         }
@@ -93,3 +139,4 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
 }
 
 export { classify, type ReversibilityClass } from "../extension/lib/classify.ts";
+export type { OpenAPIUndoConfig } from "../extension/lib/connections.ts";

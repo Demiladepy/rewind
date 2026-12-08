@@ -1,5 +1,6 @@
 import rewind from "@demilade/eve-rewind";
 import { DATABASE_URL } from "../../lib/database";
+import { GITHUB_API } from "../../lib/github-api";
 import { MODEL_CONTEXT, MODEL_ID } from "../../lib/model";
 
 const env = process.env;
@@ -21,6 +22,9 @@ export default rewind({
     : {}),
   // One Notion database shared with the integration, when its token is set.
   ...(env.REWIND_NOTION_TOKEN && env.REWIND_NOTION_DATABASE ? { notion: { token: env.REWIND_NOTION_TOKEN, databaseId: env.REWIND_NOTION_DATABASE } } : {}),
+  // The GitHub OpenAPI connection (agent/connections/github-api.ts): same spec, so Rewind can
+  // verify and undo its writes.
+  ...(GITHUB_API ? { openapi: [GITHUB_API] } : {}),
   blastRadius: { maxWritesPerTurnWithoutApproval: 10 }, // a config choice, not a measured value
   timeline: { accessCode: env.REWIND_TIMELINE_CODE || undefined },
   // Adds rewind__explainer: a read-only subagent that summarises the agent's changes for a person.

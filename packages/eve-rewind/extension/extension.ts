@@ -80,6 +80,23 @@ export default defineExtension({
           .min(1),
       })
       .optional(),
+    /**
+     * Optional. eve OpenAPI connections (agent/connections/<name>.ts) whose writes Rewind
+     * journals and can undo: give the same name, spec and base URL as the connection, and headers
+     * for Rewind's own reads and restores. Writes Rewind cannot pair with a read stay gated.
+     */
+    openapi: z
+      .array(
+        z.object({
+          name: z.string().min(1),
+          spec: z.union([z.string().url(), z.record(z.string(), z.any())]),
+          baseUrl: z.string().url().optional(),
+          headers: z.record(z.string(), z.string()).optional(),
+          removeCreated: z.record(z.string(), z.record(z.string(), z.any())).optional(),
+          params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+        }),
+      )
+      .optional(),
     explainer: z.object({ model: z.string().min(1), modelContextWindowTokens: z.number().int().positive().optional() }).optional(),
   }),
 });

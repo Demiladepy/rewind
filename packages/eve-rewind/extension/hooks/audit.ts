@@ -6,6 +6,7 @@
 import { call } from "eve/events";
 import { defineHook } from "eve/hooks";
 import { BUILTIN_TOOLS, REWIND_TOOLS, type ReversibilityClass } from "../lib/classify.ts";
+import { afterConnectionCall, connectionFor } from "../lib/connections.ts";
 import { recordCall } from "../lib/journal.ts";
 import { deps } from "../lib/runtime.ts";
 
@@ -21,6 +22,16 @@ export default defineHook({
     async "call.settled"(event, ctx) {
       const c = call(ctx.view, event.data.callId);
       if (!c || c.kind !== "tool") return;
+      // A write through an OpenAPI connection Rewind journals: record its outcome on the entry
+      // the policy wrote just before the call (connections.ts).
+      try {
+        const d = await deps();
+        const hit = await connectionFor(d.openapi, c.name);
+        if (hit?.plan.kind === "read") return;
+        if (hit && (await afterConnectionCall(d.db, hit.ix, hit.plan, ctx.session.id, c.callId, c.output ?? null))) return;
+      } catch (err) {
+        console.error("[rewind] could not record a connection call's outcome", err);
+      }
       const cls = classOf(c.name);
       if (cls === "read" || cls === "sandbox" || cls === "restore") return;
       const cleared = c.clearedBy as { policy?: string; interactionId?: string } | undefined;

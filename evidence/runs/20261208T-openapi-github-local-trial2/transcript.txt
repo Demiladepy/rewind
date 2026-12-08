@@ -1,0 +1,74 @@
+
+── create (paused)
+   asks: Approve Search tools for “github-api__”?
+   options: Approve | Deny
+   (answering "Approve")
+
+── create (after answer) (settled)
+   call eve__search {"query":"github-api__","limit":20} → completed
+   call github-api__issues_create {"body":{"title":"Rewind connection test 202612080842","body":"Scratch issue for an undo test."}} → completed
+   reply: Created issue #8: "Rewind connection test 202612080842"
+          Link: https://github.com/Demiladepy/rewind-sandbox/issues/8
+PASS  the agent called the connection's issues_create operation
+PASS  the issue exists and is open (#8)
+
+── rename and close (settled)
+   call github-api__issues_update {"issue_number":8,"body":{"title":"Rewind connection test 202612080842 (renamed)","state":"closed"}} → completed
+   reply: Updated issue #8 — title set to "Rewind connection test 202612080842 (renamed)" and state set to closed.
+          Link: https://github.com/Demiladepy/rewind-sandbox/issues/8
+PASS  renamed and closed (Rewind connection test 202612080842 (renamed) / closed)
+
+── undo the edit (settled)
+   call rewind__undo {"scope":"last_turn"} → completed
+   reply: Undid 1 change (the last turn).
+          
+          What was reversed:
+          - GitHub issue #8 — title: "Rewind connection test 202612080842 (renamed)" → "Rewind connection test 202612080842"; state: closed → open.
+          
+          If you want to reapply any change, tell me which one.
+PASS  uses Rewind's undo
+PASS  title and state are back (Rewind connection test 202612080842 / open)
+
+── undo the creation (paused)
+   call rewind__history {"scope":"session","limit":50} → completed
+   asks: github-api "Rewind connection test 202612080842" was changed by someone after the agent's edit.
+         • updated_at: before (did not exist) · agent set 2026-12-08T08:42:07Z · now 2026-12-08T08:43:08Z
+         
+         Keep their edit, or overwrite it with the original?
+   options: Keep their edit | Overwrite with original | Stop undoing
+   (answering "Overwrite with original")
+
+── undo the creation (after answer) (settled)
+   call rewind__history {"scope":"session","limit":50} → completed
+   call rewind__undo {"scope":"entries","entryIds":["614de325-d1fa-4a15-a519-50c4e440e3a4"]} → completed
+   reply: Undid 1 change: removed the GitHub issue "Rewind connection test 202612080842" (creation entry).
+          If you want to see the session history, say "show history".
+PASS  the issue is closed as not planned (closed / not_planned)
+
+── history (settled)
+   call rewind__history {"scope":"session","limit":50} → completed
+   reply: Here’s Rewind’s session history (newest → oldest):
+          
+          - entryId caf498d4-afd2-41fd-928f-9cd842c0c24f — 2026-12-08T08:44:06.308Z  
+            tool: undo (compensable) — status: verified  
+            summary: undo: github-api "Rewind connection test 202612080842" removed  
+            (this undone the original issue creation)
+          
+          - entryId 192fd022-08cd-4125-9027-19f6d74bf501 — 2026-12-08T08:43:08.348Z  
+            tool: undo (reversible) — status: verified  
+            summary: undo: github-api "Rewind connection test 202612080842" title: Rewind connection test 202612080842 (renamed) → Rewind connection test 202612080842; state: closed → open  
+            (this undid the rename + close)
+          
+          - entryId f233e043-94b9-4720-9147-ebb38996b326 — 2026-12-08T08:42:16.942Z  
+            tool: github-api__issues_update (reversible) — status: rewound  
+            summary: github-api "Rewind connection test 202612080842" title: Rewind connection test 202612080842 → Rewind connection test 202612080842 (renamed); state: open → closed
+          
+          - entryId 614de325-d1fa-4a15-a519-50c4e440e3a4 — 2026-12-08T08:42:06.519Z  
+            tool: github-api__issues_create (compensable) — status: rewound  
+            summary: github-api "Rewind connection test 202612080842" created (POST /repos/{owner}/{repo}/issues)  
+            note: compensable — undo removed the created issue.
+          
+          Current result: the created issue was removed (the creation and the later update have both been undone).  
+          If you want to reverse any of these undos, tell me which entryId to undo or say what you’d like re-applied.
+
+all passed

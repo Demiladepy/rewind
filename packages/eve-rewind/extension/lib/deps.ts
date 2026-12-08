@@ -12,6 +12,7 @@ import { githubAdapters } from "./github.ts";
 import { googleAdapters } from "./google.ts";
 import { notionAdapters } from "./notion.ts";
 import { vercelAdapters } from "./vercel.ts";
+import { registerOpenAPI, type OpenAPIUndoConfig } from "./connections.ts";
 import { SIM_SCHEMA, simulatorEmail, simulatorLinear } from "./simulator.ts";
 import type { Deps } from "./types.ts";
 
@@ -34,6 +35,8 @@ export interface RewindConfig {
   notion?: { token: string; databaseId: string };
   /** Rows of the app's own Postgres tables (Neon or any Postgres) the agent may change. */
   sql?: { databaseUrl?: string; tables: SqlTable[] };
+  /** eve OpenAPI connections whose writes Rewind journals and can undo. */
+  openapi?: OpenAPIUndoConfig[];
 }
 
 /** Identifies this process. Intent rows written by any other owner are stale on sight. */
@@ -69,7 +72,16 @@ export function depsFor(config: RewindConfig): Promise<Deps> {
         const url = config.sql.databaseUrl ?? config.journal.databaseUrl;
         for (const a of sqlRowAdapters({ databaseUrl: url, tables: config.sql.tables }, url === config.journal.databaseUrl ? db : undefined)) records.set(adapterKey(a.system, a.kind), a);
       }
-      return { db, linear, email, owner: OWNER, records };
+      if (config.openapi?.length) {
+        try {
+          await registerOpenAPI(records, config.openapi);
+        } catch (err) {
+          // A spec that cannot be read must not take the rest of Rewind down; those calls stay
+          // gated by the policy and are listed as not undoable.
+          console.error("[rewind] could not load an OpenAPI connection spec", err);
+        }
+      }
+      return { db, linear, email, owner: OWNER, records, openapi: config.openapi ?? [] };
     })();
     d.catch(() => cache.delete(key));
     cache.set(key, d);

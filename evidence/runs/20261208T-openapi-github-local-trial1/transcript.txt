@@ -1,0 +1,24 @@
+
+── create (paused)
+   asks: Approve Search tools for “github-api__”?
+   options: Approve | Deny
+   (answering "Approve")
+
+── create (after answer) (settled)
+   call eve__search {"query":"github-api__","limit":20} → completed
+   call github-api__issues_create {"body":{"title":"Rewind connection test 202612080841","body":"Scratch issue for an undo test."}} → completed
+   reply: Done — created the GitHub issue:
+          
+          - Rewind connection test 202612080841 (repo: Demiladepy/rewind-sandbox, issue #7)
+          - URL: https://github.com/Demiladepy/rewind-sandbox/issues/7
+PASS  the agent called the connection's issues_create operation
+FAIL  the issue exists and is open (#undefined)
+file:///home/user/rewind/scripts/openapi-run.ts:75
+  if (!issue) throw new Error("no issue to continue with");
+                    ^
+
+Error: no issue to continue with
+    at file:///home/user/rewind/scripts/openapi-run.ts:75:21
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.23.0

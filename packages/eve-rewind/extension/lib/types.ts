@@ -100,6 +100,8 @@ export interface Deps {
   records: ReadonlyMap<string, import("./records.ts").RecordAdapter>;
   /** Identifies this process. An intent row owned by another process is stale at once. */
   owner: string;
+  /** OpenAPI connections Rewind journals (see connections.ts). */
+  openapi?: readonly import("./connections.ts").OpenAPIUndoConfig[];
 }
 
 /** Who and where a call came from. */
