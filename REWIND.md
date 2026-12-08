@@ -148,7 +148,7 @@ Requirements: Node 24+, eve 1.7.0+. `LINEAR_API_KEY` and `REWIND_DATABASE_URL` m
 | `reversible` | End state can be restored exactly | Runs freely (within blast radius) | Issue status, assignee, labels, priority |
 | `compensable` | Can be counteracted, but traces remain (notifications, timestamps, history entries) | Runs freely within blast radius; marked on timeline | Create a comment (delete later), create an issue (archive later) |
 | `irreversible` | Cannot be taken back | Always needs a person | Send email, payment, external post |
-| `unknown` | Tool not in Rewind's registry | Always needs a person (fail closed) | Any MCP or connection tool Rewind has no adapter for |
+| `unknown` | Tool not in Rewind's registry | Always needs a person (fail closed) | An MCP or OpenAPI connection tool with no pairing or recipe |
 
 How the gate is enforced: the agent-level policy can only **add** a gate. eve keeps the stricter of the agent's and the tool's decision, so `rewindPolicy()` returns either nothing (let the call through to the tool's own decision) or `"user-approval"`. It never returns "approved". The rule above is unchanged; only the mechanism is stricter.
 
@@ -573,7 +573,10 @@ Days 1 to 6 landed early, so the build grew past Linear. Status on Dec 5:
 | Google Calendar, Gmail, Sheets, Drive | done, live-tested on a real account (4 of 4); not on the hosted demo |
 | Notion | done, live-tested (2 of 2); hosted demo connects one demo database |
 | GitHub | issues live-tested (2 of 2); file edit and undo passed on the hosted demo (trial 4) |
-| Slack live check | waiting for the bot to be invited and mentioned |
+| Slack live check | done on the deployed agent (2026-12-05, screenshot in evidence/runs) |
+| Agent as an MCP server (eve `mcpChannel`): an MCP client asks for a change, then undoes it from a later call | done; local trials and a hosted trial in evidence/runs (2026-12-08) |
+| Undo for eve OpenAPI connections: operations paired from the spec (PATCH/PUT with GET; POST with DELETE or a remove patch) | done, tested on a local service; GitHub REST API (pinned spec), local and hosted trials |
+| Undo for eve MCP connections: a short recipe per write tool (read tool, key, how to remove a created item) | done, tested on a local MCP server; GitHub's hosted MCP server, local and hosted trials |
 
 ## 18. Risks and honest limits
 

@@ -1,0 +1,83 @@
+
+── create (paused)
+   asks: Approve Search tools for “github-api__”?
+   options: Approve | Deny
+   (answering "Approve")
+
+── create (after answer) (settled)
+   call eve__search {"query":"github-api__","limit":20} → completed
+   call github-api__issues_create {"body":{"title":"Rewind openapi connection test 202612080909","body":"Scratch issue for an undo test."}} → completed
+   reply: Created GitHub issue #16: "Rewind openapi connection test 202612080909"
+          URL: https://github.com/Demiladepy/rewind-sandbox/issues/16
+          
+          If you want this reversed, say "undo".
+PASS  the agent created it through the github-api connection
+PASS  the issue exists and is open (#16)
+
+── rename and close (settled)
+   call github-api__issues_update {"issue_number":16,"body":{"title":"Rewind openapi connection test 202612080909 (renamed)","state":"closed"}} → completed
+   reply: Updated issue #16 — title and state changed:
+          - Title: "Rewind openapi connection test 202612080909" → "Rewind openapi connection test 202612080909 (renamed)"
+          - State: open → closed
+          
+          URL: https://github.com/Demiladepy/rewind-sandbox/issues/16
+          
+          If you want this reversed, say "undo".
+PASS  renamed and closed (Rewind openapi connection test 202612080909 (renamed) / closed)
+
+── undo the edit (settled)
+   call rewind__undo {"scope":"last_turn"} → completed
+   reply: Undid 1 change (the most recent turn). Summary:
+          - Issue #16 (GitHub) — title: "Rewind openapi connection test 202612080909 (renamed)" → "Rewind openapi connection test 202612080909"; state: closed → open
+          
+          If you want to undo more, say which step or "undo" again.
+PASS  uses Rewind's undo
+PASS  title and state are back (Rewind openapi connection test 202612080909 / open)
+
+── undo the creation (settled)
+   call rewind__history {"scope":"session","limit":50} → completed
+   call rewind__undo {"scope":"entries","entryIds":["70d03274-3c4c-4779-bd16-b11f2536b16b"]} → completed
+   reply: Undid the issue creation. Summary:
+          - Issue #16 (GitHub) — created → removed
+          
+          If you want to review the session history, say "show history".
+PASS  the issue is closed as not planned (closed / not_planned)
+
+── history (settled)
+   call rewind__history {"scope":"session","limit":50} → completed
+   reply: Here is Rewind's history for this conversation (most recent first):
+          
+          - entryId: 6aa3017d-0c8b-4a49-bc1b-512a6f6d778c
+            - at: 2026-12-08T09:12:20.490Z
+            - tool: undo
+            - class: compensable
+            - status: verified
+            - summary: undo: github-api "Rewind openapi connection test 202612080909" removed
+            - undoOf: 70d03274-3c4c-4779-bd16-b11f2536b16b
+          
+          - entryId: 11523d88-52f7-4b8f-a64a-81af182d3134
+            - at: 2026-12-08T09:11:29.752Z
+            - tool: undo
+            - class: reversible
+            - status: verified
+            - summary: undo: github-api "Rewind openapi connection test 202612080909" title: Rewind openapi connection test 202612080909 (renamed) → Rewind openapi connection test 202612080909; state: closed → open
+            - undoOf: c81a2e28-4310-4568-b4e3-ccde348974a9
+          
+          - entryId: c81a2e28-4310-4568-b4e3-ccde348974a9
+            - at: 2026-12-08T09:10:40.239Z
+            - tool: github-api__issues_update
+            - class: reversible
+            - status: rewound
+            - summary: github-api "Rewind openapi connection test 202612080909" title: Rewind openapi connection test 202612080909 → Rewind openapi connection test 202612080909 (renamed); state: open → closed
+          
+          - entryId: 70d03274-3c4c-4779-bd16-b11f2536b16b
+            - at: 2026-12-08T09:10:27.642Z
+            - tool: github-api__issues_create
+            - class: compensable
+            - status: rewound
+            - summary: github-api "Rewind openapi connection test 202612080909" created (POST /repos/{owner}/{repo}/issues)
+            - note: Compensable — undo removes it (the configured remove patch).
+          
+          If you want to undo any specific entry, tell me the entryId or say "undo" to reverse the last change.
+
+all passed

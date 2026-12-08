@@ -155,6 +155,36 @@ the agent can update, insert and delete rows of those tables (Neon or any Postgr
 column names come from the mount, never from the model; values are bound parameters. A deleted row
 is kept in the journal and undo inserts it again with the same key.
 
+**eve connections, OpenAPI and MCP** (`extension/lib/connections.ts`, `mcp-connections.ts`): an agent
+can also reach a service through eve's own connections (`defineOpenAPIConnection`,
+`defineMcpClientConnection`), without a Rewind tool. Give `rewindPolicy` the same description, and
+each write through the connection is journalled before eve makes the call: the policy reads the
+resource and stores its before-state, and the audit hook reads it again after the call and marks
+the entry `verified`, `drifted` or `not_applied`. "Undo that" then works as for any other record:
+field by field, and it stops if a person edited the resource since.
+
+```ts
+// agent/agent.ts
+approval: rewindPolicy({ openapi: [GITHUB_API], mcp: [GITHUB_MCP] }),
+// agent/extensions/rewind.ts: the same two lists in the mount, so undo can call the service
+rewind({ journal: { ... }, openapi: [GITHUB_API], mcp: [GITHUB_MCP] }),
+```
+
+- **OpenAPI** needs no extra description: Rewind pairs operations from the spec. A `PATCH` or `PUT`
+  with a `GET` on the same path is reversible. A `POST` to a collection whose item path has a `GET`,
+  and either a `DELETE` or a configured `removeCreated` patch, is compensable (undo deletes it, or
+  closes it). Anything else has no pairing and goes to a person.
+- **MCP** servers do not say which tool reads what another writes, so each write tool needs a short
+  recipe: which call it matches (`when`), the read tool, the key arguments, and for a create, where
+  the new item's key is in the answer and how to remove it. Tools marked `readOnlyHint` pass; write
+  tools with no recipe go to a person.
+
+The demo agent (`apps/sprint-ops`) has both, pointed at one scratch repository: GitHub's REST API
+from its published OpenAPI description (`lib/github-api.ts`, four operations pinned), and GitHub's
+hosted MCP server limited to its issue tools (`lib/github-mcp.ts`). `scripts/connection-run.ts`
+drives the deployed agent through each: create an issue, rename and close it, "undo that", then undo
+the create, checking GitHub after each step. See [Evals and evidence](#evals-and-evidence) for the runs.
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record
@@ -260,6 +290,22 @@ Postgres and the real Linear demo team. `node scripts/smoke-deploy.ts` checks a 
 change through the agent, "Undo that.", Linear back where it was, and the journal read from the
 database. It passed on 2026-12-05, by hand and outside a saved run.
 
+### Use the agent from Claude Code or another MCP client
+
+The demo agent is also an MCP server (`apps/sprint-ops/agent/channels/mcp.ts`, eve's `mcpChannel`),
+at `/eve/v1/mcp`, behind the same login as the web chat. A client that has no undo of its own gets
+Rewind's: ask the agent for a change through `agent_start`, and later, in another call, "undo that".
+
+```bash
+claude mcp add --transport http rewind https://rewind-sprint-ops.vercel.app/eve/v1/mcp --header "Authorization: Basic $(printf '%s' "$SPRINT_OPS_USER:$SPRINT_OPS_PASSWORD" | base64)"
+```
+
+The client sees eve's `agent_start`, `agent_get`, `agent_update` and `agent_cancel`, plus the agent's
+plain tools, such as `rewind__history`. Undo and the record tools stay behind `agent_start`, where
+Rewind's approvals and conflict questions can reach a person. Each `agent_start` is a new
+conversation, so an undo from a later call finds the change through the journal's history of all
+conversations. `node scripts/mcp-run.ts` checks this end to end (`SMOKE_URL=...` for a deployment).
+
 ---
 
 ## Evals and evidence
@@ -315,6 +361,15 @@ now skips replayed lines, and a trial stops if a new message ends on the previou
 | [twin-crash](evidence/runs/20261204T092237Z-twin-crash) | as above | 10/10 |
 | [suite](evidence/runs/20261204T092237Z-suite) | 37 engine and policy tests, 10 eve evals (54 gates) | 3/3 |
 
+**Through eve connections and the MCP channel** (2026-12-08; hand-run scripts with gpt-5-mini, raw
+output saved; not part of `pnpm evidence` or `pnpm reverify`). Every trial is kept, failures included.
+
+| Run | What happened | Trials |
+|---|---|---|
+| Agent as an MCP server (`scripts/mcp-run.ts`) | an MCP client moves an appointment through `agent_start`, reads `rewind__history` directly, then undoes it from a second `agent_start` | local: [1](evidence/runs/20261208T-mcp-local-trial1) failed (server started without the free-tier model), [2](evidence/runs/20261208T-mcp-local-trial2) failed (the script read the wrong field), [3](evidence/runs/20261208T-mcp-local-trial3) passed; hosted: [1](evidence/runs/20261208T-mcp-hosted-trial1) passed |
+| GitHub through an OpenAPI connection (`scripts/connection-run.ts openapi`) | create an issue, rename and close it, "undo that", undo the create; GitHub checked after each step | local: [1](evidence/runs/20261208T-openapi-github-local-trial1) stopped (the script read GitHub's issue list before it showed the new issue), [2](evidence/runs/20261208T-openapi-github-local-trial2) passed; hosted: [1](evidence/runs/20261208T-openapi-github-hosted-trial1) passed after a false conflict question (fixed), [2](evidence/runs/20261208T-openapi-github-hosted-trial2) passed with none |
+| GitHub's MCP server through an MCP connection (`scripts/connection-run.ts mcp`) | the same steps through `github-mcp__issue_write` | local: [1](evidence/runs/20261208T-mcp-connection-github-local-trial1)–[3](evidence/runs/20261208T-mcp-connection-github-local-trial3) failed (a missing header, then an answer shape Rewind did not read), [4](evidence/runs/20261208T-mcp-connection-github-local-trial4) passed; hosted: [2](evidence/runs/20261208T-mcp-connection-github-hosted-trial2) passed (trial 1 passed but its output was not saved) |
+
 **Checking the checks.** A count claim that filters on a target fails if that target never appears in
 the log, so "0 writes to ENG-1" cannot be true because of a typo in the target. Adding that rule on
 2026-12-04 caught one such claim in an earlier simulator run (the simulator logs its own issue ids, not
@@ -347,8 +402,9 @@ runs. Small, deterministic sets: "no failures seen", not
   idempotency key.)
 - Undo of a created issue archives it; Linear keeps it in history.
 - The blast-radius limit (default 10 writes per turn) is a setting, not a measured safe value.
-- Tested end to end against real Linear (one demo team, one member, see above). Slack is not yet tested end
-  to end. Hosted Postgres (Neon), checked by hand outside saved runs: `pnpm demo` ran end to end through
+- Tested end to end against real Linear (one demo team, one member, see above). Slack was checked on the
+  deployed agent on 2026-12-05: a mention answered in its thread ([screenshot](evidence/runs/20261205T-slack-hosted));
+  approvals as Slack buttons only against a stand-in Slack server. Hosted Postgres (Neon), checked by hand outside saved runs: `pnpm demo` ran end to end through
   the WebSocket driver (2026-12-04), and the Vercel deployment's smoke test passed with the default
   `pg` driver (2026-12-05). Resend was checked by hand on 2026-12-04, outside a saved
   run: the adapter delivered to Resend's test inbox, and a second send with the same key returned the
@@ -364,6 +420,14 @@ runs. Small, deterministic sets: "no failures seen", not
   form than they were written (numeric as text, for example) read as drift.
 - Preview covers record changes only. Linear and email writes are refused while preview is on, not
   planned.
+- eve connections: Rewind trusts the description it is given. An OpenAPI operation is only as
+  undoable as its spec says (a `PATCH` whose `GET` returns other field names reads as drift). An MCP
+  tool marked `readOnlyHint` passes without a journal entry, so a server that marks a write as
+  read-only is not caught. Values are compared after a light normalization (an object compares as
+  its login, name, number or id; a list of plain values ignores order). Tested with GitHub only, on
+  one scratch repository; the policy journals before eve calls the tool, so a write the policy never
+  sees (a connection not listed in `rewindPolicy`) is not covered.
+- The MCP channel uses the demo login as Basic auth: fine for a demo, not a production identity.
 - Undo compares values, not authors: any later change, by a person or an automation, counts as someone
   else's edit, and undo asks before touching it.
 
