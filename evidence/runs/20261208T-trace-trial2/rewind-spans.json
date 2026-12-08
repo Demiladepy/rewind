@@ -1,0 +1,209 @@
+{
+  "total": 2242,
+  "rewind": [
+    {
+      "span": "rewind.journal intent",
+      "parent": "execute_tool rewind__linear_comment",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "246b531e-7222-4aec-84ac-380cd6b9c148",
+        "rewind.status": "intent",
+        "rewind.class": "compensable",
+        "rewind.tool": "rewind__linear_comment",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "comment",
+        "gen_ai.tool.call.id": "mock-tool-call-1-0-2-2",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal verified",
+      "parent": "execute_tool rewind__linear_comment",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "246b531e-7222-4aec-84ac-380cd6b9c148",
+        "rewind.status": "verified",
+        "rewind.class": "compensable",
+        "rewind.tool": "rewind__linear_comment",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "comment",
+        "gen_ai.tool.call.id": "mock-tool-call-1-0-2-2",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal intent",
+      "parent": "execute_tool rewind__linear_set_status",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "25c74e93-8734-4a13-9e38-155544f34a19",
+        "rewind.status": "intent",
+        "rewind.class": "reversible",
+        "rewind.tool": "rewind__linear_set_status",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "issue_fields",
+        "gen_ai.tool.call.id": "mock-tool-call-1-0-1-1",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal verified",
+      "parent": "execute_tool rewind__linear_set_status",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "25c74e93-8734-4a13-9e38-155544f34a19",
+        "rewind.status": "verified",
+        "rewind.class": "reversible",
+        "rewind.tool": "rewind__linear_set_status",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "issue_fields",
+        "gen_ai.tool.call.id": "mock-tool-call-1-0-1-1",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.undo rewound",
+      "parent": "step.execute",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "25c74e93-8734-4a13-9e38-155544f34a19",
+        "rewind.undo.mode": "safe",
+        "gen_ai.tool.call.id": "mock-tool-call-2-2-1-3",
+        "rewind.undo.result": "rewound",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal intent",
+      "parent": "rewind.undo rewound",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "d590685b-ec32-4212-91ae-0f9b4acd169e",
+        "rewind.status": "intent",
+        "rewind.class": "reversible",
+        "rewind.tool": "undo",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "issue_fields",
+        "gen_ai.tool.call.id": "mock-tool-call-2-2-1-3",
+        "rewind.undoes": "25c74e93-8734-4a13-9e38-155544f34a19",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal verified",
+      "parent": "rewind.undo rewound",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "d590685b-ec32-4212-91ae-0f9b4acd169e",
+        "rewind.status": "verified",
+        "rewind.class": "reversible",
+        "rewind.tool": "undo",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "issue_fields",
+        "gen_ai.tool.call.id": "mock-tool-call-2-2-1-3",
+        "rewind.undoes": "25c74e93-8734-4a13-9e38-155544f34a19",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal rewound",
+      "parent": "rewind.undo rewound",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "25c74e93-8734-4a13-9e38-155544f34a19",
+        "rewind.status": "rewound",
+        "rewind.class": "reversible",
+        "rewind.tool": "rewind__linear_set_status",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "issue_fields",
+        "gen_ai.tool.call.id": "mock-tool-call-1-0-1-1",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.undo rewound",
+      "parent": "step.execute",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "246b531e-7222-4aec-84ac-380cd6b9c148",
+        "rewind.undo.mode": "safe",
+        "gen_ai.tool.call.id": "mock-tool-call-2-2-1-3",
+        "rewind.undo.result": "rewound",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal intent",
+      "parent": "rewind.undo rewound",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "440c6598-8786-4c64-bf98-79358fb17890",
+        "rewind.status": "intent",
+        "rewind.class": "compensable",
+        "rewind.tool": "undo",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "comment",
+        "gen_ai.tool.call.id": "mock-tool-call-2-2-1-3",
+        "rewind.undoes": "246b531e-7222-4aec-84ac-380cd6b9c148",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal verified",
+      "parent": "rewind.undo rewound",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "440c6598-8786-4c64-bf98-79358fb17890",
+        "rewind.status": "verified",
+        "rewind.class": "compensable",
+        "rewind.tool": "undo",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "comment",
+        "gen_ai.tool.call.id": "mock-tool-call-2-2-1-3",
+        "rewind.undoes": "246b531e-7222-4aec-84ac-380cd6b9c148",
+        "operation.name": "eve-rewind"
+      }
+    },
+    {
+      "span": "rewind.journal rewound",
+      "parent": "rewind.undo rewound",
+      "sameTrace": true,
+      "attributes": {
+        "rewind.entry.id": "246b531e-7222-4aec-84ac-380cd6b9c148",
+        "rewind.status": "rewound",
+        "rewind.class": "compensable",
+        "rewind.tool": "rewind__linear_comment",
+        "rewind.target.system": "linear",
+        "rewind.target.kind": "comment",
+        "gen_ai.tool.call.id": "mock-tool-call-1-0-2-2",
+        "operation.name": "eve-rewind"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "says": "eve exported spans to the destination",
+      "pass": true
+    },
+    {
+      "says": "Rewind emitted spans",
+      "pass": true
+    },
+    {
+      "says": "every Rewind span has an eve span as its parent",
+      "pass": true
+    },
+    {
+      "says": "journal intent and verified spans sit under the tool's execute_tool span",
+      "pass": true
+    },
+    {
+      "says": "each undo is a span under the undo tool's span",
+      "pass": false
+    },
+    {
+      "says": "no span carries a before/after value or summary",
+      "pass": true
+    }
+  ]
+}

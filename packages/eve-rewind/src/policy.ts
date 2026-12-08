@@ -75,7 +75,13 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
     const known = ctx.callId ? verdicts.get(key) : undefined;
     if (known) return known;
     const { review, reviewState, recordReview } = await import("../extension/lib/review.ts");
-    const r = await review(reviewOpts!, reviewState(ctx.toolName, ctx.toolInput, cls, count, limit, reason), ctx.abortSignal);
+    const { traced } = await import("../extension/lib/trace.ts");
+    const r = await traced(
+      "rewind.review",
+      { "rewind.tool": ctx.toolName, "rewind.class": cls, "rewind.review.reason": reason, ...(ctx.callId ? { "gen_ai.tool.call.id": ctx.callId } : {}) },
+      () => review(reviewOpts!, reviewState(ctx.toolName, ctx.toolInput, cls, count, limit, reason), ctx.abortSignal),
+      (v) => ({ "rewind.review.verdict": v.verdict, ...(v.pClear !== null ? { "rewind.review.p_clear": v.pClear } : {}), "rewind.review.model": v.model }),
+    );
     if (ctx.callId) {
       verdicts.set(key, r);
       if (verdicts.size > MAX_TRACKED_TURNS * 10) verdicts.delete(verdicts.keys().next().value!);

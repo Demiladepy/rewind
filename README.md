@@ -201,6 +201,27 @@ Jev sees the tool name, its input (shortened), Rewind's class and what undo woul
 turn's write count. Each verdict is stored and shown on the timeline next to the change
 ("Jev: clear 92% (past the turn's limit)"). In the demo agent, `REWIND_REVIEW=jev` turns it on.
 
+**Traces: Vercel Agent Runs and OpenTelemetry** (`extension/lib/trace.ts`): every journal row
+and every undo is a span in the agent's own trace, so the Agent Runs view (eve's default
+OpenTelemetry destination on Vercel) or any other destination shows what Rewind did inside the
+tool call that did it:
+
+```
+execute_tool rewind__linear_set_status
+  ├── rewind.journal intent      (written before the Linear call)
+  └── rewind.journal verified    (after reading Linear back)
+rewind__undo workflow step
+  └── rewind.undo rewound
+        └── rewind.journal intent / verified / rewound
+```
+
+Spans carry ids, classes, statuses and the tool call id, never before/after values or summaries.
+Rewind uses the tracer eve registers; without one it emits nothing. `rewind__undo` is a workflow
+tool, which eve runs in a trace of its own: its spans carry the same `gen_ai.tool.call.id` as the
+turn's `execute_tool rewind__undo` span. Checked locally by `scripts/trace-run.ts` with a file
+destination ([trial 3](evidence/runs/20261208T-trace-trial3/README.md), 6 of 6; trials 1 and 2,
+which failed, are kept beside it).
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record
@@ -453,6 +474,9 @@ runs. Small, deterministic sets: "no failures seen", not
   its login, name, number or id; a list of plain values ignores order). Tested with GitHub only, on
   one scratch repository; the policy journals before eve calls the tool, so a write the policy never
   sees (a connection not listed in `rewindPolicy`) is not covered.
+- Traces were checked locally, with a file destination and the scripted model; the Agent Runs view
+  on the deployed agent has not been checked. Undo spans sit in the undo workflow's own trace,
+  joined to the turn by the tool call id, not nested under the turn's span.
 - The MCP channel uses the demo login as Basic auth: fine for a demo, not a production identity.
 - Undo compares values, not authors: any later change, by a person or an automation, counts as someone
   else's edit, and undo asks before touching it.

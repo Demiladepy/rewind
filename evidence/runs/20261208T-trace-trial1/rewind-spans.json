@@ -1,0 +1,30 @@
+{
+  "total": 2186,
+  "rewind": [],
+  "checks": [
+    {
+      "says": "eve exported spans to the destination",
+      "pass": true
+    },
+    {
+      "says": "Rewind emitted spans",
+      "pass": false
+    },
+    {
+      "says": "every Rewind span has an eve span as its parent",
+      "pass": false
+    },
+    {
+      "says": "journal intent and verified spans sit under the tool's execute_tool span",
+      "pass": false
+    },
+    {
+      "says": "each undo is a span under the undo tool's span",
+      "pass": false
+    },
+    {
+      "says": "no span carries a before/after value or summary",
+      "pass": true
+    }
+  ]
+}

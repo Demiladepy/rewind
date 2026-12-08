@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ReversibilityClass } from "./classify.ts";
 import type { CallRef, Db, EntryStatus, JournalEntry, TargetKind } from "./types.ts";
+import { entryAttrs, traceEvent } from "./trace.ts";
 
 const COLUMNS = `id, seq, created_at, updated_at, session_id, turn_id, call_id, idempotency_key, actor, tool,
   class, target_system, target_kind, target_id, target_label, fields, before, intended_after,
@@ -80,7 +81,11 @@ export async function insertEntry(db: Db, e: NewEntry): Promise<{ entry: Journal
       e.owner, e.summary, e.note ?? null,
     ],
   );
-  if (res.rows[0]) return { entry: toEntry(res.rows[0]), existed: false };
+  if (res.rows[0]) {
+    const entry = toEntry(res.rows[0]);
+    await traceEvent(`rewind.journal ${entry.status}`, entryAttrs(entry));
+    return { entry, existed: false };
+  }
   const existing = await byKey(db, e.idempotencyKey);
   if (!existing) throw new Error(`Journal insert for ${e.idempotencyKey} neither inserted nor found`);
   return { entry: existing, existed: true };
@@ -125,7 +130,10 @@ export async function updateEntry(
     where += ` and status = any($${params.length}::text[])`;
   }
   const res = await db.query<Row>(`update rewind_journal set ${sets.join(", ")} where ${where} returning ${COLUMNS}`, params);
-  return res.rows[0] ? toEntry(res.rows[0]) : null;
+  if (!res.rows[0]) return null;
+  const entry = toEntry(res.rows[0]);
+  if (u.status !== undefined) await traceEvent(`rewind.journal ${entry.status}`, entryAttrs(entry));
+  return entry;
 }
 
 export async function byId(db: Db, id: string): Promise<JournalEntry | null> {

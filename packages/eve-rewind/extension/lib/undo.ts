@@ -15,6 +15,7 @@ import { byId, insertEntry, updateEntry } from "./journal.ts";
 import { resolve } from "./recover.ts";
 import { planRecordUndo } from "./records.ts";
 import type { CallRef, Deps, IssueFields, JournalEntry } from "./types.ts";
+import { traced } from "./trace.ts";
 
 export type UndoMode = "safe" | "overwrite";
 
@@ -108,7 +109,16 @@ async function restore(
 }
 
 /** Undo one entry. `mode: "overwrite"` is only used after a person chose to overwrite a conflict. */
-export async function undoEntry(deps: Deps, call: CallRef, entryId: string, mode: UndoMode = "safe"): Promise<UndoOutcome> {
+export function undoEntry(deps: Deps, call: CallRef, entryId: string, mode: UndoMode = "safe"): Promise<UndoOutcome> {
+  return traced(
+    "rewind.undo",
+    { "rewind.entry.id": entryId, "rewind.undo.mode": mode, "gen_ai.tool.call.id": call.callId },
+    () => undoOne(deps, call, entryId, mode),
+    (o) => ({ "rewind.undo.result": o.result }),
+  );
+}
+
+async function undoOne(deps: Deps, call: CallRef, entryId: string, mode: UndoMode): Promise<UndoOutcome> {
   let e = await byId(deps.db, entryId);
   if (!e) return { entryId, target: "?", result: "failed", summary: "", detail: "No such journal entry." };
   if (e.rewindOf) return out(e, "not_undoable", e.summary, { detail: "This entry is itself an undo." });
