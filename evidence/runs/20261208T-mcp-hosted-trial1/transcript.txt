@@ -1,0 +1,73 @@
+MCP endpoint: <hosted>/eve/v1/mcp
+PASS  without the login the endpoint refuses (401)
+server: sprint-ops 1.7.0, protocol 2025-11-25
+tools: agent_start, agent_get, agent_update, agent_cancel, rewind__history, rewind__linear_comment, rewind__linear_create_issue, rewind__linear_get_issue, rewind__linear_search_issues, rewind__linear_set_assignee, rewind__linear_set_labels, rewind__linear_set_priority, rewind__linear_set_status, rewind__linear_workspace, rewind__preview_discard, rewind__preview_start, rewind__send_email
+PASS  eve's agent_* tools are published
+PASS  Rewind's history tool is published for direct calls
+PASS  undo stays behind agent_start (a workflow tool; it may ask a person)
+
+── move the dentist (agent_start): completed
+   result: Done — I moved your Dentist appointment.
+           
+           What changed:
+           - Event "Dentist" (id ev-dentist): start 2026-12-08 15:00+01:00 → 2026-12-10 15:00+01:00; end 2026-12-08 16:00+01:00 → 2026-12-10 16:00+01:00.
+           
+           This change is reversible. Attendees are not notified by Rewind's change. Say "undo" to reverse it.
+PASS  the invocation completes
+PASS  rewind__history answers a direct call
+   history: verified "Dentist" (2026-12-08 15:00) start: 2026-12-08T15:00:00+01:00 → 2026-12-10T15:00:00+01:00; end: 2026-12-08T16:00:00+01:00 → 2026-12-10T16:00:00+01:00 | verified undo: docs/setup.md content: # Setup
+
+1. Install Node 22.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... → # Setup
+
+1. Install Node 24.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... | rewound docs/setup.md content: # Setup
+
+1. Install Node 24.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... → # Setup
+
+1. Install Node 22.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... | not_applied docs/setup.md content: # Setup
+
+1. Install Node 24.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... → # Setup
+
+1. Install Node 22.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... | not_applied docs/setup.md content: # Setup
+
+1. Install Node 24.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... → # Setup
+
+1. Install Node 22.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... | not_applied docs/setup.md content: # Setup
+
+1. Install Node 24.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... → # Setup
+
+1. Install Node 22.
+2. Run `pnpm install`.
+3. Copy `.env.example` to... | verified undo: RWD-2 priority: Low → High | rewound RWD-2 priority: High → Low | verified ENG-12 status: Todo → Done | verified email to lead@example.com: "Sprint summary"
+PASS  the dentist move is journalled as verified
+
+── undo (second agent_start): completed
+   result: Done — I undid the calendar move.
+           
+           What I changed
+           - "Dentist" — start: 2026-12-10T15:00+01:00 → 2026-12-08T15:00+01:00; end: 2026-12-10T16:00+01:00 → 2026-12-08T16:00+01:00 (appointment restored to Dec 8, 15:00–16:00).
+           
+           Status: rewound (the change was reversed). Note: attendees are not notified by Rewind's changes or this undo.
+           
+           If you want to revert my undo, say "undo".
+PASS  the undo invocation completes
+PASS  the journal marks the move rewound (rewound)
+
+all passed
