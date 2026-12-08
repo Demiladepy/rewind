@@ -160,7 +160,7 @@ class Run {
       reply: t.reply,
       results,
       questions: t.questions,
-      calls: t.calls.map((c) => ({ name: c.name, input: c.input, outcome: c.outcome })),
+      calls: t.calls.map((c) => ({ name: c.name, input: c.input, outcome: c.outcome, output: c.output })),
       models: [...new Set(t.facts.filter((f) => f.type === "model.started").map((f) => String(f.data?.modelId)))],
       closedReason: t.closedReason,
     });
@@ -754,6 +754,7 @@ async function modelCrash() {
         run.record(`${p}-agent`, ask, t);
         died = await Promise.race([a.exited.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 30_000))]);
         await run.state(`${p}-after-crash.json`);
+        if (side === "rewind") await run.journal(`${p}-journal-at-crash.json`);
       } finally {
         a.stop();
         await a.exited;
@@ -769,6 +770,7 @@ async function modelCrash() {
         const t = seen(await c.wait(900_000));
         run.record(`${p}-recovery`, { restart: "eve start, same workflow data" }, t);
         const final = await run.state(`${p}-after.json`);
+        if (side === "rewind") await run.journal(`${p}-journal-after.json`);
         const crash = JSON.parse(readFileSync(`${run.dir}/${p}-after-crash.json`, "utf8")) as Snap;
         const count = (s: Snap) => (s.live.comments as { issue: string }[]).filter((x) => x.issue === I(CRASH_ISSUE)).length;
         const tool = side === "rewind" ? "rewind__linear_comment" : "comment";

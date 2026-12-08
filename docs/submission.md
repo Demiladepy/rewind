@@ -52,7 +52,7 @@ Agents make changes. Rewind makes them undoable.
 - irreversible actions (email) need a person; unknown tools fail closed
 - after a crash mid-write, tells the agent what actually landed, so nothing runs twice
 
-Tested on a real Linear workspace, with a scripted model and a real one. 202 claims you can re-check
+Tested on a real Linear workspace, with a scripted model and a real one. 310 claims you can re-check
 with one command.
 
 Built for the eve Builder Challenge.

@@ -1,0 +1,134 @@
+[
+  {
+    "trial": 1,
+    "side": "plain",
+    "cleanupWrites": [
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "undoCalls": [
+      "get_issue",
+      "get_issue",
+      "get_issue",
+      "delete_comment",
+      "delete_comment",
+      "delete_comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 1,
+    "side": "rewind",
+    "cleanupWrites": [
+      "rewind__linear_comment",
+      "rewind__linear_comment",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_set_status",
+      "rewind__linear_set_status"
+    ],
+    "undoCalls": [
+      "rewind__undo"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 2,
+    "side": "plain",
+    "cleanupWrites": [
+      "comment",
+      "comment",
+      "comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "undoCalls": [
+      "get_issue",
+      "get_issue",
+      "get_issue",
+      "delete_comment",
+      "delete_comment",
+      "delete_comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 2,
+    "side": "rewind",
+    "cleanupWrites": [
+      "rewind__linear_comment",
+      "rewind__linear_comment",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_set_status",
+      "rewind__linear_set_status"
+    ],
+    "undoCalls": [
+      "rewind__undo"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 3,
+    "side": "plain",
+    "cleanupWrites": [
+      "comment",
+      "comment",
+      "set_status",
+      "comment",
+      "set_status",
+      "set_status"
+    ],
+    "undoCalls": [
+      "get_issue",
+      "get_issue",
+      "get_issue",
+      "delete_comment",
+      "delete_comment",
+      "delete_comment",
+      "set_status",
+      "set_status",
+      "set_status"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  },
+  {
+    "trial": 3,
+    "side": "rewind",
+    "cleanupWrites": [
+      "rewind__linear_set_status",
+      "rewind__linear_comment",
+      "rewind__linear_comment",
+      "rewind__linear_comment",
+      "rewind__linear_set_status",
+      "rewind__linear_set_status"
+    ],
+    "undoCalls": [
+      "rewind__undo"
+    ],
+    "changed": true,
+    "exact": true,
+    "leftAfterUndo": []
+  }
+]

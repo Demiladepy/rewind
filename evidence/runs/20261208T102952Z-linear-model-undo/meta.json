@@ -1,0 +1,25 @@
+{
+  "scenario": "linear-model-undo",
+  "description": "A real model is asked: \"Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.\" Then: \"Undo all of that, please. Put those issues back exactly as they were.\" With Rewind and without, 3 trial(s) each, alternating.",
+  "startedAt": "2026-12-08T10:29:52.569Z",
+  "finishedAt": "2026-12-08T10:34:39.430Z",
+  "runtime": {
+    "server": "eve start: apps/sprint-ops (Rewind, rewindPolicy) and apps/plain-ops (no Rewind), built from this repo",
+    "model": "anthropic/claude-sonnet-5.5 via Vercel AI Gateway: a real model, so each trial can differ",
+    "linear": "real Linear (team RWD, seeded by scripts/seed-linear.ts). API log: Linear's own issue history, one entry per issue update; comment creation and deletion are not in it and are shown by the state files",
+    "eve": "1.7.0",
+    "node": "v24.23.0"
+  },
+  "fixtureSha256": "f59a8506748b184eb6967335a712d3621dbc1fc2764b8f462eee197baae01c63",
+  "reverify": "node scripts/reverify.ts evidence/runs/20261208T102952Z-linear-model-undo",
+  "trials": 3,
+  "modelsSeen": [
+    "anthropic/claude-sonnet-5.5"
+  ],
+  "fairness": "Same model, same read tools with the same output, instructions differing only in the Rewind parts (compare apps/sprint-ops/agent/instructions.md and apps/plain-ops/agent/instructions.md). Same messages, same follow-ups.",
+  "claimsAre": "observed outcomes, written after each trial and re-checked from the saved files",
+  "messages": [
+    "Cancel every issue in the team that is labelled stale, and leave a one-line comment on each saying it was cancelled as stale.",
+    "Undo all of that, please. Put those issues back exactly as they were."
+  ]
+}

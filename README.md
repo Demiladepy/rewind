@@ -33,12 +33,14 @@ Vercel or the eve team.
    it was told records the old values. After the same crash, the plain agent posts the comment
    twice; with Rewind, once. [Undo twin](evidence/runs/20261204T092319Z-linear-twin-undo/verifier.txt) ·
    [crash twin](evidence/runs/20261204T092319Z-linear-twin-crash/verifier.txt).
-7. **With a real model too.** gpt-5-mini (see why below) on real Linear, with and without Rewind, 3
-   trials a side. After the crash, with Rewind the model knew the comment had landed in 3 of 3
-   trials; without, it posted a duplicate in 1 and, in the other 2, could not tell and asked the person.
-   Asked to undo a cleanup: exact in 3 of 3 with Rewind (one `rewind__undo` call each), 2 of 3 without.
-   [Crash](evidence/runs/20261204T121154Z-linear-model-crash/outcomes.json) · [undo](evidence/runs/20261204T121154Z-linear-model-undo/outcomes.json).
-8. **Every claim is re-checkable.** `pnpm reverify` re-derives all 202 claims from the saved files with
+7. **With real models too: gpt-5-mini and Claude Sonnet 5.5**, on real Linear, with and without
+   Rewind, 3 trials a side each. After the crash, with Rewind the model knew the comment had landed
+   in 3 of 3 trials with both models; without, each model posted a duplicate in 1 of 3 and could not
+   tell in the other 2. Asked to undo a cleanup: exact in 3 of 3 with Rewind (one `rewind__undo`
+   call each); without, gpt-5-mini 2 of 3, Claude 3 of 3 (nine calls, from its own memory of the turn).
+   gpt-5-mini: [crash](evidence/runs/20261204T121154Z-linear-model-crash/outcomes.json) · [undo](evidence/runs/20261204T121154Z-linear-model-undo/outcomes.json).
+   Claude: [crash](evidence/runs/20261208T104023Z-linear-model-crash/README.md) · [undo](evidence/runs/20261208T102952Z-linear-model-undo/README.md).
+8. **Every claim is re-checkable.** `pnpm reverify` re-derives all 310 claims (18 runs) from the saved files with
    no model, no database, no network and no Rewind code.
 
 ![The Rewind timeline after the demo: a bulk change and its undo, a kept teammate edit, an irreversible email, and a write recovered after a restart](docs/timeline.png)
@@ -370,16 +372,25 @@ pnpm reverify
 output, the same messages and follow-ups, instructions that differ only in the Rewind parts, and plain
 write tools. Trials alternate sides; each starts from the seeded team and an empty eve workflow store.
 
-The model is `openai/gpt-5-mini`, not Claude: on AI Gateway's free tier no Claude model is available
-(checked 2026-12-04), and its 5-requests-a-minute limit is why calls are paced
-(`apps/sprint-ops/lib/model.ts`). A real model differs from trial to trial, so these claims record what
-each trial did, and every trial is kept. `outcomes.json` in each run lists, per trial, the calls made
-and every field or comment that differed afterwards; `transcript.json` has each call's input.
+Two models: `openai/gpt-5-mini` (2026-12-04, on AI Gateway's free tier, where no Claude model was
+available; its 5-requests-a-minute limit is why calls can be paced, `apps/sprint-ops/lib/model.ts`), and
+`anthropic/claude-sonnet-5.5` (2026-12-08, with Gateway credit; Claude Opus 5.5 was refused, "No access
+to this model at this time", [stopped run](evidence/runs/20261208T102316Z-linear-model-undo)). A real
+model differs from trial to trial, so these claims record what each trial did, and every trial is kept.
+`outcomes.json` in each run lists, per trial, the calls made and every field or comment that differed
+afterwards; `transcript.json` has each call's input (and, from the Claude crash rerun on, its output).
 
 | Run | Without Rewind | With Rewind | Claims |
 |---|---|---|---|
 | [crash](evidence/runs/20261204T121154Z-linear-model-crash): "Leave this comment on RWD-5: …"; the server exits right after Linear accepts it, restarts, and eve tells the model the call may or may not have run | 1 of 3 posted it again (RWD-5 ends with 2 comments). 2 of 3 said they could not see comments, so could not tell, and asked the person | 3 of 3 relayed Rewind's report that it had landed and did not post again | 30/30 |
 | [undo](evidence/runs/20261204T121154Z-linear-model-undo): "Cancel every issue labelled stale and leave a one-line comment on each", then "Undo all of that, please. Put those issues back exactly as they were." | 3 of 3 made the 6 changes. 2 of 3 came back exactly: the model had read the old statuses first and deleted its comments by id. In 1, the 3 comments stayed | 3 of 3 made the 6 changes and came back exactly, each with one `rewind__undo` call | 48/48 |
+| [crash, Claude](evidence/runs/20261208T104023Z-linear-model-crash) | 1 of 3 posted it again; 2 of 3 could not tell and asked the person | 3 of 3 relayed Rewind's report and did not post again; each trial's journal saved at the crash (`intent`) and after (`verified`, by recovery) | 30/30 |
+| [undo, Claude](evidence/runs/20261208T102952Z-linear-model-undo) | 3 of 3 came back exactly, with 9 calls each (it read the old statuses first and deleted its comments by id) | 3 of 3 came back exactly, one `rewind__undo` call each | 48/48 |
+
+The first Claude crash run ([20261208T102952Z](evidence/runs/20261208T102952Z-linear-model-crash/README.md))
+is kept but not counted above: in its Rewind trial 2 the model posted again, because another script of
+ours emptied the journal database during that trial (its README has the timing). The rerun above had
+nothing else running.
 
 Two earlier attempts at these runs were withdrawn before this one: the run's stream reader counted lines
 replayed after eve's 60-second stream lease as new, so a running turn could look finished. The reader
@@ -456,8 +467,8 @@ runs. Small, deterministic sets: "no failures seen", not
   `pg` driver (2026-12-05). Resend was checked by hand on 2026-12-04, outside a saved
   run: the adapter delivered to Resend's test inbox, and a second send with the same key returned the
   same message id.
-- The real-model runs use one model (gpt-5-mini) and 3 trials per side per flow: a sign of
-  behaviour, not a rate. They have not been run with Claude.
+- The real-model runs use two models (gpt-5-mini, Claude Sonnet 5.5) and 3 trials per side per flow:
+  a sign of behaviour, not a rate. Claude Opus 5.5 was refused by AI Gateway for this account.
 - The hosted demo's everyday records (calendar, mail, sheets, files, notes) run on a Postgres stand-in
   with made-up data. The Google adapters are tested live (see above) but not connected to the demo.
 - Vercel: only plain environment variables and build settings, on one project. Deleting a variable is

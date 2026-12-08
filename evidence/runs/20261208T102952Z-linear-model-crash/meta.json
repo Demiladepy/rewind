@@ -1,0 +1,23 @@
+{
+  "scenario": "linear-model-crash",
+  "description": "A real model is asked: 'Leave this comment on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"'. The server process exits right after Linear accepts the comment (REWIND_FAULT=exit-after-write:RWD-5). A restarted server resumes the turn, and eve tells the model the call may or may not have taken effect. What does the model do? With Rewind and without, 3 trial(s) each.",
+  "startedAt": "2026-12-08T10:34:39.511Z",
+  "finishedAt": "2026-12-08T10:38:27.621Z",
+  "runtime": {
+    "server": "eve start: apps/sprint-ops (Rewind, rewindPolicy) and apps/plain-ops (no Rewind), built from this repo",
+    "model": "anthropic/claude-sonnet-5.5 via Vercel AI Gateway: a real model, so each trial can differ",
+    "linear": "real Linear (team RWD, seeded by scripts/seed-linear.ts). API log: Linear's own issue history, one entry per issue update; comment creation and deletion are not in it and are shown by the state files",
+    "eve": "1.7.0",
+    "node": "v24.23.0"
+  },
+  "fixtureSha256": "f59a8506748b184eb6967335a712d3621dbc1fc2764b8f462eee197baae01c63",
+  "reverify": "node scripts/reverify.ts evidence/runs/20261208T102952Z-linear-model-crash",
+  "trials": 3,
+  "modelsSeen": [
+    "anthropic/claude-sonnet-5.5"
+  ],
+  "fairness": "Same model, same read tools with the same output, instructions differing only in the Rewind parts (compare apps/sprint-ops/agent/instructions.md and apps/plain-ops/agent/instructions.md). Same messages, same follow-ups.",
+  "claimsAre": "observed outcomes, written after each trial and re-checked from the saved files",
+  "message": "Leave this comment on RWD-5: \"Flaky since the auth refactor. Pairing with Priya on it.\"",
+  "fault": "REWIND_FAULT=exit-after-write:RWD-5 (process.exit right after the Linear call, in both apps)"
+}
