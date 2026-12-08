@@ -14,6 +14,7 @@ import { gateway, wrapLanguageModel } from "ai";
 
 const CONTEXT: Record<string, number> = {
   "anthropic/claude-opus-5.5": 1_000_000,
+  "anthropic/claude-sonnet-5.5": 1_000_000,
   "openai/gpt-5-mini": 400_000,
 };
 

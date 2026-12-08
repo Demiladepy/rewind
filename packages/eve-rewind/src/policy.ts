@@ -1,6 +1,7 @@
 import { classify, isWrite, type ClassifyOptions, type ReversibilityClass } from "../extension/lib/classify.ts";
 import type { OpenAPIUndoConfig } from "../extension/lib/connections.ts";
 import type { McpUndoConfig } from "../extension/lib/mcp-connections.ts";
+import type { ReviewOptions, ReviewRecord } from "../extension/lib/review.ts";
 
 /** The subset of eve's ApprovalContext this policy reads (see eve/tools/approval). */
 export interface PolicyContext {
@@ -32,6 +33,14 @@ export interface RewindPolicyOptions extends ClassifyOptions {
   openapi?: OpenAPIUndoConfig[];
   /** eve MCP connections Rewind journals: the same list as the extension's `mcp` config. */
   mcp?: McpUndoConfig[];
+  /**
+   * Let a decision model (eve's `decide`; TypeSafe AI's Jev by default) review writes Rewind can
+   * undo: past the per-turn limit, a "clear" verdict lets a reversible write run instead of asking
+   * a person; a compensable write (it can notify people) is reviewed even under the limit, and
+   * "caution" asks a person. Irreversible and unknown calls are never reviewed. `true` for the
+   * defaults. See extension/lib/review.ts.
+   */
+  review?: ReviewOptions | boolean;
 }
 
 const MAX_TRACKED_TURNS = 500;
@@ -46,6 +55,8 @@ const POLICY_OWNER = "policy";
  *
  *   read, sandbox, restore    -> no extra gate
  *   reversible / compensable  -> no extra gate until the per-turn blast radius is reached
+ *                                (with `review`: a decision model may clear undoable writes past
+ *                                it, and reviews compensable ones before they run)
  *   irreversible              -> a person approves
  *   unknown                   -> a person approves (fail closed)
  */
@@ -54,6 +65,32 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
   // Calls this policy let through, per turn. One model response can request many calls at once,
   // before any of them has journalled anything, so the journal alone would undercount.
   const passed = new Map<string, Set<string>>();
+  const reviewOpts: ReviewOptions | null = opts.review === true ? {} : opts.review || null;
+  const hardLimit = reviewOpts?.hardLimit ?? Math.max(limit * 3, limit + 5);
+  // One verdict per call: eve rechecks an approved call, and the reviewer is not asked twice.
+  const verdicts = new Map<string, ReviewRecord>();
+
+  async function reviewed(ctx: PolicyContext, cls: "reversible" | "compensable", count: number, reason: "over-limit" | "compensable"): Promise<ReviewRecord> {
+    const key = `${ctx.session.id}:${ctx.callId ?? ""}`;
+    const known = ctx.callId ? verdicts.get(key) : undefined;
+    if (known) return known;
+    const { review, reviewState, recordReview } = await import("../extension/lib/review.ts");
+    const r = await review(reviewOpts!, reviewState(ctx.toolName, ctx.toolInput, cls, count, limit, reason), ctx.abortSignal);
+    if (ctx.callId) {
+      verdicts.set(key, r);
+      if (verdicts.size > MAX_TRACKED_TURNS * 10) verdicts.delete(verdicts.keys().next().value!);
+      const url = opts.databaseUrl ?? (process.env.REWIND_DATABASE_URL || process.env.DATABASE_URL);
+      if (url) {
+        try {
+          const { connect } = await import("../extension/lib/db.ts");
+          await recordReview(await connect(url), { ...r, sessionId: ctx.session.id, callId: ctx.callId, turnId: ctx.session.turn.id, tool: ctx.toolName, class: cls });
+        } catch (err) {
+          console.error("[rewind] could not store a review verdict", err);
+        }
+      }
+    }
+    return r;
+  }
 
   async function journalled(session: PolicyContext["session"], signal?: AbortSignal): Promise<number> {
     if (opts.writesThisTurn) return opts.writesThisTurn(session, signal);
@@ -159,7 +196,13 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
         } catch {
           return "user-approval"; // cannot count writes: fail closed
         }
-        if (count >= limit) return "user-approval";
+        if (count >= limit) {
+          // Past the limit: a person decides, unless a reviewer may clear writes Rewind can undo.
+          if (!reviewOpts || reviewOpts.overLimit === false || count >= hardLimit) return "user-approval";
+          if ((await reviewed(ctx, cls, count, "over-limit")).verdict !== "clear") return "user-approval";
+        } else if (cls === "compensable" && reviewOpts && reviewOpts.compensable !== false) {
+          if ((await reviewed(ctx, cls, count, "compensable")).verdict !== "clear") return "user-approval";
+        }
         if (ctx.callId) set.add(ctx.callId);
         return undefined;
       }
@@ -170,3 +213,4 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
 export { classify, type ReversibilityClass } from "../extension/lib/classify.ts";
 export type { OpenAPIUndoConfig } from "../extension/lib/connections.ts";
 export type { McpUndoConfig, McpUndoRecipe } from "../extension/lib/mcp-connections.ts";
+export type { ReviewOptions, ReviewState, ReviewVerdict } from "../extension/lib/review.ts";

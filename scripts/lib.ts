@@ -72,7 +72,21 @@ function startServer(app: string, env: Record<string, string>, args: string[], r
     child.stderr!.on("data", onData);
     child.on("exit", (code) => reject(new Error(`eve dev exited (${code}) before ready:\n${log}`)));
   });
-  const exited = new Promise<number | null>((resolve) => child.on("exit", (code) => resolve(code)));
+  // Resolves once eve's whole process group is gone (up to 10 s), not just npx: a worker that
+  // outlives it can still hold a port the next server wants.
+  const exited = new Promise<number | null>((resolve) =>
+    child.on("exit", async (code) => {
+      for (let i = 0; i < 100; i++) {
+        try {
+          process.kill(-child.pid!, 0);
+        } catch {
+          break; // no process left in the group
+        }
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      resolve(code);
+    }),
+  );
   const stop = () => {
     try {
       process.kill(-child.pid!, "SIGTERM");

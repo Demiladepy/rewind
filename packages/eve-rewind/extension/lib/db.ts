@@ -58,6 +58,24 @@ create table if not exists rewind_calls (
 );
 `;
 
+// Reviewer verdicts (review.ts), written by the approval policy.
+export const SCHEMA_REVIEWS = `
+create table if not exists rewind_reviews (
+  session_id  text not null,
+  call_id     text not null,
+  turn_id     text,
+  created_at  timestamptz not null default now(),
+  tool        text not null,
+  class       text not null,
+  reason      text not null,
+  verdict     text not null,
+  p_clear     double precision,
+  model       text not null,
+  error       text,
+  primary key (session_id, call_id)
+);
+`;
+
 const pools = new Map<string, Promise<Db>>();
 const migrated = new Map<string, Promise<void>>();
 
@@ -145,7 +163,7 @@ export function migrate(db: Db, key = "default", extra = ""): Promise<void> {
       // The transaction-scoped lock serialises concurrent first runs across processes.
       await db.transaction(async (tx) => {
         await tx.query("select pg_advisory_xact_lock(727001)");
-        await tx.query(SCHEMA + extra);
+        await tx.query(SCHEMA + SCHEMA_REVIEWS + extra);
       });
     })();
     m.catch(() => migrated.delete(key));

@@ -50,6 +50,8 @@ export const TIMELINE_HTML = `<!doctype html>
   li.row.undo { grid-template-columns: 76px 78px minmax(0, 1fr) auto; background: linear-gradient(90deg, var(--accent-bg), transparent 70%); }
   .time { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .target { font-family: var(--mono); font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .review { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-right: 6px; }
+  .review.caution { color: var(--fg); border-color: var(--warn-line); }
   .recovered { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--fg); border: 1px dashed var(--warn-line); border-radius: 4px; padding: 0 6px; margin-right: 6px; }
   .what { min-width: 0; }
   .summary { overflow-wrap: anywhere; }
@@ -199,8 +201,17 @@ export const TIMELINE_HTML = `<!doctype html>
       if (e.note) notes.push(e.note);
       if (of) notes.push("Reverses the change at " + time(of.at) + ".");
       const recovered = e.recovered === "recovery" || e.recovered === "retry";
-      if (notes.length || recovered) {
+      const rv = e.review;
+      if (notes.length || recovered || rv) {
         const note = el("div", "note", notes.join(" "));
+        if (rv) {
+          const who = rv.model === "typesafe-ai/jev" ? "Jev" : rv.model;
+          const p = typeof rv.pClear === "number" ? " " + Math.round(rv.pClear * 100) + "%" : "";
+          const why = rv.reason === "over-limit" ? "past the turn's limit" : "may notify people";
+          const tag = el("span", "review " + rv.verdict, rv.verdict === "clear" ? who + ": clear" + p + " (" + why + ")" : who + ": caution, a person was asked (" + why + ")");
+          if (rv.error) tag.title = rv.error;
+          note.prepend(tag);
+        }
         if (recovered) note.prepend(el("span", "recovered", "recovered after a restart"));
         what.append(note);
       }

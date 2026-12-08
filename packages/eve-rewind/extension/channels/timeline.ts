@@ -9,6 +9,7 @@ import { timingSafeEqual } from "node:crypto";
 import { defineChannel, GET } from "eve/channels";
 import { entryView } from "../lib/describe.ts";
 import { list, listCalls } from "../lib/journal.ts";
+import { listReviews } from "../lib/review.ts";
 import { config, deps } from "../lib/runtime.ts";
 import { TIMELINE_HTML } from "../lib/timeline-page.ts";
 
@@ -62,16 +63,26 @@ export default defineChannel({
       const url = new URL(request.url);
       const sessionId = url.searchParams.get("session") ?? undefined;
       const d = await deps();
-      const [entries, calls] = await Promise.all([
+      const [entries, calls, reviews] = await Promise.all([
         list(d.db, { sessionId, limit: 300 }),
         listCalls(d.db, { sessionId, limit: 300 }),
+        listReviews(d.db, { sessionId, limit: 300 }),
       ]);
+      const reviewOf = new Map(reviews.map((r) => [`${r.sessionId}:${r.callId}`, r]));
       const external = calls.filter((c) => c.class === "unknown");
       return Response.json(
         {
           source: d.linear.kind,
           generatedAt: new Date().toISOString(),
-          entries: entries.map((e) => ({ ...entryView(e), fields: e.fields, kind: e.targetKind })),
+          entries: entries.map((e) => {
+            const r = reviewOf.get(`${e.sessionId}:${e.callId}`);
+            return {
+              ...entryView(e),
+              fields: e.fields,
+              kind: e.targetKind,
+              ...(r ? { review: { verdict: r.verdict, pClear: r.pClear, model: r.model, reason: r.reason, error: r.error ?? null } } : {}),
+            };
+          }),
           external,
         },
         { headers: { "cache-control": "no-store" } },

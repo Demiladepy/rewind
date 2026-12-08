@@ -185,6 +185,22 @@ hosted MCP server limited to its issue tools (`lib/github-mcp.ts`). `scripts/con
 drives the deployed agent through each: create an issue, rename and close it, "undo that", then undo
 the create, checking GitHub after each step. See [Evals and evidence](#evals-and-evidence) for the runs.
 
+**Risk review with Jev** (`extension/lib/review.ts`): with `rewindPolicy({ review: true })`, a
+decision model reviews the writes Rewind can undo, through eve's `decide` (by default TypeSafe AI's
+Jev on Vercel AI Gateway). The fixed classes still bound what it may do:
+
+- irreversible and unknown calls are never sent to it: a person approves;
+- past the per-turn limit, a reversible write that Jev calls "clear" runs instead of asking a
+  person, because Rewind can put it back exactly; "caution" asks a person;
+- a compensable write (a comment, a new issue: people may be notified) is reviewed even under the
+  limit, and "caution" asks a person first;
+- past a hard limit (by default 3× the limit, at least the limit + 5), a person approves whatever Jev says. An error or a slow answer
+  (10 s) counts as caution.
+
+Jev sees the tool name, its input (shortened), Rewind's class and what undo would do, and the
+turn's write count. Each verdict is stored and shown on the timeline next to the change
+("Jev: clear 92% (past the turn's limit)"). In the demo agent, `REWIND_REVIEW=jev` turns it on.
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record
@@ -369,6 +385,16 @@ output saved; not part of `pnpm evidence` or `pnpm reverify`). Every trial is ke
 | Agent as an MCP server (`scripts/mcp-run.ts`) | an MCP client moves an appointment through `agent_start`, reads `rewind__history` directly, then undoes it from a second `agent_start` | local: [1](evidence/runs/20261208T-mcp-local-trial1) failed (server started without the free-tier model), [2](evidence/runs/20261208T-mcp-local-trial2) failed (the script read the wrong field), [3](evidence/runs/20261208T-mcp-local-trial3) passed; hosted: [1](evidence/runs/20261208T-mcp-hosted-trial1) passed |
 | GitHub through an OpenAPI connection (`scripts/connection-run.ts openapi`) | create an issue, rename and close it, "undo that", undo the create; GitHub checked after each step | local: [1](evidence/runs/20261208T-openapi-github-local-trial1) stopped (the script read GitHub's issue list before it showed the new issue), [2](evidence/runs/20261208T-openapi-github-local-trial2) passed; hosted: [1](evidence/runs/20261208T-openapi-github-hosted-trial1) passed after a false conflict question (fixed), [2](evidence/runs/20261208T-openapi-github-hosted-trial2) passed with none |
 | GitHub's MCP server through an MCP connection (`scripts/connection-run.ts mcp`) | the same steps through `github-mcp__issue_write` | local: [1](evidence/runs/20261208T-mcp-connection-github-local-trial1)–[3](evidence/runs/20261208T-mcp-connection-github-local-trial3) failed (a missing header, then an answer shape Rewind did not read), [4](evidence/runs/20261208T-mcp-connection-github-local-trial4) passed; hosted: [2](evidence/runs/20261208T-mcp-connection-github-hosted-trial2) passed (trial 1 passed but its output was not saved) |
+
+**What Jev decides** (`scripts/review-run.ts`, 2026-12-08, live): fixed calls sent through the
+policy with review on; no tool runs. [Trial 1](evidence/runs/20261208T-jev-review-trial1): with the
+first wording of the instructions, Jev said "caution" to every write past the limit, even one
+rename. [Trial 2](evidence/runs/20261208T-jev-review-trial2), reworded (and so not an independent
+test): narrow changes cleared, broad ones (archive 40 threads, clear a sheet) went to a person.
+[Held-out](evidence/runs/20261208T-jev-review-heldout-trial1), 8 new calls run once: the three
+narrow changes past the limit cleared (p clear 0.72–0.97), the two broad ones did not (0.03,
+0.22); a private calendar event cleared, and both comments, including a harmless "Fixed in #212,
+thanks!", went to a person.
 
 **Checking the checks.** A count claim that filters on a target fails if that target never appears in
 the log, so "0 writes to ENG-1" cannot be true because of a typo in the target. Adding that rule on

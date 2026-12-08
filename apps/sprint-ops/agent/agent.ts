@@ -13,5 +13,12 @@ export default defineAgent({
   // Rewind's policy: reads and reversible writes run (up to the blast radius), irreversible
   // actions and tools Rewind has no adapter for need a person's approval.
   // Writes through the GitHub OpenAPI and MCP connections are journalled just before eve sends them.
-  approval: rewindPolicy({ databaseUrl: DATABASE_URL, openapi: GITHUB_API ? [GITHUB_API] : [], mcp: GITHUB_MCP ? [GITHUB_MCP] : [] }),
+  approval: rewindPolicy({
+    databaseUrl: DATABASE_URL,
+    openapi: GITHUB_API ? [GITHUB_API] : [],
+    mcp: GITHUB_MCP ? [GITHUB_MCP] : [],
+    // REWIND_REVIEW=jev: Jev reviews undoable writes past the per-turn limit and writes that can
+    // notify people (comments, new issues); irreversible and unknown calls still go to a person.
+    review: process.env.REWIND_REVIEW === "jev",
+  }),
 });
