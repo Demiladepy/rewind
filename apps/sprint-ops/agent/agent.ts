@@ -2,6 +2,7 @@ import { defineAgent } from "eve";
 import { rewindPolicy } from "@demilade/eve-rewind/policy";
 import { DATABASE_URL } from "../lib/database";
 import { GITHUB_API } from "../lib/github-api";
+import { GITHUB_MCP } from "../lib/github-mcp";
 import { MODEL, MODEL_CONTEXT } from "../lib/model";
 
 export default defineAgent({
@@ -11,6 +12,6 @@ export default defineAgent({
   ...(MODEL_CONTEXT ? { modelContextWindowTokens: MODEL_CONTEXT } : {}),
   // Rewind's policy: reads and reversible writes run (up to the blast radius), irreversible
   // actions and tools Rewind has no adapter for need a person's approval.
-  // Writes through the GitHub OpenAPI connection are journalled just before eve sends them.
-  approval: rewindPolicy({ databaseUrl: DATABASE_URL, openapi: GITHUB_API ? [GITHUB_API] : [] }),
+  // Writes through the GitHub OpenAPI and MCP connections are journalled just before eve sends them.
+  approval: rewindPolicy({ databaseUrl: DATABASE_URL, openapi: GITHUB_API ? [GITHUB_API] : [], mcp: GITHUB_MCP ? [GITHUB_MCP] : [] }),
 });

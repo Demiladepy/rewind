@@ -8,6 +8,7 @@ import { defineHook } from "eve/hooks";
 import { BUILTIN_TOOLS, REWIND_TOOLS, type ReversibilityClass } from "../lib/classify.ts";
 import { afterConnectionCall, connectionFor } from "../lib/connections.ts";
 import { recordCall } from "../lib/journal.ts";
+import { afterMcpCall, planMcpCall } from "../lib/mcp-connections.ts";
 import { deps } from "../lib/runtime.ts";
 
 function classOf(name: string): ReversibilityClass {
@@ -29,6 +30,11 @@ export default defineHook({
         const hit = await connectionFor(d.openapi, c.name);
         if (hit?.plan.kind === "read") return;
         if (hit && (await afterConnectionCall(d.db, hit.ix, hit.plan, ctx.session.id, c.callId, c.output ?? null))) return;
+        const input = c.input && typeof c.input === "object" ? (c.input as Record<string, unknown>) : {};
+        const mcp = planMcpCall(d.mcp, c.name, input);
+        const failed = c.outcome !== undefined && c.outcome !== "completed";
+        if (mcp && mcp.plan.kind !== "read" && mcp.plan.kind !== "other" && process.env.REWIND_DEBUG) console.log("[rewind] mcp call settled", c.name, c.outcome, JSON.stringify(c.output).slice(0, 300));
+        if (mcp && (await afterMcpCall(d.db, mcp.config, mcp.plan, ctx.session.id, c.callId, c.output ?? null, failed))) return;
       } catch (err) {
         console.error("[rewind] could not record a connection call's outcome", err);
       }

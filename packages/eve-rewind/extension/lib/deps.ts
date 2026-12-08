@@ -13,6 +13,7 @@ import { googleAdapters } from "./google.ts";
 import { notionAdapters } from "./notion.ts";
 import { vercelAdapters } from "./vercel.ts";
 import { registerOpenAPI, type OpenAPIUndoConfig } from "./connections.ts";
+import { registerMcp, type McpUndoConfig } from "./mcp-connections.ts";
 import { SIM_SCHEMA, simulatorEmail, simulatorLinear } from "./simulator.ts";
 import type { Deps } from "./types.ts";
 
@@ -37,6 +38,8 @@ export interface RewindConfig {
   sql?: { databaseUrl?: string; tables: SqlTable[] };
   /** eve OpenAPI connections whose writes Rewind journals and can undo. */
   openapi?: OpenAPIUndoConfig[];
+  /** eve MCP connections whose writes Rewind journals, with a recipe per undoable tool. */
+  mcp?: McpUndoConfig[];
 }
 
 /** Identifies this process. Intent rows written by any other owner are stale on sight. */
@@ -81,7 +84,8 @@ export function depsFor(config: RewindConfig): Promise<Deps> {
           console.error("[rewind] could not load an OpenAPI connection spec", err);
         }
       }
-      return { db, linear, email, owner: OWNER, records, openapi: config.openapi ?? [] };
+      registerMcp(records, config.mcp);
+      return { db, linear, email, owner: OWNER, records, openapi: config.openapi ?? [], mcp: config.mcp ?? [] };
     })();
     d.catch(() => cache.delete(key));
     cache.set(key, d);

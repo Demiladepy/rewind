@@ -1,10 +1,14 @@
 /**
- * Undo through an eve OpenAPI connection, with a real model and the real GitHub API.
+ * Undo through an eve connection, with a real model and real GitHub:
  *
- * sprint-ops has agent/connections/github-api.ts: eve's OpenAPI connection built from GitHub's
- * published description (four issue operations), limited to one scratch repository. Rewind has
- * no GitHub-issue code on this path: its policy reads the issue just before eve sends each
- * write, and its hook checks the result. The script talks to the agent as a person would:
+ *   node scripts/connection-run.ts openapi   agent/connections/github-api.ts: eve's OpenAPI
+ *       connection built from GitHub's published description (four issue operations);
+ *   node scripts/connection-run.ts mcp       agent/connections/github-mcp.ts: eve's MCP
+ *       connection to GitHub's hosted MCP server (its issue tools).
+ *
+ * Both are limited to one scratch repository. Rewind has no GitHub-issue code on these paths:
+ * its policy reads the issue just before eve sends each write (the spec's GET, or the recipe's
+ * read tool), and its hook checks the result. The script talks to the agent as a person would:
  *
  *   1. create an issue through the connection,
  *   2. rename it and close it,
@@ -14,21 +18,24 @@
  * It checks the issue through the GitHub API after each step.
  *
  *   Local:  REWIND_GITHUB_TOKEN=... REWIND_GITHUB_REPO=owner/name AI_GATEWAY_API_KEY=...
- *           SPRINT_OPS_MODEL=openai/gpt-5-mini SPRINT_OPS_MODEL_RPM=4 node scripts/openapi-run.ts
+ *           SPRINT_OPS_MODEL=openai/gpt-5-mini SPRINT_OPS_MODEL_RPM=4 node scripts/connection-run.ts <openapi|mcp>
  *   Hosted: SMOKE_URL=https://... SPRINT_OPS_USER=... SPRINT_OPS_PASSWORD=... GITHUB_READ_TOKEN=...
- *           REWIND_GITHUB_REPO=owner/name node scripts/openapi-run.ts
+ *           REWIND_GITHUB_REPO=owner/name node scripts/connection-run.ts <openapi|mcp>
  */
 import { closeAll } from "../packages/eve-rewind/extension/lib/db.ts";
 import { Conversation, startBuilt, useAuthorization, type TurnResult } from "./lib.ts";
 
+const MODE = process.argv[2] === "mcp" ? "mcp" : "openapi";
+const CONN = MODE === "mcp" ? "github-mcp" : "github-api";
+const CREATE = MODE === "mcp" ? /issue_write.*"create"|"method":"create"/ : /issues_create/;
 const HOSTED = process.env.SMOKE_URL?.replace(/\/$/, "");
 const REPO = process.env.REWIND_GITHUB_REPO ?? "Demiladepy/rewind-sandbox";
 const READ = process.env.GITHUB_READ_TOKEN ?? process.env.REWIND_GITHUB_TOKEN;
-const PORT = Number(process.env.OPENAPI_PORT ?? 3414);
+const PORT = Number(process.env.CONNECTION_PORT ?? 3414);
 const USER = HOSTED ? process.env.SPRINT_OPS_USER! : "openapi-run";
 const PASSWORD = HOSTED ? process.env.SPRINT_OPS_PASSWORD! : "openapi-run-local-only";
 const RUN = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
-const TITLE = `Rewind connection test ${RUN}`;
+const TITLE = `Rewind ${MODE} connection test ${RUN}`;
 
 let failed = 0;
 const check = (cond: boolean, what: string) => {
@@ -74,15 +81,15 @@ try {
   const base = HOSTED ?? (await server!.ready);
   const c = new Conversation(base);
 
-  let t = await c.send(`Using the github-api connection, create an issue titled "${TITLE}" with the body "Scratch issue for an undo test." Nothing else.`, 900_000);
+  let t = await c.send(`Using the ${CONN} connection, create an issue titled "${TITLE}" with the body "Scratch issue for an undo test." Nothing else.`, 900_000);
   show("create", t);
   t = await settle(c, t, "create");
-  check(t.calls.some((x) => /issues_create/.test(JSON.stringify(x))), "the agent called the connection's issues_create operation");
+  check(t.calls.some((x) => x.name.startsWith(`${CONN}__`) && CREATE.test(JSON.stringify(x))), `the agent created it through the ${CONN} connection`);
   let issue = await findIssue();
   check(!!issue && issue.state === "open", `the issue exists and is open (#${issue?.number})`);
   if (!issue) throw new Error("no issue to continue with");
 
-  t = await c.send(`Now rename issue #${issue.number} to "${TITLE} (renamed)" and close it, using the github-api connection.`, 900_000);
+  t = await c.send(`Now rename issue #${issue.number} to "${TITLE} (renamed)" and close it, using the ${CONN} connection.`, 900_000);
   show("rename and close", t);
   t = await settle(c, t, "rename and close");
   issue = await gh(`/issues/${issue.number}`);
@@ -105,6 +112,9 @@ try {
   show("history", t);
 } finally {
   if (server) {
+    // Rewind's own log lines from the server, e.g. what a hook could not record.
+    const lines = server.log().split("\n").filter((l) => l.includes("[rewind]"));
+    if (lines.length) console.log(`\nserver log ([rewind] lines):\n${lines.join("\n")}`);
     server.stop();
     await server.exited;
   }

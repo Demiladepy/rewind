@@ -62,6 +62,11 @@ export interface RecordAdapter {
   remove?(id: string): Promise<void>;
   /** Fields compared to decide whether someone worked on a created record since. */
   readonly createdFields?: readonly string[];
+  /**
+   * Compare the fields recorded when the record was created (its entry's actualAfter) instead of
+   * a fixed list: for connections, where each creation sets different fields.
+   */
+  readonly createdFieldsFromEntry?: boolean;
   /** Normalise a value for comparison (e.g. sort a set). Default: as is. */
   norm?(field: string, value: unknown): unknown;
   /** Show a value to a person. Default: JSON, shortened. */
@@ -545,8 +550,8 @@ export async function planRecordUndo(deps: RecordDeps, e: JournalEntry, mode: "s
     if (!a.remove) return { kind: "failed", detail: `${a.system} ${a.noun}s cannot be removed through Rewind.` };
     const live = e.targetId.startsWith("pending:") ? null : await a.read(e.targetId);
     if (!live || removedState(a, live.fields)) return { kind: "already", detail: `The ${a.noun} is already gone.` };
-    const fields = a.createdFields ?? [];
     const wrote = withoutKind(e.actualAfter);
+    const fields = a.createdFieldsFromEntry ? Object.keys(wrote).filter((k) => k !== "id") : a.createdFields ?? [];
     const now = pickFields(a, live.fields, fields);
     const changed = fields.filter((f) => f in wrote && !sameRecordValue(a, f, now[f], wrote[f]));
     if (changed.length > 0 && mode === "safe") {

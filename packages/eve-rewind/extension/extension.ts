@@ -97,6 +97,36 @@ export default defineExtension({
         }),
       )
       .optional(),
+    /**
+     * Optional. eve MCP connections whose writes Rewind journals and can undo: the connection's
+     * name, the same server URL and headers, and a recipe per undoable tool (the tool that reads
+     * the same thing back, and the arguments that identify it). Other tools of the connection run
+     * as reads when the server marks them read-only, and ask a person otherwise.
+     */
+    mcp: z
+      .array(
+        z.object({
+          name: z.string().min(1),
+          url: z.string().url(),
+          headers: z.record(z.string(), z.string()).optional(),
+          params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+          tools: z.record(
+            z.string(),
+            z.array(
+              z.object({
+                kind: z.enum(["update", "create"]),
+                when: z.record(z.string(), z.any()).optional(),
+                read: z.object({ tool: z.string(), args: z.record(z.string(), z.any()).optional() }),
+                key: z.array(z.string()).min(1),
+                ignore: z.array(z.string()).optional(),
+                created: z.object({ field: z.string(), pattern: z.string().optional(), as: z.enum(["number", "string"]).optional() }).optional(),
+                remove: z.object({ tool: z.string(), args: z.record(z.string(), z.any()).optional() }).optional(),
+              }),
+            ),
+          ),
+        }),
+      )
+      .optional(),
     explainer: z.object({ model: z.string().min(1), modelContextWindowTokens: z.number().int().positive().optional() }).optional(),
   }),
 });

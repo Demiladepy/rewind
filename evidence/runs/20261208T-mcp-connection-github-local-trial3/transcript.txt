@@ -1,0 +1,77 @@
+
+── create (paused)
+   asks: Approve Search tools for “github-mcp__”?
+   options: Approve | Deny
+   (answering "Approve")
+
+── create (after answer) (settled)
+   call eve__search {"query":"github-mcp__","limit":20} → completed
+   call github-mcp__issue_write {"method":"create","title":"Rewind mcp connection test 202612080856","body":"Scratch issue for an undo test."} → completed
+   reply: Created the issue in the scratch repo: https://github.com/Demiladepy/rewind-sandbox/issues/12
+          
+          If you want any edits, say what to change.
+PASS  the agent created it through the github-mcp connection
+PASS  the issue exists and is open (#12)
+
+── rename and close (settled)
+   call github-mcp__issue_write {"method":"update","issue_number":12,"title":"Rewind mcp connection test 202612080856 (renamed)","state":"closed"} → completed
+   reply: Updated issue #12: renamed to "Rewind mcp connection test 202612080856 (renamed)" and closed it.
+          Link: https://github.com/Demiladepy/rewind-sandbox/issues/12
+PASS  renamed and closed (Rewind mcp connection test 202612080856 (renamed) / closed)
+
+── undo the edit (settled)
+   call rewind__undo {"scope":"last_turn"} → completed
+   reply: Undid 1 change (the issue rename and close). Details:
+          - github-mcp issue #12: title reverted to "Rewind mcp connection test 202612080856" (was "(renamed)"); state reverted to open (was closed).
+          
+          If you want to re-run or make other edits, tell me what.
+PASS  uses Rewind's undo
+PASS  title and state are back (Rewind mcp connection test 202612080856 / open)
+
+── undo the creation (settled)
+   call rewind__history {"scope":"session","limit":50} → completed
+   call rewind__undo {"scope":"entries","entryIds":["443cec3a-822c-4d32-862b-beb78d332c0b"]} → completed
+   reply: I tried to undo the creation but Rewind failed: it cannot verify whether the original create landed, so it couldn't automatically remove it.
+          
+          The issue still exists: https://github.com/Demiladepy/rewind-sandbox/issues/12
+          
+          Do you want me to close the issue now (I can set state=closed)? Or would you prefer I rename it or add a comment instead? Tell me which and I’ll apply it.
+FAIL  the issue is closed as not planned (open / reopened)
+
+── history (settled)
+   call rewind__history {"scope":"session","limit":100} → completed
+   reply: Rewind history for this session (newest first):
+          
+          1) entryId 90b80135-31fe-490a-bf18-4cb3e9283b8e
+          - time: 2026-12-08T08:57:48.918Z
+          - tool: undo
+          - class: reversible
+          - target: github-mcp "Rewind mcp connection test 202612080856"
+          - status: verified
+          - summary: undo: title reverted to "Rewind mcp connection test 202612080856"; state: closed → open
+          - undoOf: a948c69c-2022-4b3a-888f-369274b8d036
+          
+          2) entryId a948c69c-2022-4b3a-888f-369274b8d036
+          - time: 2026-12-08T08:57:00.651Z
+          - tool: github-mcp__issue_write
+          - class: reversible
+          - target: github-mcp "Rewind mcp connection test 202612080856"
+          - status: rewound
+          - summary: title changed to "... (renamed)"; state: open → closed
+          
+          3) entryId 443cec3a-822c-4d32-862b-beb78d332c0b
+          - time: 2026-12-08T08:56:45.977Z
+          - tool: github-mcp__issue_write
+          - class: compensable
+          - target: github-mcp "Rewind mcp connection test 202612080856"
+          - status: unknown
+          - summary: created (issue_write)
+          - note: Interrupted — Rewind cannot verify whether the creation landed (undo probe).
+          
+          If you want me to try another undo, or to take a manual action (close/delete the issue), say which entry or action.
+
+server log ([rewind] lines):
+[rewind] mcp call settled github-mcp__issue_write completed {"issue":{"id":"6866834713","url":"https://github.com/Demiladepy/rewind-sandbox/issues/12"},"method":"create"}
+[rewind] mcp call settled github-mcp__issue_write completed {"issue":{"id":"6866834713","url":"https://github.com/Demiladepy/rewind-sandbox/issues/12"},"method":"update"}
+
+1 failed

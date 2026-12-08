@@ -253,7 +253,7 @@ export async function openapiAdapters(config: OpenAPIUndoConfig): Promise<Record
         ...base,
         about: `Created through the ${config.name} connection (POST ${op.path}).`,
         deletePatch: itemOps.delete ? undefined : removePatch,
-        createdFields: ["updated_at", "updatedAt", "modified_at"],
+        createdFieldsFromEntry: true,
         async write() {
           throw new Error("not used");
         },
@@ -411,9 +411,12 @@ export async function afterConnectionCall(
     await db.query("update rewind_journal set target_id = $2 where id = $1", [e.id, path]);
     const r = await http(ix, "get", path);
     const body = (ok(r.status) ? r.body : o?.body) as Record<string, unknown> | null;
+    // What the agent set, as the API holds it now: undo removes the item only while these are
+    // unchanged (a person editing them means someone works on it).
+    const set = Object.keys(e.intended_after ?? {}).filter((k) => !k.startsWith("$"));
     await updateEntry(db, e.id, {
       status: ok(r.status) ? "verified" : "unknown",
-      actualAfter: withKind(plan.op.name, { id: path, ...pickFields(a, body ?? {}, ["updated_at", "updatedAt", "modified_at"]) }),
+      actualAfter: withKind(plan.op.name, { id: path, ...pickFields(a, body ?? {}, set) }),
       note: `Compensable: undo removes it (${ix.byPath.get(plan.item)?.delete ? "DELETE" : "the configured remove patch"}).`,
     });
     return true;

@@ -102,6 +102,8 @@ export interface Deps {
   owner: string;
   /** OpenAPI connections Rewind journals (see connections.ts). */
   openapi?: readonly import("./connections.ts").OpenAPIUndoConfig[];
+  /** MCP connections Rewind journals (see mcp-connections.ts). */
+  mcp?: readonly import("./mcp-connections.ts").McpUndoConfig[];
 }
 
 /** Who and where a call came from. */

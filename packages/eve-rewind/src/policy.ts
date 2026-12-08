@@ -1,5 +1,6 @@
 import { classify, isWrite, type ClassifyOptions, type ReversibilityClass } from "../extension/lib/classify.ts";
 import type { OpenAPIUndoConfig } from "../extension/lib/connections.ts";
+import type { McpUndoConfig } from "../extension/lib/mcp-connections.ts";
 
 /** The subset of eve's ApprovalContext this policy reads (see eve/tools/approval). */
 export interface PolicyContext {
@@ -7,6 +8,8 @@ export interface PolicyContext {
   callId?: string;
   session: { id: string; turn: { id: string }; auth?: { current?: { principalId?: string } | null } };
   toolInput?: unknown;
+  /** An MCP connection tool's annotations, as the server declares them. */
+  toolAnnotations?: { readOnlyHint?: boolean } | null;
   abortSignal?: AbortSignal;
 }
 
@@ -27,6 +30,8 @@ export interface RewindPolicyOptions extends ClassifyOptions {
    * so the write can be undone. Reads pass; writes Rewind cannot pair with a read ask a person.
    */
   openapi?: OpenAPIUndoConfig[];
+  /** eve MCP connections Rewind journals: the same list as the extension's `mcp` config. */
+  mcp?: McpUndoConfig[];
 }
 
 const MAX_TRACKED_TURNS = 500;
@@ -66,7 +71,31 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
     }
   }
 
+  async function mcpClass(ctx: PolicyContext): Promise<ReversibilityClass | null> {
+    if (!opts.mcp?.some((c) => ctx.toolName.startsWith(`${c.name}__`))) return null;
+    const { planMcpCall, beforeMcpCall } = await import("../extension/lib/mcp-connections.ts");
+    const input = ctx.toolInput && typeof ctx.toolInput === "object" ? (ctx.toolInput as Record<string, unknown>) : {};
+    const hit = planMcpCall(opts.mcp, ctx.toolName, input, ctx.toolAnnotations);
+    if (!hit) return "unknown";
+    if (hit.plan.kind === "read") return "read";
+    if (hit.plan.kind === "other") return "irreversible";
+    const url = opts.databaseUrl ?? (process.env.REWIND_DATABASE_URL || process.env.DATABASE_URL);
+    if (!url || !ctx.callId) return "unknown";
+    try {
+      const { connect } = await import("../extension/lib/db.ts");
+      const call = { sessionId: ctx.session.id, turnId: ctx.session.turn.id, callId: ctx.callId, actor: ctx.session.auth?.current?.principalId ?? null };
+      const entry = await beforeMcpCall(await connect(url), POLICY_OWNER, hit.config, hit.plan, call, input);
+      if (!entry) return "read";
+    } catch (err) {
+      console.error(`[rewind] could not journal ${ctx.toolName} before it ran`, err);
+      return "unknown";
+    }
+    return hit.plan.kind === "update" ? "reversible" : "compensable";
+  }
+
   async function connectionClass(ctx: PolicyContext): Promise<ReversibilityClass | null> {
+    const viaMcp = await mcpClass(ctx);
+    if (viaMcp) return viaMcp;
     if (!opts.openapi?.some((c) => ctx.toolName.startsWith(`${c.name}__`))) return null;
     const { connectionFor, beforeConnectionCall } = await import("../extension/lib/connections.ts");
     let hit: Awaited<ReturnType<typeof connectionFor>>;
@@ -140,3 +169,4 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
 
 export { classify, type ReversibilityClass } from "../extension/lib/classify.ts";
 export type { OpenAPIUndoConfig } from "../extension/lib/connections.ts";
+export type { McpUndoConfig, McpUndoRecipe } from "../extension/lib/mcp-connections.ts";

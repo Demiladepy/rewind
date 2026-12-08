@@ -193,3 +193,18 @@ test("connections: a write that changes nothing is not journalled", async () => 
   assert.equal(w.decision, undefined);
   assert.equal(w.entry, undefined);
 });
+
+test("connections: undoing a creation after the agent's own edit was undone is not a conflict; a person's edit is", async () => {
+  const c = await run("crm__contacts_create", { body: { name: "Funmi", stage: "lead" } });
+  const id = Number(c.entry!.target_id.split("/").pop());
+  const w = await run("crm__contacts_update", { id, body: { stage: "qualified", name: "Funmi A." } });
+  assert.equal((await undoEntry(d, callRef("turn-u4", "session-c"), w.entry!.id)).result, "rewound");
+  assert.equal((await undoEntry(d, callRef("turn-u5", "session-c"), c.entry!.id)).result, "rewound", "only Rewind touched it since");
+  assert.ok(!contacts.has(id));
+
+  const c2 = await run("crm__contacts_create", { body: { name: "Gbenga", stage: "lead" } });
+  const id2 = Number(c2.entry!.target_id.split("/").pop());
+  contacts.get(id2)!.stage = "customer"; // a person works on it
+  assert.equal((await undoEntry(d, callRef("turn-u6", "session-c"), c2.entry!.id)).result, "conflict");
+  assert.ok(contacts.has(id2));
+});
