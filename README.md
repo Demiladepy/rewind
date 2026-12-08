@@ -243,6 +243,14 @@ the changes back. Needs a Linear OAuth app of your own (`LINEAR_AGENT_ACCESS_TOK
 stand-in Linear API with signed webhooks ([trial 1](evidence/runs/20261208T-linear-session-trial1/README.md),
 12 of 12), not yet in a real workspace.
 
+**GitHub comments** (`apps/sprint-ops/agent/channels/github.ts`, eve's GitHub channel): write
+"@rewind-agent …" in an issue or pull request comment and the agent answers in that thread; a later
+"@rewind-agent undo" puts its changes back. Approvals are asked as a comment and answered with a
+reply. Needs a GitHub App of your own (`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`,
+`GITHUB_WEBHOOK_SECRET`), separate from Rewind's own key for the scratch repository. Checked
+against a stand-in GitHub API with signed webhooks
+([trial 1](evidence/runs/20261208T-github-channel-trial1/README.md), 11 of 11), not with a real App.
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record

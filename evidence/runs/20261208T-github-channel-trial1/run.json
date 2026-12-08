@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-08T13:54:37.439Z",
+  "model": "anthropic/claude-sonnet-5.5",
+  "thread": "demo-org/sprint-board#7",
+  "linear": "ENG-3",
+  "before": {
+    "priority": 3,
+    "comments": 0
+  },
+  "after": {
+    "priority": 3,
+    "comments": 0
+  },
+  "journal": [
+    {
+      "id": "2553a4e9-58e0-4c8c-9b7d-e34382055b8f",
+      "sessionId": "session_01M9AYXSBM1SSPCJDSCX5M0RDN",
+      "tool": "rewind__linear_comment",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-3 comment added: \"Moved to next sprint.\""
+    },
+    {
+      "id": "82656c05-3345-4156-b2c0-b24e8b49b302",
+      "sessionId": "session_01M9AYXSBM1SSPCJDSCX5M0RDN",
+      "tool": "rewind__linear_set_priority",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-3 priority: Medium → Low"
+    },
+    {
+      "id": "745fd9af-3193-4fac-ab19-7877d2829deb",
+      "sessionId": "session_01M9AYXSBM1SSPCJDSCX5M0RDN",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "82656c05-3345-4156-b2c0-b24e8b49b302",
+      "summary": "undo: ENG-3 priority: Low → Medium"
+    },
+    {
+      "id": "72e75a82-dbfe-48a2-8033-5e4c2c9f6e44",
+      "sessionId": "session_01M9AYXSBM1SSPCJDSCX5M0RDN",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "2553a4e9-58e0-4c8c-9b7d-e34382055b8f",
+      "summary": "undo: ENG-3 comment deleted"
+    }
+  ],
+  "githubApi": [
+    {
+      "at": 1796738050266,
+      "method": "POST",
+      "path": "/repos/demo-org/sprint-board/issues/comments/103/reactions",
+      "body": {
+        "content": "eyes"
+      }
+    },
+    {
+      "at": 1796738051111,
+      "method": "GET",
+      "path": "/repos/demo-org/sprint-board",
+      "body": null
+    },
+    {
+      "at": 1796738056154,
+      "method": "POST",
+      "path": "/repos/demo-org/sprint-board/issues/7/comments",
+      "body": {
+        "body": "Both changes to ENG-3 (Migrate cron jobs to queues) are made and verified:\n\n- **Priority:** Medium → Low\n- **Comment added:** \"Moved to next sprint.\"\n\nUndoing the comment deletes it, but anyone Linear already notified will have seen it.\n\nComment `@rewind-agent undo` in this thread to reverse both."
+      }
+    },
+    {
+      "at": 1796738065430,
+      "method": "POST",
+      "path": "/repos/demo-org/sprint-board/issues/comments/104/reactions",
+      "body": {
+        "content": "eyes"
+      }
+    },
+    {
+      "at": 1796738065434,
+      "method": "GET",
+      "path": "/repos/demo-org/sprint-board",
+      "body": null
+    },
+    {
+      "at": 1796738068287,
+      "method": "POST",
+      "path": "/repos/demo-org/sprint-board/issues/7/comments",
+      "body": {
+        "body": "I undid both changes to ENG-3:\n\n- **Priority:** back to Medium from Low.\n- **Comment:** \"Moved to next sprint.\" is deleted. Anyone Linear already notified may have seen it."
+      }
+    }
+  ],
+  "checks": [
+    {
+      "says": "a comment with a wrong signature is refused (401)",
+      "pass": true
+    },
+    {
+      "says": "a comment that does not mention @rewind-agent starts nothing",
+      "pass": true
+    },
+    {
+      "says": "the signed comment is accepted (200)",
+      "pass": true
+    },
+    {
+      "says": "the agent reacted 👀 to the comment",
+      "pass": true
+    },
+    {
+      "says": "the agent replied on the issue",
+      "pass": true
+    },
+    {
+      "says": "ENG-3 priority is Low after the turn (was 3, now 4)",
+      "pass": true
+    },
+    {
+      "says": "ENG-3 got one comment in Linear",
+      "pass": true
+    },
+    {
+      "says": "the undo comment is accepted (200)",
+      "pass": true
+    },
+    {
+      "says": "the agent replied to the undo on the issue",
+      "pass": true
+    },
+    {
+      "says": "ENG-3 priority is back to 3 (now 3)",
+      "pass": true
+    },
+    {
+      "says": "the Linear comment is gone (0 on ENG-3)",
+      "pass": true
+    }
+  ]
+}
