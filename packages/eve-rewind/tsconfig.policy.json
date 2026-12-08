@@ -5,5 +5,5 @@
     "rewriteRelativeImportExtensions": true, "allowImportingTsExtensions": false,
     "rootDir": ".", "outDir": "dist/policy-build", "types": []
   },
-  "files": ["src/policy.ts"]
+  "files": ["src/policy.ts", "src/window.ts"]
 }

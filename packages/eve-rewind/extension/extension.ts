@@ -18,6 +18,8 @@ export default defineExtension({
     blastRadius: z
       .object({ maxWritesPerTurnWithoutApproval: z.number().int().positive().default(10) })
       .default({ maxWritesPerTurnWithoutApproval: 10 }),
+    /** Previews not applied within this many hours are discarded by an hourly schedule. */
+    previews: z.object({ expireAfterHours: z.number().positive().default(24) }).optional(),
     /** The /eve/v1/rewind timeline. Set an access code before exposing it publicly. */
     timeline: z.object({ accessCode: z.string().min(4).optional() }).default({}),
     /**

@@ -23,6 +23,10 @@
     "./policy": {
       "types": "./dist/policy/index.d.ts",
       "default": "./dist/policy/index.mjs"
+    },
+    "./window": {
+      "types": "./dist/policy/src/window.d.ts",
+      "default": "./dist/policy/src/window.js"
     }
   },
   "scripts": {

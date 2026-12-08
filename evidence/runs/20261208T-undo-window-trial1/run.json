@@ -1,0 +1,100 @@
+{
+  "at": "2026-12-08T10:47:10.415Z",
+  "model": "anthropic/claude-sonnet-5.5",
+  "before": {
+    "ENG-1": 2,
+    "ENG-2": 2
+  },
+  "after": {
+    "ENG-1": 1,
+    "ENG-2": 2,
+    "ENG-4 comments": 1
+  },
+  "journal": [
+    {
+      "id": "4e475ef2-cb2f-4959-a8eb-00fee9d296c3",
+      "sessionId": "earlier-conversation",
+      "tool": "rewind__linear_set_priority",
+      "status": "verified",
+      "rewindOf": null,
+      "summary": "ENG-1 priority: High → Urgent"
+    },
+    {
+      "id": "c679c3cf-a847-4780-abba-9adb3953b7d2",
+      "sessionId": "earlier-conversation",
+      "tool": "rewind__linear_set_priority",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-2 priority: High → Urgent"
+    },
+    {
+      "id": "26cd9d26-7795-43fe-b996-95c5a513381e",
+      "sessionId": "earlier-conversation",
+      "tool": "rewind__linear_comment",
+      "status": "verified",
+      "rewindOf": null,
+      "summary": "ENG-4 comment added: \"Bumping this: blocking the release.\""
+    },
+    {
+      "id": "f4723f69-d145-4f9d-81f1-aefa7ecbf9a9",
+      "sessionId": "session_01M9AM6HX5MGHTE6C8P8R1098Q",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "c679c3cf-a847-4780-abba-9adb3953b7d2",
+      "summary": "undo: ENG-2 priority: Urgent → High"
+    }
+  ],
+  "slack": [
+    {
+      "method": "chat.postMessage",
+      "channel": "C0DIGEST01",
+      "thread_ts": null,
+      "ts": "1796726806.000001",
+      "text": "Undo window: 3 changes by the agent in the last 24 h, 3 still undoable.\n\n1. ENG-1 priority: High → Urgent  [4e475ef2-cb2f-4959-a8eb-00fee9d296c3]\n2. ENG-2 priority: High → Urgent  [c679c3cf-a847-4780-abba-9adb3953b7d2]\n3. ENG-4 comment added: \"Bumping this: blocking the release.\"  [26cd9d26-7795-43fe-b996-95c5a513381e]\n\nReply \"undo 2\" or \"undo 1, 3\" to put changes back."
+    },
+    {
+      "method": "chat.getPermalink",
+      "channel": "C0DIGEST01",
+      "thread_ts": null,
+      "ts": null,
+      "text": ""
+    },
+    {
+      "method": "chat.postMessage",
+      "channel": "C0DIGEST01",
+      "thread_ts": "1796726806.000001",
+      "ts": "1796726819.000003",
+      "text": "I undid change 2. ENG-2 priority is back to High (it had been set to Urgent).\n\nENG-1 (Urgent) and the ENG-4 comment are unchanged."
+    }
+  ],
+  "checks": [
+    {
+      "says": "the schedule fired and started one session",
+      "pass": true
+    },
+    {
+      "says": "the digest was posted to the configured channel, with 3 changes",
+      "pass": true
+    },
+    {
+      "says": "the digest lists each change with its entry id",
+      "pass": true
+    },
+    {
+      "says": "the bot answered in the digest's thread",
+      "pass": true
+    },
+    {
+      "says": "item 2 undone: ENG-2 priority back to 2 (now 2)",
+      "pass": true
+    },
+    {
+      "says": "item 1 left alone: ENG-1 priority still 1 (now 1)",
+      "pass": true
+    },
+    {
+      "says": "item 3 left alone: ENG-4 still has its comment (1)",
+      "pass": true
+    }
+  ]
+}

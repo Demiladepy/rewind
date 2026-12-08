@@ -224,6 +224,16 @@ turn's `execute_tool rewind__undo` span. Checked locally by `scripts/trace-run.t
 destination ([trial 3](evidence/runs/20261208T-trace-trial3/README.md), 6 of 6; trials 1 and 2,
 which failed, are kept beside it).
 
+**Undo window** (`extension/lib/window.ts`, eve schedules): once a day, the demo agent posts to a
+Slack channel what it changed in the last 24 hours that can still be undone, numbered, and a reply
+in the thread ("undo 2") puts that change back through Rewind, with the usual conflict check
+(`apps/sprint-ops/agent/schedules/undo-window.ts`; on with `REWIND_DIGEST_SLACK_CHANNEL`; nothing is
+posted on a day without changes). The extension also adds an hourly schedule that discards previews
+nobody applied within `previews.expireAfterHours` (default 24): a preview never changed anything,
+so expiring it is safe. Any agent can build its own digest from `undoWindow` and `digestText` in
+`@demilade/eve-rewind/window`. Checked end to end with the stand-in Slack server
+([trial 1](evidence/runs/20261208T-undo-window-trial1/README.md), 7 of 7).
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record

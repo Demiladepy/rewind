@@ -21,6 +21,7 @@ export interface RewindConfig {
   journal: { databaseUrl: string };
   linear: { apiKey: string } | { simulator: true };
   email?: { resend: { apiKey: string; from: string } } | { simulator: true };
+  previews?: { expireAfterHours?: number };
   blastRadius?: { maxWritesPerTurnWithoutApproval?: number };
   timeline?: { accessCode?: string };
   explainer?: { model: string; modelContextWindowTokens?: number };
