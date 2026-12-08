@@ -1,0 +1,24 @@
+MCP endpoint: http://127.0.0.1:3413/eve/v1/mcp
+PASS  without the login the endpoint refuses (401)
+server: sprint-ops 1.7.0, protocol 2025-11-25
+tools: agent_start, agent_get, agent_update, agent_cancel, rewind__history, rewind__linear_comment, rewind__linear_create_issue, rewind__linear_get_issue, rewind__linear_search_issues, rewind__linear_set_assignee, rewind__linear_set_labels, rewind__linear_set_priority, rewind__linear_set_status, rewind__linear_workspace, rewind__preview_discard, rewind__preview_start, rewind__send_email
+PASS  eve's agent_* tools are published
+PASS  Rewind's history tool is published for direct calls
+PASS  undo stays behind agent_start (a workflow tool; it may ask a person)
+PASS  before: the dentist is on Tuesday Dec 8, 15:00
+
+── move the dentist (agent_start): failed
+   error: {"code":-32603,"data":{"runId":"wrun_01M9ACDT1YFXWTEGXN2WPA14KM","eveCode":"MODEL_CALL_FAILED","errorId":"6da3d66e-06d8-4c6c-915d-b60914ce404c","hint":"Switch to a model available on the free tier or upgrade your Vercel plan, then retry."},"message":"Free tier users do not have access to this model. Buy AI Gateway Credit at https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%3Fmodal%3Dtop-up to use it (pricing: https://vercel.com/ai-gateway/models/anthropic/claude-opus-5.5), or switch to a model available on the free tier: https://vercel.com/ai-gateway/models?freeTier=true."}
+FAIL  the invocation completes
+FAIL  the dentist is now Thursday 15:00 (2026-12-08T15:00:00+01:00)
+PASS  rewind__history answers a direct call
+   history: 
+FAIL  the dentist move is journalled as verified
+
+── undo (second agent_start): failed
+   error: {"code":-32603,"data":{"runId":"wrun_01M9ACDV2W10WA9J1YTYY3YERC","eveCode":"MODEL_CALL_FAILED","errorId":"596e16ed-c677-46bf-83c8-0a6de56b7713","hint":"Switch to a model available on the free tier or upgrade your Vercel plan, then retry."},"message":"Free tier users do not have access to this model. Buy AI Gateway Credit at https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%3Fmodal%3Dtop-up to use it (pricing: https://vercel.com/ai-gateway/models/anthropic/claude-opus-5.5), or switch to a model available on the free tier: https://vercel.com/ai-gateway/models?freeTier=true."}
+FAIL  the undo invocation completes
+PASS  the dentist is back on Tuesday 15:00 (2026-12-08T15:00:00+01:00)
+FAIL  the journal marks the move rewound (undefined)
+
+5 failed

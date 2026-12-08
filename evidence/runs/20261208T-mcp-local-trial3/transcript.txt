@@ -1,0 +1,38 @@
+MCP endpoint: http://127.0.0.1:3413/eve/v1/mcp
+PASS  without the login the endpoint refuses (401)
+server: sprint-ops 1.7.0, protocol 2025-11-25
+tools: agent_start, agent_get, agent_update, agent_cancel, rewind__history, rewind__linear_comment, rewind__linear_create_issue, rewind__linear_get_issue, rewind__linear_search_issues, rewind__linear_set_assignee, rewind__linear_set_labels, rewind__linear_set_priority, rewind__linear_set_status, rewind__linear_workspace, rewind__preview_discard, rewind__preview_start, rewind__send_email
+PASS  eve's agent_* tools are published
+PASS  Rewind's history tool is published for direct calls
+PASS  undo stays behind agent_start (a workflow tool; it may ask a person)
+PASS  before: the dentist is on Tuesday Dec 8, 15:00
+
+── move the dentist (agent_start): completed
+   result: Done — moved your Dentist appointment.
+           
+           Change (calendar event ev-dentist, "Dentist"):
+           - start: 2026-12-08T15:00:00+01:00 → 2026-12-10T15:00:00+01:00
+           - end:   2026-12-08T16:00:00+01:00 → 2026-12-10T16:00:00+01:00
+           
+           Result: verified (reversible). Attendees are not notified by this change.  
+           If you want this undone, say "undo".
+PASS  the invocation completes
+PASS  the dentist is now Thursday 15:00 (2026-12-10T15:00:00+01:00)
+PASS  rewind__history answers a direct call
+   history: verified "Dentist" (2026-12-08 15:00) start: 2026-12-08T15:00:00+01:00 → 2026-12-10T15:00:00+01:00; end: 2026-12-08T16:00:00+01:00 → 2026-12-10T16:00:00+01:00
+PASS  the dentist move is journalled as verified
+
+── undo (second agent_start): completed
+   result: Done — I found the earlier change and undid it.
+           
+           What I changed
+           - Rewound entry d1b5560c-6079-4a66-a22d-33dc3536aea7: "Dentist" appointment restored from 2026-12-10 15:00–16:00 back to 2026-12-08 15:00–16:00 (start and end times reverted).
+           
+           Status: the undo completed (rewound). Note: Rewind's calendar edits and undos do not notify attendees.
+           
+           If you want this reversal undone (i.e., reapply the move), say "undo".
+PASS  the undo invocation completes
+PASS  the dentist is back on Tuesday 15:00 (2026-12-08T15:00:00+01:00)
+PASS  the journal marks the move rewound (rewound)
+
+all passed

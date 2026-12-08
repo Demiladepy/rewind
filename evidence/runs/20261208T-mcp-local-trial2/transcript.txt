@@ -1,0 +1,36 @@
+MCP endpoint: http://127.0.0.1:3413/eve/v1/mcp
+PASS  without the login the endpoint refuses (401)
+server: sprint-ops 1.7.0, protocol 2025-11-25
+tools: agent_start, agent_get, agent_update, agent_cancel, rewind__history, rewind__linear_comment, rewind__linear_create_issue, rewind__linear_get_issue, rewind__linear_search_issues, rewind__linear_set_assignee, rewind__linear_set_labels, rewind__linear_set_priority, rewind__linear_set_status, rewind__linear_workspace, rewind__preview_discard, rewind__preview_start, rewind__send_email
+PASS  eve's agent_* tools are published
+PASS  Rewind's history tool is published for direct calls
+PASS  undo stays behind agent_start (a workflow tool; it may ask a person)
+PASS  before: the dentist is on Tuesday Dec 8, 15:00
+
+── move the dentist (agent_start): completed
+   result: Done — I moved your "Dentist" appointment.
+           
+           What I changed
+           - Calendar event "Dentist": start 2026-12-08 15:00 → 2026-12-10 15:00; end 2026-12-08 16:00 → 2026-12-10 16:00 (verified)
+           
+           This change is reversible. Say "undo" to reverse it.
+PASS  the invocation completes
+PASS  the dentist is now Thursday 15:00 (2026-12-10T15:00:00+01:00)
+PASS  rewind__history answers a direct call
+   history: verified "Dentist" (2026-12-08 15:00) start: 2026-12-08T15:00:00+01:00 → 2026-12-10T15:00:00+01:00; end: 2026-12-08T16:00:00+01:00 → 2026-12-10T16:00:00+01:00
+PASS  the dentist move is journalled as verified
+
+── undo (second agent_start): completed
+   result: Done — I undid the move.
+           
+           What changed:
+           - Calendar event "Dentist" start: 2026-12-10T15:00+01:00 → 2026-12-08T15:00+01:00; end: 2026-12-10T16:00+01:00 → 2026-12-08T16:00+01:00 (rewound)
+           
+           Notes:
+           - This change is reversible; attendees were not notified by the move or its undo.
+           - Say "undo" if you want me to reverse this undo.
+PASS  the undo invocation completes
+PASS  the dentist is back on Tuesday 15:00 (2026-12-08T15:00:00+01:00)
+FAIL  the journal marks the move rewound (verified)
+
+1 failed
