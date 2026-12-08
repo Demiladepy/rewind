@@ -27,6 +27,10 @@
     "./window": {
       "types": "./dist/policy/src/window.d.ts",
       "default": "./dist/policy/src/window.js"
+    },
+    "./preferences": {
+      "types": "./dist/policy/src/preferences.d.ts",
+      "default": "./dist/policy/src/preferences.js"
     }
   },
   "scripts": {

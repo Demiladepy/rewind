@@ -261,6 +261,17 @@ with `notify` in the extension config (the demo: `REWIND_NOTIFY_SLACK_CHANNEL`,
 `REWIND_NOTIFY_EMAIL`). Checked end to end with a stand-in Slack that drops the first answer
 ([trial 1](evidence/runs/20261208T-undo-notice-trial1/README.md), 12 of 12).
 
+**Undo preferences** (`@demilade/eve-rewind/preferences`, an eve memory provider): a person says
+once "never touch ENG-1" or "always ask me before changing priority", and it holds in every later
+conversation. The agent declares the memory slot (`apps/sprint-ops/agent/memory/undo-preferences.ts`,
+one set per signed-in person) and recalls the rules each turn; `rewindPolicy` enforces them on every
+write, whether or not the model remembers: a never-touch write is denied with the reason, an
+ask-first write waits for a person. Adding a rule only narrows what the agent may do; removing one
+needs a person's approval. Checked end to end with a stand-in Slack, including a write the policy
+alone denied ([trial 3](evidence/runs/20261208T-undo-preferences-trial3/README.md), 17 of 17;
+[trial 1](evidence/runs/20261208T-undo-preferences-trial1/README.md) found a matching bug, fixed
+since).
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record
@@ -492,6 +503,7 @@ runs. Small, deterministic sets: "no failures seen", not
 
 - Rewind restores state, not notifications. A comment can be deleted; the email it triggered was sent.
 - Only tools with a Rewind adapter are undoable. Everything else goes to a person for approval.
+- Undo preferences match by text: a rule catches a write only when the tool name or input names what the rule names (a sheet passed by id alone is not caught).
 - Email is irreversible by design. With Resend, a crash mid-send can only be reported as `unknown`:
   Resend can't be asked whether a key was sent. (The send itself uses Rewind's key as Resend's
   idempotency key.)

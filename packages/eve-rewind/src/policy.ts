@@ -14,7 +14,7 @@ export interface PolicyContext {
   abortSignal?: AbortSignal;
 }
 
-export type PolicyDecision = "user-approval" | undefined;
+export type PolicyDecision = "user-approval" | { type: "denied"; reason: string } | undefined;
 
 export interface RewindPolicyOptions extends ClassifyOptions {
   /** Reversible/compensable writes allowed per turn before a person must approve. Default 10. */
@@ -41,6 +41,13 @@ export interface RewindPolicyOptions extends ClassifyOptions {
    * defaults. See extension/lib/review.ts.
    */
   review?: ReviewOptions | boolean;
+  /**
+   * Enforce the caller's undo preferences (src/preferences.ts) on every write: a never-touch rule
+   * denies the call with its reason, an ask-first rule asks a person. On by default when a journal
+   * database is set; `false` turns it off. `slot` is the memory slot's name, so its own tools pass
+   * (default "undo-preferences"; `forget` keeps its own approval).
+   */
+  preferences?: { slot?: string } | false;
 }
 
 const MAX_TRACKED_TURNS = 500;
@@ -171,9 +178,45 @@ export function rewindPolicy(opts: RewindPolicyOptions = {}) {
     return hit.plan.kind === "update" ? "reversible" : "compensable";
   }
 
+  const prefSlot = opts.preferences === false ? null : (opts.preferences?.slot ?? "undo-preferences");
+
+  /** The caller's rules that this call falls under, or null when none apply. */
+  async function preferenceDecision(ctx: PolicyContext): Promise<PolicyDecision | null> {
+    const principal = ctx.session.auth?.current?.principalId;
+    const url = opts.databaseUrl ?? (process.env.REWIND_DATABASE_URL || process.env.DATABASE_URL);
+    if (!prefSlot || !principal || !url) return null;
+    const [{ connect }, { listPreferences, rulesFor }] = await Promise.all([
+      import("../extension/lib/db.ts"),
+      import("../extension/lib/preferences.ts"),
+    ]);
+    const prefs = await listPreferences(await connect(url), { principal });
+    if (prefs.length === 0) return null;
+    const { deny, ask } = rulesFor(prefs, ctx.toolName, ctx.toolInput);
+    if (deny.length) {
+      const p = deny[0]!;
+      return {
+        type: "denied",
+        reason: `Refused by Rewind: this person asked never to touch "${p.match}" (undo preference ${p.id}${p.note ? `: ${p.note}` : ""}). Do not retry it another way; tell them, and they can remove the preference if they mean to.`,
+      };
+    }
+    return ask.length ? "user-approval" : null;
+  }
+
   return async (ctx: PolicyContext): Promise<PolicyDecision> => {
+    if (prefSlot && ctx.toolName.startsWith(`${prefSlot}__`)) return undefined; // `forget` asks through its own approval
     const viaConnection = await connectionClass(ctx);
     const cls: ReversibilityClass = viaConnection ?? classify(ctx.toolName, opts);
+    if (cls !== "read" && cls !== "sandbox" && cls !== "restore") {
+      // Undo is not held to the rules: putting back the agent's own change is what the person wants.
+      let pref: PolicyDecision | null;
+      try {
+        pref = await preferenceDecision(ctx);
+      } catch (err) {
+        if ((err as { code?: string }).code !== "42P01") return "user-approval"; // cannot read the rules: fail closed
+        pref = null;
+      }
+      if (pref) return pref;
+    }
     switch (cls) {
       case "read":
       case "restore":
