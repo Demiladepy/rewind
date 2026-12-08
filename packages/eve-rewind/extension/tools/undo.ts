@@ -1,6 +1,6 @@
 import { defineWorkflowTool } from "eve/tools";
 import { z } from "zod";
-import { planUndo, skipOne, undoOne } from "../lib/steps.ts";
+import { planUndo, queueUndoNotice, skipOne, undoOne } from "../lib/steps.ts";
 import type { UndoOutcome } from "../lib/undo.ts";
 
 export default defineWorkflowTool({
@@ -71,6 +71,9 @@ export default defineWorkflowTool({
       }
     }
 
+    const lines = results.map((r) => ({ target: r.target, result: r.result, change: r.summary }));
+    const notified = await queueUndoNotice(ref, lines);
+
     const count = (r: UndoOutcome["result"]) => results.filter((x) => x.result === r).length;
     return {
       undone: count("rewound"),
@@ -81,6 +84,7 @@ export default defineWorkflowTool({
       neverLanded: count("nothing"),
       failed: count("failed"),
       results: results.map((r) => ({ target: r.target, result: r.result, change: r.summary, detail: r.detail })),
+      ...(notified ? { notified: "A notice of this undo will be sent once to the configured Slack channel and/or email." } : {}),
     };
   },
 });

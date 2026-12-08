@@ -251,6 +251,16 @@ reply. Needs a GitHub App of your own (`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`
 against a stand-in GitHub API with signed webhooks
 ([trial 1](evidence/runs/20261208T-github-channel-trial1/README.md), 11 of 11), not with a real App.
 
+**Undo notices** (`extension/lib/notify.ts`, eve's durable cross-channel notification pattern):
+after an undo, the people who should know get one Slack message and/or one email saying what was put
+back and what was not. The undo only writes rows to an outbox, keyed by the undo call; an
+every-minute schedule leases and sends them. The hard case is a send whose answer is lost: the
+email carries the outbox key as its idempotency key, and each Slack message carries it in its
+metadata, so a retry first looks for the earlier message and finds it instead of posting twice. On
+with `notify` in the extension config (the demo: `REWIND_NOTIFY_SLACK_CHANNEL`,
+`REWIND_NOTIFY_EMAIL`). Checked end to end with a stand-in Slack that drops the first answer
+([trial 1](evidence/runs/20261208T-undo-notice-trial1/README.md), 12 of 12).
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record

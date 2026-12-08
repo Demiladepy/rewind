@@ -28,6 +28,18 @@ export default rewind({
   ...(GITHUB_API ? { openapi: [GITHUB_API] } : {}),
   // GitHub's MCP server (agent/connections/github-mcp.ts), with the recipe for its issue tools.
   ...(GITHUB_MCP ? { mcp: [GITHUB_MCP] } : {}),
+  // After each undo, one notice to a Slack channel and/or email addresses, sent from an outbox.
+  ...(env.REWIND_NOTIFY_SLACK_CHANNEL || env.REWIND_NOTIFY_EMAIL
+    ? {
+        notify: {
+          ...(env.REWIND_NOTIFY_SLACK_CHANNEL && env.SLACK_BOT_TOKEN
+            ? { slack: { channelId: env.REWIND_NOTIFY_SLACK_CHANNEL, botToken: env.SLACK_BOT_TOKEN, ...(env.SLACK_API_BASE_URL ? { apiBaseUrl: env.SLACK_API_BASE_URL } : {}) } }
+            : {}),
+          ...(env.REWIND_NOTIFY_EMAIL ? { email: { to: env.REWIND_NOTIFY_EMAIL.split(",").map((x) => x.trim()) } } : {}),
+          ...(env.VERCEL_PROJECT_PRODUCTION_URL ? { timelineUrl: `https://${env.VERCEL_PROJECT_PRODUCTION_URL}/eve/v1/rewind` } : {}),
+        },
+      }
+    : {}),
   blastRadius: { maxWritesPerTurnWithoutApproval: 10 }, // a config choice, not a measured value
   timeline: { accessCode: env.REWIND_TIMELINE_CODE || undefined },
   // Adds rewind__explainer: a read-only subagent that summarises the agent's changes for a person.

@@ -5,7 +5,7 @@
 import { byId, selectForUndo, type Scope } from "./journal.ts";
 import { applyPlanned, currentPlan, discardPlan, endPreview, type PlanItem } from "./plan.ts";
 import { sweep } from "./recover.ts";
-import { deps } from "./runtime.ts";
+import { config, deps } from "./runtime.ts";
 import { skipEntry, undoEntry, type UndoMode, type UndoOutcome } from "./undo.ts";
 import type { CallRef } from "./types.ts";
 
@@ -78,4 +78,17 @@ export async function finishPreview(sessionId: string, discardRest: boolean): Pr
   const n = discardRest ? await discardPlan(d.db, sessionId) : 0;
   await endPreview(d.db, sessionId);
   return n;
+}
+
+// ── Notices ──────────────────────────────────────────────────────────────────────────────────────
+
+/** After an undo call: queue one notice per configured destination, keyed by the call. */
+export async function queueUndoNotice(ref: CallRef, results: { target: string; result: string; change: string }[]): Promise<number> {
+  "use step";
+  const cfg = config().notify;
+  if (!cfg || (!cfg.slack && !cfg.email)) return 0;
+  const { enqueue, undoNotice } = await import("./notify.ts");
+  const notice = undoNotice(results, { actor: ref.actor, timelineUrl: cfg.timelineUrl });
+  if (!notice) return 0;
+  return (await enqueue((await deps()).db, cfg, `undo:${ref.sessionId}:${ref.callId}`, notice)).length;
 }

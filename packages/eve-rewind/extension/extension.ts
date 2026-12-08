@@ -18,6 +18,17 @@ export default defineExtension({
     blastRadius: z
       .object({ maxWritesPerTurnWithoutApproval: z.number().int().positive().default(10) })
       .default({ maxWritesPerTurnWithoutApproval: 10 }),
+    /**
+     * Optional. After each undo, a notice to a Slack channel and/or email addresses, sent once
+     * from a durable outbox by a schedule (every minute). Email goes through the `email` adapter.
+     */
+    notify: z
+      .object({
+        slack: z.object({ channelId: z.string().min(1), botToken: z.string().min(1), apiBaseUrl: z.string().optional() }).optional(),
+        email: z.object({ to: z.array(z.string().min(3)).min(1) }).optional(),
+        timelineUrl: z.string().optional(),
+      })
+      .optional(),
     /** Previews not applied within this many hours are discarded by an hourly schedule. */
     previews: z.object({ expireAfterHours: z.number().positive().default(24) }).optional(),
     /** The /eve/v1/rewind timeline. Set an access code before exposing it publicly. */

@@ -22,6 +22,7 @@ export interface RewindConfig {
   linear: { apiKey: string } | { simulator: true };
   email?: { resend: { apiKey: string; from: string } } | { simulator: true };
   previews?: { expireAfterHours?: number };
+  notify?: import("./notify.ts").NotifyConfig & { timelineUrl?: string };
   blastRadius?: { maxWritesPerTurnWithoutApproval?: number };
   timeline?: { accessCode?: string };
   explainer?: { model: string; modelContextWindowTokens?: number };

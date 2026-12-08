@@ -1,0 +1,149 @@
+{
+  "at": "2026-12-08T13:58:31.269Z",
+  "model": "anthropic/claude-sonnet-5.5",
+  "journal": [
+    {
+      "id": "e7499971-5aa4-42c5-b504-ca5f93b1f404",
+      "tool": "rewind__linear_set_priority",
+      "status": "rewound",
+      "rewindOf": null,
+      "summary": "ENG-3 priority: Medium → Low"
+    },
+    {
+      "id": "3a43559f-965a-4a9d-b383-aad1a8c09c03",
+      "tool": "undo",
+      "status": "verified",
+      "rewindOf": "e7499971-5aa4-42c5-b504-ca5f93b1f404",
+      "summary": "undo: ENG-3 priority: Low → Medium"
+    }
+  ],
+  "outbox": [
+    {
+      "key": "undo:session_01M9AZ4HY08C4BHPV8CMS3Y12C:toolu_01Scz7WnQTSVG9bx7hKSkZ1T:slack",
+      "provider": "slack",
+      "target": "C0OPSNOTE1",
+      "subject": "Rewind undid 1 change by the agent",
+      "message": "Rewind undid 1 change by the agent, asked by slack:T0SIMTEAM1:U0PERSON01:\n• ENG-3 priority: Medium → Low",
+      "status": "sent",
+      "attempts": 2,
+      "providerId": "1796738293.000005",
+      "error": null,
+      "createdAt": "2026-12-08T13:58:04.245Z"
+    },
+    {
+      "key": "undo:session_01M9AZ4HY08C4BHPV8CMS3Y12C:toolu_01Scz7WnQTSVG9bx7hKSkZ1T:email",
+      "provider": "email",
+      "target": "lead@example.com",
+      "subject": "Rewind undid 1 change by the agent",
+      "message": "Rewind undid 1 change by the agent, asked by slack:T0SIMTEAM1:U0PERSON01:\n• ENG-3 priority: Medium → Low",
+      "status": "sent",
+      "attempts": 1,
+      "providerId": "sim_email_77274d1c-4530-4363-951f-761fcc983607",
+      "error": null,
+      "createdAt": "2026-12-08T13:58:04.246Z"
+    }
+  ],
+  "emails": [
+    {
+      "subject": "Rewind undid 1 change by the agent",
+      "body": "Rewind undid 1 change by the agent, asked by slack:T0SIMTEAM1:U0PERSON01:\n• ENG-3 priority: Medium → Low"
+    }
+  ],
+  "slack": [
+    {
+      "method": "chat.getPermalink",
+      "channel": "C0WORK0001",
+      "ts": null,
+      "dropped": false,
+      "metadata": null,
+      "text": ""
+    },
+    {
+      "method": "chat.postMessage",
+      "channel": "C0WORK0001",
+      "ts": "1796738274.000002",
+      "dropped": false,
+      "metadata": null,
+      "text": "I changed the priority of ENG-3 (\"Migrate cron jobs to queues\") from Medium to Low. Linear shows the new value.\n\nSay \"undo\" to reverse this."
+    },
+    {
+      "method": "chat.postMessage",
+      "channel": "C0WORK0001",
+      "ts": "1796738284.000004",
+      "dropped": false,
+      "metadata": null,
+      "text": "I undid it. ENG-3 is back to Medium priority."
+    },
+    {
+      "method": "chat.postMessage",
+      "channel": "C0OPSNOTE1",
+      "ts": "1796738293.000005",
+      "dropped": true,
+      "metadata": {
+        "event_type": "rewind_undo_notice",
+        "event_payload": {
+          "key": "undo:session_01M9AZ4HY08C4BHPV8CMS3Y12C:toolu_01Scz7WnQTSVG9bx7hKSkZ1T:slack"
+        }
+      },
+      "text": "Rewind undid 1 change by the agent, asked by slack:T0SIMTEAM1:U0PERSON01:\n• ENG-3 priority: Medium → Low"
+    },
+    {
+      "method": "conversations.history",
+      "channel": "C0OPSNOTE1",
+      "ts": null,
+      "dropped": false,
+      "metadata": null,
+      "text": ""
+    }
+  ],
+  "checks": [
+    {
+      "says": "ENG-3 is Low after the request",
+      "pass": true
+    },
+    {
+      "says": "ENG-3 is back to 3 after \"undo that\"",
+      "pass": true
+    },
+    {
+      "says": "the undo queued 2 notices (Slack, email): slack, email",
+      "pass": true
+    },
+    {
+      "says": "nothing was sent before the schedule ran",
+      "pass": true
+    },
+    {
+      "says": "first run: Slack got the notice, but its answer was lost",
+      "pass": true
+    },
+    {
+      "says": "first run: the Slack row went back to pending (outcome unknown)",
+      "pass": true
+    },
+    {
+      "says": "first run: the email was sent",
+      "pass": true
+    },
+    {
+      "says": "second run: both rows are sent",
+      "pass": true
+    },
+    {
+      "says": "second run: the earlier Slack message was found, not posted again (1 notice in C0OPSNOTE1)",
+      "pass": true
+    },
+    {
+      "says": "second run: it looked in the channel's history first",
+      "pass": true
+    },
+    {
+      "says": "one email: \"Rewind undid 1 change by the agent\"",
+      "pass": true
+    },
+    {
+      "says": "a third run sends nothing more",
+      "pass": true
+    }
+  ]
+}
