@@ -237,7 +237,7 @@ export const DEMO_HTML = /* html */ `<!doctype html>
         if (c) {
           c.classList.add("done");
           for (const b of c.querySelectorAll("button")) { b.disabled = true; b.classList.remove("primary"); }
-          const how = d.outcome === "answered" || d.outcome === "responded" ? null
+          const how = ["answered", "responded", "accepted", "approved"].includes(d.outcome) ? null
             : d.outcome === "withdrawn" ? "Withdrawn: you sent a new message, so this call did not run."
             : d.outcome ? "Closed: " + d.outcome : null;
           if (how && !c.querySelector(".outcome")) c.appendChild(el("div", "outcome", how));

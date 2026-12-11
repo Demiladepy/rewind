@@ -1,5 +1,9 @@
 # Submission kit
 
+> Superseded for the final entry (2026-12-11): the post and form fields are in
+> [submission-post.md](submission-post.md), and the video's voiceover script is in
+> [video-voiceover.md](video-voiceover.md). This file is the earlier plan, kept as written.
+
 Everything here uses numbers from `evidence/runs/` (2026-12-04). If a run is regenerated, update the
 numbers from its `verifier.txt` before posting. Rewind is a community project: never say or imply
 that Vercel or the eve team made, endorsed or supports it.
