@@ -153,7 +153,7 @@ export const TIMELINE_HTML = `<!doctype html>
   if (session) {
     const a = document.getElementById("scope-session");
     a.hidden = false; a.href = "?session=" + encodeURIComponent(session); a.setAttribute("aria-current", "true");
-    a.textContent = "Session " + session.slice(0, 8);
+    a.textContent = "This conversation";
   } else document.getElementById("scope-all").setAttribute("aria-current", "true");
 
   let last = "";
@@ -185,7 +185,7 @@ export const TIMELINE_HTML = `<!doctype html>
         key = k;
         const t = el("section", "turn");
         const h = el("h2");
-        h.append(el("span", null, day(e.at)), el("span", null, "session " + e.sessionId.slice(0, 8)), el("span", null, "turn " + e.turnId.slice(0, 8)));
+        h.append(el("span", null, day(e.at)), el("span", null, "session …" + e.sessionId.slice(-6)), el("span", null, "turn " + (e.turnId.length > 12 ? "…" + e.turnId.slice(-6) : e.turnId)));
         group = el("ol");
         t.append(h, group);
         root.append(t);

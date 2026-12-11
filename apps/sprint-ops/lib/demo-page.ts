@@ -47,20 +47,42 @@ export const DEMO_HTML = /* html */ `<!doctype html>
   form button:disabled { opacity:.4; cursor:default; }
   iframe { width:100%; height:100%; border:0; background:var(--panel); }
   .status { font-size:12px; color:var(--muted); }
+  .msg:empty { display:none; }
+  .agent.md { white-space:normal; }
+  .agent.md p { margin:0 0 8px; } .agent.md p:last-child { margin-bottom:0; }
+  .agent.md ul { margin:0 0 8px; padding-left:20px; } .agent.md li { margin:2px 0; }
+  .agent.md table { border-collapse:collapse; margin:4px 0 8px; font-size:13px; }
+  .agent.md th, .agent.md td { border-bottom:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+  .agent.md th { font-weight:600; }
+  .agent.md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; background:#f3f3f3; border-radius:4px; padding:0 4px; }
+  .intro { max-width:560px; margin:8px auto 0; font-size:14px; line-height:1.55; color:var(--text); }
+  .intro h2 { font-size:20px; margin:0 0 10px; letter-spacing:-0.01em; }
+  .intro ol { padding-left:20px; } .intro li { margin:6px 0; }
+  .card .fields { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; color:var(--muted); margin:0 0 10px; white-space:pre-wrap; }
+  .card .outcome { font-size:12px; color:var(--muted); margin-top:8px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Rewind demo</h1>
-  <span class="tag">sprint-ops agent · every Linear write is journalled and can be undone</span>
+  <span class="tag">an eve agent on a real Linear team · every change is journalled, checked and undoable</span>
   <span class="spacer"></span>
-  <span class="status" id="status">new conversation</span>
+  <span class="status" id="status"></span>
   <button type="button" id="new">New conversation</button>
 </header>
 <main>
   <section id="chat" aria-label="Chat with the agent">
     <div id="log" aria-live="polite">
-      <div class="note">Ask the agent to change the sprint, then ask it to undo. The timeline on the right fills in as it works.</div>
+      <div class="intro" id="intro">
+        <h2>Agents make changes. Rewind makes them undoable.</h2>
+        <p>This agent manages a real Linear team (RWD). Every write goes through Rewind: the before-state is journalled first, the result is read back, and any change can be put back exactly, without overwriting a teammate's later edit.</p>
+        <ol>
+          <li><b>Ask for a change.</b> "Cancel every stale issue and leave a one-line comment on each saying why."</li>
+          <li><b>Watch the timeline</b> on the right: each write, whether it can be undone, and what checked it.</li>
+          <li><b>Say "Undo that."</b> Everything comes back; comments are deleted, and Rewind says what it cannot take back.</li>
+        </ol>
+        <p class="muted">Email is irreversible, so it always waits for your approval. Writes that can notify people are reviewed first.</p>
+      </div>
     </div>
     <div id="suggest"></div>
     <form id="form">
@@ -105,6 +127,7 @@ export const DEMO_HTML = /* html */ `<!doctype html>
   }
 
   async function sendMessage(message) {
+    const intro = document.getElementById("intro"); if (intro) intro.remove();
     add(el("div", "msg user", message));
     setBusy(true);
     try {
@@ -123,10 +146,39 @@ export const DEMO_HTML = /* html */ `<!doctype html>
     catch (e) { add(el("div", "note bad", "Could not answer: " + e.message)); for (const b of card.querySelectorAll("button")) b.disabled = false; }
   }
 
+  const finalized = new Set();
+  const raw = new Map();
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function inline(t) { return esc(t).replace(/\\*\\*([^*]+)\\*\\*/g, "<b>$1</b>").replace(/\\x60([^\\x60]+)\\x60/g, "<code>$1</code>"); }
+  function md(text) {
+    const out = []; let list = null; let table = null;
+    const flushTable = () => { if (!table) return; const [head, ...rows] = table; out.push("<table><thead><tr>" + head.map((c) => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>" + rows.map((r) => "<tr>" + r.map((c) => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>"); table = null; };
+    for (const line of text.split("\\n")) {
+      if (/^\\s*\\|.*\\|\\s*$/.test(line)) {
+        if (/^\\s*\\|[\\s:|-]+\\|\\s*$/.test(line)) continue;
+        if (list) { out.push("<ul>" + list.join("") + "</ul>"); list = null; }
+        (table = table || []).push(line.trim().slice(1, -1).split("|").map((c) => c.trim()));
+        continue;
+      }
+      flushTable();
+      const li = line.match(/^\\s*[-*]\\s+(.*)$/);
+      if (li) { if (!list) { list = []; } list.push("<li>" + inline(li[1]) + "</li>"); continue; }
+      if (list) { out.push("<ul>" + list.join("") + "</ul>"); list = null; }
+      if (line.trim()) out.push("<p>" + inline(line.replace(/^#+\\s*/, "")) + "</p>");
+    }
+    if (list) out.push("<ul>" + list.join("") + "</ul>");
+    flushTable();
+    return out.join("");
+  }
   function textPart(id, value, final) {
+    if (finalized.has(id)) return; // a replayed delta after the final text
+    if (!value && !raw.has(id)) return;
     let n = parts.get(id);
-    if (!n) { n = add(el("div", "msg agent", "")); parts.set(id, n); }
-    n.textContent = final ? value : n.textContent + value;
+    if (!n) { n = add(el("div", "msg agent md", "")); parts.set(id, n); }
+    const text = final ? value : (raw.get(id) || "") + value;
+    raw.set(id, text);
+    if (final) finalized.add(id);
+    n.innerHTML = md(text);
     scroll();
   }
 
@@ -160,6 +212,11 @@ export const DEMO_HTML = /* html */ `<!doctype html>
     const r = d.request || {};
     const card = el("div", "card");
     card.appendChild(el("div", "prompt", r.prompt || (r.kind === "approval" ? "Approve this action?" : "The agent is asking")));
+    const sub = d.subject && d.subject.call;
+    if (sub && sub.input && typeof sub.input === "object") {
+      const lines = Object.entries(sub.input).map(([k, v]) => k + ": " + (typeof v === "string" ? v : JSON.stringify(v))).join("\\n");
+      if (lines) card.appendChild(el("div", "fields", lines.length > 600 ? lines.slice(0, 600) + "…" : lines));
+    }
     const opts = el("div", "opts");
     const options = (r.options && r.options.length) ? r.options : r.kind === "approval" ? [{ id: "approve", label: "Approve" }, { id: "deny", label: "Deny" }] : [];
     options.forEach((o, i) => { const b = el("button", i === 0 ? "primary" : null, o.label || o.id); b.type = "button"; b.onclick = () => { card.appendChild(el("div", "muted", "You chose: " + (o.label || o.id))); answer(d.interactionId, o.id, card); }; opts.appendChild(b); });
@@ -175,7 +232,18 @@ export const DEMO_HTML = /* html */ `<!doctype html>
       case "call.requested": if (d.capability && d.capability.kind === "tool") callRow(d); break;
       case "call.settled": settleCall(d); break;
       case "interaction.opened": openCard(d); break;
-      case "interaction.settled": { const c = cards.get(d.interactionId); if (c) { c.classList.add("done"); for (const b of c.querySelectorAll("button")) b.disabled = true; } break; }
+      case "interaction.settled": {
+        const c = cards.get(d.interactionId);
+        if (c) {
+          c.classList.add("done");
+          for (const b of c.querySelectorAll("button")) { b.disabled = true; b.classList.remove("primary"); }
+          const how = d.outcome === "answered" || d.outcome === "responded" ? null
+            : d.outcome === "withdrawn" ? "Withdrawn: you sent a new message, so this call did not run."
+            : d.outcome ? "Closed: " + d.outcome : null;
+          if (how && !c.querySelector(".outcome")) c.appendChild(el("div", "outcome", how));
+        }
+        break;
+      }
       case "turn.started": setBusy(true); break;
       case "turn.settled": setBusy(false); if (d.outcome && d.outcome !== "completed") add(el("div", "note bad", "Turn " + d.outcome)); $("timeline").contentWindow && $("timeline").contentWindow.location.reload(); break;
       case "model.settled": if (d.outcome === "failed" && d.error) add(el("div", "note bad", "Model call failed: " + d.error.message)); break;

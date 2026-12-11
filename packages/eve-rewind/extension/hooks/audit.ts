@@ -15,6 +15,8 @@ function classOf(name: string): ReversibilityClass {
   const sep = name.lastIndexOf("__");
   const suffix = sep >= 0 ? name.slice(sep + 2) : name;
   if (sep >= 0 && REWIND_TOOLS[suffix]) return REWIND_TOOLS[suffix]!;
+  // Rewind's own undo-preferences memory slot: its tools only change Rewind's rules table.
+  if (name.startsWith("undo-preferences__")) return "read";
   return BUILTIN_TOOLS[name] ?? (name.startsWith("eve__") ? "read" : "unknown");
 }
 
