@@ -12,7 +12,9 @@ Vercel or the eve team.
 | | |
 |---|---|
 | **Docs site** | https://rewind-sprint-ops.vercel.app/docs (public: every feature, linked to its code and evidence) |
-| **Live demo** | https://rewind-sprint-ops.vercel.app/demo (chat beside the live timeline; login in the submission) |
+| **Live demo** | https://rewind-sprint-ops.vercel.app/demo (chat beside the live journal, two tabs: Sprint board on real Linear, Life admin; login in the submission) |
+| **Install** | `eve registry add @rewind=https://rewind-sprint-ops.vercel.app/r/{name}.json` then `eve add @rewind/rewind` ([checked in a new eve 1.11 project](evidence/runs/20261211T-registry-install-trial1/README.md)) |
+| **Videos** | Sprint board (1:55) and Life admin (1:46), with voiceover scripts: [docs/video-voiceover.md](docs/video-voiceover.md), [docs/video-life-admin.md](docs/video-life-admin.md) |
 | **Live check** | [20 of 20 against production](evidence/runs/20261211T-smoke-live-trial2/README.md) on 2026-12-11: a real Linear write, its undo, an email held for approval |
 | **Evidence** | [`evidence/runs/`](evidence/runs): every run, failures included, each with a README |
 
@@ -80,7 +82,8 @@ speaks the real API (Slack, GitHub), not a live workspace.
 | Undo notices (Slack + email, once) | `extension/lib/notify.ts` | stand-in Slack, email simulator | [trial 2](evidence/runs/20261208T-undo-notice-trial2/README.md) |
 | Undo preferences (eve memory, enforced) | `src/preferences.ts` | stand-in Slack | [trial 3](evidence/runs/20261208T-undo-preferences-trial3/README.md) |
 | Subagents and remote agents | `extension/lib/lineage.ts` | local servers | [subagent](evidence/runs/20261208T-subagent-undo-trial1/README.md) · [remote](evidence/runs/20261208T-remote-agent-undo-trial1/README.md) |
-| Preview ("show me first") | `extension/lib/plan.ts` | tests | - |
+| Preview ("show me first") | `extension/lib/plan.ts` | tests, live demo (Life admin) | [life trial 3](evidence/runs/20261205T-life-model-trial3) |
+| eve registry (hosted) | `registry/`, `apps/sprint-ops/agent/channels/registry.ts` | a new eve 1.11 project | [install trial 1](evidence/runs/20261211T-registry-install-trial1/README.md) |
 | Channels: web, Slack, Linear Agent Sessions, GitHub, MCP | `apps/sprint-ops/agent/channels/` | live (web, Slack, MCP); stand-ins (Linear, GitHub) | [Slack](evidence/runs/20261205T-slack-hosted) · [Linear](evidence/runs/20261208T-linear-session-trial1/README.md) · [GitHub](evidence/runs/20261208T-github-channel-trial1/README.md) · [MCP](evidence/runs/20261208T-mcp-hosted-trial1) |
 
 Paths under `extension/` and `src/` are in `packages/eve-rewind/`.
@@ -390,7 +393,25 @@ the conversation after that step (and the step itself with `inclusive`), newest 
 
 ## Install
 
-Requirements: Node 24+, eve 1.7.0, Postgres.
+Requirements: Node 24+, eve 1.7.0 or later (checked with 1.11.0 through the registry), Postgres.
+
+**From Rewind's eve registry** (served by the deployment; the package, 0.1.0, is served there too,
+since it is not on npm):
+
+```bash
+eve registry add @rewind=https://rewind-sprint-ops.vercel.app/r/{name}.json
+```
+
+```bash
+eve add @rewind/rewind
+```
+
+This creates `agent/extensions/rewind.ts`. Then add `approval: rewindPolicy()` to `defineAgent`
+and set `REWIND_DATABASE_URL`. Rewind is not in eve's official registry: that needs an issue and a
+maintainer's agreement first. The registry's source is in [`registry/`](registry); rebuild what the
+deployment serves with `node scripts/build-registry.mjs`.
+
+**By hand:**
 
 The package is not published to npm yet. Use it from this workspace. `eve build` validates the mount
 config, so set `REWIND_DATABASE_URL` when building (the value is read again at runtime, not stored in

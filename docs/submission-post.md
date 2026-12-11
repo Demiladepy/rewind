@@ -18,7 +18,7 @@ https://github.com/Demiladepy/rewind
 Rewind: an eve extension that makes every change an agent makes undoable, even after a crash.
 ```
 
-**YouTube Video:** the 2:00 demo with your voiceover (see `docs/video-voiceover.md`). Upload it as
+**YouTube Video:** the 1:55 Sprint board video with your voiceover (`docs/video-voiceover.md`); the 1:46 Life admin video (`docs/video-life-admin.md`) can go in a reply or the README. Upload it as
 Unlisted or Public. A Private video can't be watched by the reviewers.
 
 The form builds this post from those fields:
