@@ -333,7 +333,7 @@
     row.appendChild(what);
     const tags = el("span", "tags"); row.appendChild(tags);
     g.box.appendChild(row); g.n += 1; g.count.textContent = g.n + (g.n === 1 ? " step" : " steps");
-    calls.set(d.callId, { row, s, tags, name });
+    calls.set(d.callId, { row, s, tags, name, input: d.input });
     scroll();
   }
   function tag(box, cls, text) { box.appendChild(el("span", "tag " + cls, text)); }
@@ -377,9 +377,11 @@
     card.appendChild(el("div", "k", r.kind === "approval" ? "Needs your approval" : "The agent is asking"));
     card.appendChild(el("div", "prompt", r.prompt || (r.kind === "approval" ? "Approve this action?" : "")));
     const sub = d.subject && d.subject.call;
-    if (sub && sub.input && typeof sub.input === "object") {
+    // The approval names the call; its input is on the call itself when the event leaves it out.
+    const input = (sub && sub.input) || (sub && calls.get(sub.callId) && calls.get(sub.callId).input);
+    if (input && typeof input === "object") {
       const dl = el("dl");
-      for (const [k, v] of Object.entries(sub.input).slice(0, 8)) {
+      for (const [k, v] of Object.entries(input).slice(0, 8)) {
         const val = typeof v === "string" ? v : JSON.stringify(v);
         dl.appendChild(el("dt", null, k)); dl.appendChild(el("dd", null, val.length > 240 ? val.slice(0, 240) + "…" : val));
       }
