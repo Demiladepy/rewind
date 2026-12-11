@@ -15,9 +15,9 @@ const json = (body: unknown, status = 200) =>
 
 export default defineChannel({
   routes: [
-    GET("/r/registry.json", async () => json(REGISTRY)),
     GET("/r/:name", async (request) => {
       const file = new URL(request.url).pathname.split("/").pop() ?? "";
+      if (file === "registry.json") return json(REGISTRY);
       if (file === TARBALL_NAME) {
         return new Response(Buffer.from(TARBALL_BASE64, "base64"), { headers: { "content-type": "application/gzip", "cache-control": "public, max-age=3600" } });
       }
