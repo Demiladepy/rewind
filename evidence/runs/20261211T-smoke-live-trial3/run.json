@@ -1,0 +1,124 @@
+{
+  "at": "2026-12-11T12:08:29.093Z",
+  "base": "https://rewind-sprint-ops.vercel.app",
+  "session": "wrun_41M9JG1J6A0GYE2PJ0DYX3YZ49",
+  "issue": "RWD-12",
+  "checks": [
+    {
+      "n": 1,
+      "says": "the docs page is public and served",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "n": 2,
+      "says": "the demo page asks for a login",
+      "pass": true
+    },
+    {
+      "n": 3,
+      "says": "the demo page opens with the login",
+      "pass": true
+    },
+    {
+      "n": 4,
+      "says": "the timeline refuses a request without its code",
+      "pass": true
+    },
+    {
+      "n": 5,
+      "says": "the timeline data answers with the code, on real Linear",
+      "pass": true,
+      "detail": "source linear"
+    },
+    {
+      "n": 6,
+      "says": "the eve session API refuses an anonymous caller",
+      "pass": true
+    },
+    {
+      "n": 7,
+      "says": "the MCP endpoint refuses an anonymous caller",
+      "pass": true
+    },
+    {
+      "n": 8,
+      "says": "Slack refuses a request with a bad signature",
+      "pass": true
+    },
+    {
+      "n": 9,
+      "says": "Linear refuses a request with a bad signature",
+      "pass": true
+    },
+    {
+      "n": 10,
+      "says": "GitHub refuses a request with a bad signature",
+      "pass": true
+    },
+    {
+      "n": 11,
+      "says": "GitHub accepts a ping signed with the configured secret",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "n": 12,
+      "says": "a read-only question is answered from Linear",
+      "pass": true,
+      "detail": "settled"
+    },
+    {
+      "n": 13,
+      "says": "RWD-12 is Urgent in Linear (read directly from Linear)",
+      "pass": true,
+      "detail": "4 → 1"
+    },
+    {
+      "n": 14,
+      "says": "Rewind journalled it once, verified and reversible",
+      "pass": true,
+      "detail": "verified/reversible"
+    },
+    {
+      "n": 15,
+      "says": "RWD-12 is back to 4 in Linear",
+      "pass": true,
+      "detail": "now 4"
+    },
+    {
+      "n": 16,
+      "says": "the undo row points at that entry and is verified",
+      "pass": true
+    },
+    {
+      "n": 17,
+      "says": "the undo tool reports exactly one change undone",
+      "pass": true,
+      "detail": "undone 1"
+    },
+    {
+      "n": 18,
+      "says": "the agent tells the person it was undone",
+      "pass": true
+    },
+    {
+      "n": 19,
+      "says": "the irreversible email waits for a person's approval",
+      "pass": true,
+      "detail": "paused"
+    },
+    {
+      "n": 20,
+      "says": "after Deny, the email call ended without running",
+      "pass": true,
+      "detail": "rejected"
+    }
+  ],
+  "replies": [
+    "Three issues carry the `stale` label:\n\n- RWD-4: Old onboarding experiment cleanup (Backlog, unassigned, low priority)\n- RWD-9: Legacy PDF export (unused) (Backlog, unassigned, no priority)\n- RWD-11: Spike: offline mode (Backlog, unassigned, no priority)",
+    "RWD-12 (\"Write sprint retro notes\"): priority changed from Low to Urgent. I changed nothing else.\n\nSay \"undo\" to reverse this.",
+    "I undid it. RWD-12's priority is back to Low. Rewind also sent a notice of the undo to the configured Slack channel or email.",
+    ""
+  ]
+}
