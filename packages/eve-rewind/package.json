@@ -1,6 +1,6 @@
 {
   "name": "@demilade/eve-rewind",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "eve": {
     "extension": {
@@ -60,5 +60,11 @@
     "node": ">=24"
   },
   "description": "Journal, gate, and undo the real-world changes an eve agent makes.",
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Demiladepy/rewind",
+    "directory": "packages/eve-rewind"
+  },
+  "homepage": "https://rewind-sprint-ops.vercel.app/docs"
 }

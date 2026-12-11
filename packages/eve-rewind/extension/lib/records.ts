@@ -132,9 +132,25 @@ export function pickFields(a: RecordAdapter, from: Record<string, unknown>, fiel
 const sameAll = (a: RecordAdapter, fields: readonly string[], x: Record<string, unknown>, y: Record<string, unknown>) =>
   fields.every((f) => sameRecordValue(a, f, x[f], y[f]));
 
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-12-08T15:00:00+01:00" as "Tue 8 Dec 15:00", in the time it was written in (no time zone conversion). */
+export function showDateTime(v: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v);
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  return `${DAYS[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()]} ${d} ${MONTHS[mo - 1]} ${m[4]}:${m[5]}`;
+}
+
 export function showValue(a: RecordAdapter, field: string, value: unknown): string {
   if (a.show) return a.show(field, value);
   if (value === null || value === undefined || value === "") return "(none)";
+  if (typeof value === "string") {
+    const when = showDateTime(value);
+    if (when) return when;
+  }
+  if (Array.isArray(value) && value.every((x) => typeof x === "string" || typeof x === "number")) return value.length ? value.join(", ") : "(none)";
   const s = typeof value === "string" ? value : JSON.stringify(value);
   return s.length > 80 ? `${s.slice(0, 77)}...` : s;
 }

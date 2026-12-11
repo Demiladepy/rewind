@@ -43,7 +43,7 @@ test("records: a field change is journalled, verified and undone", async () => {
   const r = await writeRecord(deps, callRef("t-move"), { tool: "calendar_move", adapter: adapter(), id: "ev1", patch: { start: "2026-12-14T09:00", end: "2026-12-14T09:15" } });
   assert.equal(r.status, "verified");
   assert.equal((await event("ev1")).start, "2026-12-14T09:00");
-  assert.match(r.summary, /start: 2026-12-11T09:00 → 2026-12-14T09:00/);
+  assert.match(r.summary, /start: Fri 11 Dec 09:00 → Mon 14 Dec 09:00/);
 
   const u = await undoEntry(deps, callRef("t-undo"), r.entryId!);
   assert.equal(u.result, "rewound");

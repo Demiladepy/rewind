@@ -85,6 +85,18 @@ export const TIMELINE_HTML = `<!doctype html>
     li.row .what { grid-column: 2; grid-row: 1 / span 2; }
     li.row .right { grid-column: 2; justify-content: flex-start; }
   }
+  /* Inside the demo page (?embed=1): no page title, limits or legend; one compact row of numbers. */
+  body.embed .wrap { padding: 14px 18px 40px; max-width: none; }
+  body.embed header { padding-bottom: 10px; align-items: center; }
+  body.embed header h1 { font-size: 15px; margin: 0; }
+  body.embed header h1 .mark { font-size: 14px; }
+  body.embed .tag, body.embed footer, body.embed .legend { display: none; }
+  body.embed .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.embed .stat { padding: 10px 0; }
+  body.embed .stat + .stat { padding-left: 12px; border-left: 1px solid var(--line); }
+  body.embed .stat:nth-child(3) { padding-left: 12px; border-left: 1px solid var(--line); }
+  body.embed .stat b { font-size: 20px; }
+  body.embed .stat span { font-size: 11px; }
   @media (prefers-reduced-motion: reduce) { .st.intent::before { animation: none; } }
 </style>
 </head>
@@ -147,12 +159,15 @@ export const TIMELINE_HTML = `<!doctype html>
   const CLASS = { reversible: "Reversible", compensable: "Compensable", irreversible: "Irreversible" };
   const params = new URLSearchParams(location.search);
   const session = params.get("session");
+  const embed = params.get("embed") === "1";
+  if (embed) document.body.classList.add("embed");
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
   const day = (iso) => new Date(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  if (embed) document.getElementById("scope-all").href = "?embed=1";
   if (session) {
     const a = document.getElementById("scope-session");
-    a.hidden = false; a.href = "?session=" + encodeURIComponent(session); a.setAttribute("aria-current", "true");
+    a.hidden = false; a.href = "?session=" + encodeURIComponent(session) + (embed ? "&embed=1" : ""); a.setAttribute("aria-current", "true");
     a.textContent = "This conversation";
   } else document.getElementById("scope-all").setAttribute("aria-current", "true");
 
