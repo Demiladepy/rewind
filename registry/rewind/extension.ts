@@ -3,9 +3,8 @@ import rewind from "@demilade/eve-rewind";
 // Rewind: every write the agent makes is journalled before it happens and can be undone.
 // Docs: https://rewind-sprint-ops.vercel.app/docs
 //
-// Also set the approval policy in agent/agent.ts:
-//   import { rewindPolicy } from "@demilade/eve-rewind/policy";
-//   export default defineAgent({ model: "...", approval: rewindPolicy() });
+// Also set the approval policy in agent/agent.ts: add approval: rewindPolicy() to defineAgent,
+// with rewindPolicy imported from the package's /policy entry point.
 //
 // Without LINEAR_API_KEY, Rewind runs against a built-in Linear simulator, so you can try it with
 // no Linear account. The journal needs Postgres (REWIND_DATABASE_URL, or DATABASE_URL as Neon sets it).
