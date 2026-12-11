@@ -12,6 +12,8 @@ post.
 
 ## Video 1: Sprint board (2:10), the one for the form
 
+Uploaded: https://youtu.be/HBmQKfFmf0U
+
 **Title**
 
 ```
@@ -55,6 +57,8 @@ Built for the eve Builder Challenge. A community project: not made, endorsed or 
 ---
 
 ## Video 2: Life admin (1:41)
+
+Uploaded: https://youtu.be/gY6rA8Y9gTU
 
 **Title**
 

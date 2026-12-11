@@ -167,7 +167,8 @@ export const DOCS_HTML = `<!doctype html>
     <h1>Agents make changes.<br>Rewind makes them undoable.</h1>
     <p>Rewind is an eve extension. It journals every write an agent makes before the write happens, undoes it exactly on request, refuses to overwrite a person's later edit, and after a crash tells the agent the truth about what landed, so a write is never repeated.</p>
     <div class="btns">
-      <a class="btn primary" href="/demo">Open the live demo</a>
+      <a class="btn primary" href="https://youtu.be/HBmQKfFmf0U">Watch the video (2:10)</a>
+      <a class="btn" href="/demo">Open the live demo</a>
       <a class="btn" href="/eve/v1/rewind">Timeline</a>
       <a class="btn" href="${REPO}">Source on GitHub</a>
       <a class="btn" href="${blob("README.md")}">README</a>
@@ -179,8 +180,8 @@ export const DOCS_HTML = `<!doctype html>
     <h2>Try it</h2>
     <p class="lead">The demo is the deployed agent: a chat on the left, Rewind's journal on the right. Two scenarios, one agent.</p>
     <div class="grid">
-      <article class="card"><h3>Sprint board · real Linear</h3><p>"Cancel every stale issue and leave a one-line comment on each saying why." Status changes run; comments are held for a review, then a person. Press <b>↺ Undo</b>: statuses come back exactly, comments are deleted.</p><p class="meta"><a href="/demo">Open the demo</a> · video: <a href="${blob("docs/video-voiceover.md")}">script</a></p></article>
-      <article class="card"><h3>Life admin · calendar &amp; inbox</h3><p>"Show me first: move my dentist to Thursday, archive the two newsletters, draft a reply to Ada." One plan card, <b>Apply all</b>, then <b>↺ Undo</b>: the dentist moves back, the newsletters return, the draft is deleted.</p><p class="meta"><a href="/demo">Open the demo</a> (Life admin tab) · video: <a href="${blob("docs/video-life-admin.md")}">script</a></p></article>
+      <article class="card"><h3>Sprint board · real Linear</h3><p>"Cancel every stale issue and leave a one-line comment on each saying why." Status changes run; comments are held for a review, then a person. Press <b>↺ Undo</b>: statuses come back exactly, comments are deleted.</p><p class="meta"><a href="/demo">Open the demo</a> · <a href="https://youtu.be/HBmQKfFmf0U">watch the video (2:10)</a></p></article>
+      <article class="card"><h3>Life admin · calendar &amp; inbox</h3><p>"Show me first: move my dentist to Thursday, archive the two newsletters, draft a reply to Ada." One plan card, <b>Apply all</b>, then <b>↺ Undo</b>: the dentist moves back, the newsletters return, the draft is deleted.</p><p class="meta"><a href="/demo">Open the demo</a> (Life admin tab) · <a href="https://youtu.be/gY6rA8Y9gTU">watch the video (1:41)</a></p></article>
       <article class="card"><h3>From your own agent</h3><p>Add Rewind to any eve agent from its registry (below), or talk to this one from Slack, Linear, GitHub comments or an MCP client such as Claude Code.</p><p class="meta"><a href="#install">Install</a> · <a href="#channels">Channels</a></p></article>
     </div>
   </section>

@@ -14,7 +14,7 @@ Vercel or the eve team.
 | **Docs site** | https://rewind-sprint-ops.vercel.app/docs (public: every feature, linked to its code and evidence) |
 | **Live demo** | https://rewind-sprint-ops.vercel.app/demo (chat beside the live journal, two tabs: Sprint board on real Linear, Life admin; login in the submission) |
 | **Install** | `eve registry add @rewind=https://rewind-sprint-ops.vercel.app/r/{name}.json` then `eve add @rewind/rewind` ([checked in a new eve 1.11 project](evidence/runs/20261211T-registry-install-trial1/README.md)) |
-| **Videos** | Sprint board (1:55) and Life admin (1:46), with voiceover scripts: [docs/video-voiceover.md](docs/video-voiceover.md), [docs/video-life-admin.md](docs/video-life-admin.md) |
+| **Videos** | [Sprint board, 2:10](https://youtu.be/HBmQKfFmf0U) (real Linear: change, review, undo, with vs without Rewind) · [Life admin, 1:41](https://youtu.be/gY6rA8Y9gTU) (show me first, apply, undo) |
 | **Live check** | [20 of 20 against production](evidence/runs/20261211T-smoke-live-trial2/README.md) on 2026-12-11: a real Linear write, its undo, an email held for approval |
 | **Evidence** | [`evidence/runs/`](evidence/runs): every run, failures included, each with a README |
 
