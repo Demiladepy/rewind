@@ -9,6 +9,17 @@ later edit, and after a crash tells the agent the truth about what landed, so a 
 It is a community project built for the eve Builder Challenge. It is not made, endorsed or supported by
 Vercel or the eve team.
 
+| | |
+|---|---|
+| **Docs site** | https://rewind-sprint-ops.vercel.app/docs (public: every feature, linked to its code and evidence) |
+| **Live demo** | https://rewind-sprint-ops.vercel.app/demo (chat beside the live timeline; login in the submission) |
+| **Live check** | [20 of 20 against production](evidence/runs/20261211T-smoke-live-trial2/README.md) on 2026-12-11: a real Linear write, its undo, an email held for approval |
+| **Evidence** | [`evidence/runs/`](evidence/runs): every run, failures included, each with a README |
+
+**Contents:** [Tour](#the-60-second-tour) · [Feature index](#feature-index) · [Why](#why) ·
+[How it works](#how-it-works) · [Install](#install) · [Evals and evidence](#evals-and-evidence) ·
+[Limits](#limits) · [Repository](#repository)
+
 ---
 
 ## The 60-second tour
@@ -47,6 +58,35 @@ Vercel or the eve team.
 
 ---
 
+## Feature index
+
+What exists, where it lives, and what it was checked against. "Stand-in" means a local server that
+speaks the real API (Slack, GitHub), not a live workspace.
+
+| Feature | Code | Checked against | Evidence |
+|---|---|---|---|
+| Journal before every write, exact undo | `extension/lib/write.ts`, `undo.ts` | real Linear | [bulk undo](evidence/runs/20261204T092319Z-linear-bulk-undo/verifier.txt) |
+| A person's later edit is kept | `extension/lib/undo.ts` | real Linear | [conflict](evidence/runs/20261204T092319Z-linear-conflict/verifier.txt) |
+| Crash recovery without a duplicate write | `extension/lib/recover.ts` | real Linear | [crash](evidence/runs/20261204T092319Z-linear-crash-recovery/verifier.txt) |
+| Same turns without Rewind | `apps/plain-ops` | real Linear | [undo twin](evidence/runs/20261204T092319Z-linear-twin-undo/verifier.txt) · [crash twin](evidence/runs/20261204T092319Z-linear-twin-crash/verifier.txt) |
+| Real models (gpt-5-mini, Claude Sonnet 5.5) | `scripts/evidence.ts` | real Linear | [Claude undo](evidence/runs/20261208T102952Z-linear-model-undo/README.md) · [Claude crash](evidence/runs/20261208T104023Z-linear-model-crash/README.md) |
+| One approval policy (fail closed, can deny) | `src/policy.ts` | tests, evals | [suite](evidence/runs/20261204T092237Z-suite) |
+| Everyday records (calendar, inbox, sheet, files, notes) | `extension/lib/records.ts` | simulator, real model | [life trial 3](evidence/runs/20261205T-life-model-trial3) |
+| GitHub, Google, Notion, Vercel, your own SQL tables | `extension/lib/github.ts` and siblings | live accounts | [GitHub hosted](evidence/runs/20261205T-github-hosted-trial4) |
+| eve OpenAPI and MCP connections | `extension/lib/connections.ts`, `mcp-connections.ts` | live GitHub | [OpenAPI](evidence/runs/20261208T-openapi-github-hosted-trial2) · [MCP](evidence/runs/20261208T-mcp-connection-github-hosted-trial2) |
+| Risk review with Jev | `extension/lib/review.ts` | live Jev | [held-out](evidence/runs/20261208T-jev-review-heldout-trial1) |
+| OpenTelemetry spans / Vercel Agent Runs | `extension/lib/trace.ts` | local collector | [trial 3](evidence/runs/20261208T-trace-trial3) |
+| Daily undo window | `extension/lib/window.ts` | stand-in Slack | [trial 1](evidence/runs/20261208T-undo-window-trial1/README.md) |
+| Undo notices (Slack + email, once) | `extension/lib/notify.ts` | stand-in Slack, email simulator | [trial 2](evidence/runs/20261208T-undo-notice-trial2/README.md) |
+| Undo preferences (eve memory, enforced) | `src/preferences.ts` | stand-in Slack | [trial 3](evidence/runs/20261208T-undo-preferences-trial3/README.md) |
+| Subagents and remote agents | `extension/lib/lineage.ts` | local servers | [subagent](evidence/runs/20261208T-subagent-undo-trial1/README.md) · [remote](evidence/runs/20261208T-remote-agent-undo-trial1/README.md) |
+| Preview ("show me first") | `extension/lib/plan.ts` | tests | - |
+| Channels: web, Slack, Linear Agent Sessions, GitHub, MCP | `apps/sprint-ops/agent/channels/` | live (web, Slack, MCP); stand-ins (Linear, GitHub) | [Slack](evidence/runs/20261205T-slack-hosted) · [Linear](evidence/runs/20261208T-linear-session-trial1/README.md) · [GitHub](evidence/runs/20261208T-github-channel-trial1/README.md) · [MCP](evidence/runs/20261208T-mcp-hosted-trial1) |
+
+Paths under `extension/` and `src/` are in `packages/eve-rewind/`.
+
+---
+
 ## Why
 
 eve is durable: a session survives restarts, and steps checkpoint. But its own docs say what durability
@@ -74,21 +114,25 @@ Related: [vercel/eve#5841](https://github.com/vercel/eve/issues/5841),
 ## How it works
 
 ```
- person ── Slack / web chat / HTTP ──► eve agent ── approval: rewindPolicy() ──┐
-                                           │                                   │ reads: pass
-                                           │                                   │ reversible: pass up to N per turn
-                                           ▼                                   │ irreversible, unknown: ask a person
-                                  rewind extension (mounted as rewind__*)  ◄───┘
-                                   tools/  linear_* writes, send_email, history, undo (workflow tool)
-                                   hooks/  audit: records every call, flags unknown tools
-                                   subagents/  explainer: summarises changes for a person (optional)
-                                   instructions/  recovery report before each turn
-                                   channels/  /eve/v1/rewind timeline
-                                           │
-                     ┌─────────────────────┼─────────────────────┐
-                     ▼                     ▼                     ▼
-              Postgres journal       Linear (SDK)          Resend (email)
+ person ── web /demo · Slack · Linear · GitHub · MCP · HTTP ──► eve agent (apps/sprint-ops)
+                                                                   │
+              approval: rewindPolicy() on every call ◄─────────────┤  reads pass · undoable writes pass up to N
+              (undo preferences: deny / ask)                       │  irreversible, unknown: a person · never touch: denied
+                                                                   ▼
+          rewind extension (mounted as rewind__*, also inside subagents)
+            tools/      Linear, records, email, history, undo (workflow), preview
+            hooks/      audit every call · record which agent opened which session
+            schedules/  expire previews · retry undo notices
+            subagents/  explainer          channels/  /eve/v1/rewind timeline
+                                                                   │
+        ┌──────────────────────┬───────────────────────┬──────────┴──────────┬───────────────────┐
+        ▼                      ▼                       ▼                     ▼                   ▼
+  Postgres journal     Linear · GitHub · Google   eve OpenAPI / MCP      outbox → Slack,     OpenTelemetry
+  (+ preferences,      · Notion · Vercel · SQL    connections            email (Resend)      → Agent Runs
+   lineage, outbox)
 ```
+
+### Every write
 
 **Every write** (`extension/lib/write.ts`):
 
@@ -99,21 +143,29 @@ Related: [vercel/eve#5841](https://github.com/vercel/eve/issues/5841),
    (for example, an automation changed it in between). If Linear rejects the call (say, two labels from
    one exclusive group), the error goes back to the model and the row is `not_applied`.
 
+### Undo
+
 **Undo** (`extension/lib/undo.ts`, run by the `undo` workflow tool) walks entries newest first. For each
 field it compares the live value with what the agent wrote. It restores only what is still the agent's.
 On a difference it stops and asks the person (keep their edit, overwrite, or stop). Every undo is itself
 journalled, so an interrupted undo recovers like any write.
+
+### Recovery
 
 **Recovery** (`extension/lib/recover.ts`): an `intent` row from a dead process means "attempted, outcome
 unknown". Rewind reads the live system: landed → `verified`, did not land → `not_applied`, can't tell →
 `unknown` and says so. The result reaches the model two ways: a recovery report before the next model
 call, and the tool's own answer if the model repeats the call.
 
+### Explainer
+
 **Explainer** (`extension/subagents/explainer/`, optional): with `explainer: { model }` in the mount,
 the agent gets `rewind__explainer`, a read-only subagent. Its one tool returns journal entries, each
 re-checked against the live workspace (still as the agent left it, changed since, back to before,
 gone); its model turns those facts into a short summary such as "6 changes, 4 can be undone, 2 were
 edited by someone since".
+
+### Everyday records
 
 **Everyday records** (`extension/lib/records.ts`, `life.ts`): the same guarantees for any system whose
 changes can be read back as named fields. An adapter reads, writes, creates and removes one kind of
@@ -124,12 +176,16 @@ With `life: { simulator: true }` in the mount, the agent gets `find_records`, `g
 drafts), budget sheet, files and notes, kept in Postgres with made-up data. Real Google and Notion
 adapters plug into the same interface; they are not in this release yet.
 
+### Vercel
+
 **Vercel** (`extension/lib/vercel.ts`): with `vercel: { token, projectId, teamId }` the same tools
 reach one Vercel project: `vercel/env` (plain environment variables: change value or targets, add one;
 undo puts it back or deletes it) and `vercel/project` (build settings such as install command and
 Node version). Encrypted and sensitive variables are listed without a value and refused, so no secret
 lands in the journal. `test/vercel-live.test.ts` runs these against a real sandbox project when
 `REWIND_VERCEL_TOKEN` and `REWIND_VERCEL_PROJECT` are set (4 of 4 passed on 2026-12-05).
+
+### GitHub
 
 **GitHub** (`extension/lib/github.ts`): with `github: { token, owner, repo }` the agent reaches one
 repository: `github/issue` (title, body, state, labels, assignees; delete closes, undo reopens; a
@@ -139,6 +195,8 @@ passed 2 of 2 on a scratch repository on 2026-12-05, through a proxy that suppli
 credentials; file edits passed on the deployed agent on 2026-12-05 (trial 4; trials 1–3 were refused by
 GitHub because the token had no repository permissions, see evidence/runs).
 
+### Google
+
 **Google** (`extension/lib/google.ts`): with `google: { clientId, clientSecret, refreshToken, spreadsheetId }`
 the same tools reach a Google account: `google_calendar/event`, `gmail/thread`, `gmail/draft`,
 `sheets/range` and `drive/file`, with the stand-in's field names. Rewind never emails attendees and
@@ -147,10 +205,14 @@ cells the agent filled in. `test/google-live.test.ts` creates its own events, me
 spreadsheet and files, changes and undoes each, and trashes them after: 4 of 4 passed on
 2026-12-05. The hosted demo does not connect a Google account.
 
+### Notion
+
 **Notion** (`extension/lib/notion.ts`): with `notion: { token, databaseId }`, `notion/page` for the
 pages of one database (title, status, tags, due; delete archives, undo restores).
 `test/notion-live.test.ts`: 2 of 2 passed on a real workspace on 2026-12-05. The hosted demo is
 connected to one demo database.
+
+### Your own tables
 
 **Your own tables** (`extension/lib/sql-rows.ts`): with `sql: { tables: [{ name, key, writable }] }`
 the agent can update, insert and delete rows of those tables (Neon or any Postgres). Table and
@@ -187,6 +249,8 @@ hosted MCP server limited to its issue tools (`lib/github-mcp.ts`). `scripts/con
 drives the deployed agent through each: create an issue, rename and close it, "undo that", then undo
 the create, checking GitHub after each step. See [Evals and evidence](#evals-and-evidence) for the runs.
 
+### Risk review with Jev
+
 **Risk review with Jev** (`extension/lib/review.ts`): with `rewindPolicy({ review: true })`, a
 decision model reviews the writes Rewind can undo, through eve's `decide` (by default TypeSafe AI's
 Jev on Vercel AI Gateway). The fixed classes still bound what it may do:
@@ -202,6 +266,8 @@ Jev on Vercel AI Gateway). The fixed classes still bound what it may do:
 Jev sees the tool name, its input (shortened), Rewind's class and what undo would do, and the
 turn's write count. Each verdict is stored and shown on the timeline next to the change
 ("Jev: clear 92% (past the turn's limit)"). In the demo agent, `REWIND_REVIEW=jev` turns it on.
+
+### Traces: Vercel Agent Runs and OpenTelemetry
 
 **Traces: Vercel Agent Runs and OpenTelemetry** (`extension/lib/trace.ts`): every journal row
 and every undo is a span in the agent's own trace, so the Agent Runs view (eve's default
@@ -224,6 +290,8 @@ turn's `execute_tool rewind__undo` span. Checked locally by `scripts/trace-run.t
 destination ([trial 3](evidence/runs/20261208T-trace-trial3/README.md), 6 of 6; trials 1 and 2,
 which failed, are kept beside it).
 
+### Undo window
+
 **Undo window** (`extension/lib/window.ts`, eve schedules): once a day, the demo agent posts to a
 Slack channel what it changed in the last 24 hours that can still be undone, numbered, and a reply
 in the thread ("undo 2") puts that change back through Rewind, with the usual conflict check
@@ -234,6 +302,8 @@ so expiring it is safe. Any agent can build its own digest from `undoWindow` and
 `@demilade/eve-rewind/window`. Checked end to end with the stand-in Slack server
 ([trial 1](evidence/runs/20261208T-undo-window-trial1/README.md), 7 of 7).
 
+### Linear Agent Sessions
+
 **Linear Agent Sessions** (`apps/sprint-ops/agent/channels/linear.ts`, eve's Linear channel):
 delegate an issue to the agent in Linear, or mention it. Its steps show in the issue as Linear's
 own Agent Activities (each tool call an `action`, the answer a `response`, approvals an
@@ -243,6 +313,8 @@ the changes back. Needs a Linear OAuth app of your own (`LINEAR_AGENT_ACCESS_TOK
 stand-in Linear API with signed webhooks ([trial 1](evidence/runs/20261208T-linear-session-trial1/README.md),
 12 of 12), not yet in a real workspace.
 
+### GitHub comments
+
 **GitHub comments** (`apps/sprint-ops/agent/channels/github.ts`, eve's GitHub channel): write
 "@rewind-agent …" in an issue or pull request comment and the agent answers in that thread; a later
 "@rewind-agent undo" puts its changes back. Approvals are asked as a comment and answered with a
@@ -250,6 +322,8 @@ reply. Needs a GitHub App of your own (`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`
 `GITHUB_WEBHOOK_SECRET`), separate from Rewind's own key for the scratch repository. Checked
 against a stand-in GitHub API with signed webhooks
 ([trial 1](evidence/runs/20261208T-github-channel-trial1/README.md), 11 of 11), not with a real App.
+
+### Undo notices
 
 **Undo notices** (`extension/lib/notify.ts`, eve's durable cross-channel notification pattern):
 after an undo, the people who should know get one Slack message and/or one email saying what was put
@@ -262,6 +336,8 @@ with `notify` in the extension config (the demo: `REWIND_NOTIFY_SLACK_CHANNEL`,
 ([trial 2](evidence/runs/20261208T-undo-notice-trial2/README.md), sending at once;
 [trial 1](evidence/runs/20261208T-undo-notice-trial1/README.md), schedule only).
 
+### Undo preferences
+
 **Undo preferences** (`@demilade/eve-rewind/preferences`, an eve memory provider): a person says
 once "never touch ENG-1" or "always ask me before changing priority", and it holds in every later
 conversation. The agent declares the memory slot (`apps/sprint-ops/agent/memory/undo-preferences.ts`,
@@ -273,6 +349,8 @@ alone denied ([trial 3](evidence/runs/20261208T-undo-preferences-trial3/README.m
 [trial 1](evidence/runs/20261208T-undo-preferences-trial1/README.md) found a matching bug, fixed
 since).
 
+### Subagents and remote agents
+
 **Subagents and remote agents** (`extension/lib/lineage.ts`): a subagent runs in its own eve
 session, so its writes are journalled there. Rewind's hook records each session eve opens
 (`child.opened`) under its parent, with the agent's name, so one call undoes everything one agent
@@ -283,14 +361,20 @@ subagent ([trial 1](evidence/runs/20261208T-subagent-undo-trial1/README.md), 12 
 second server as a remote agent ([trial 1](evidence/runs/20261208T-remote-agent-undo-trial1/README.md),
 12 of 12): the other agent's changes came back, the parent's own stayed.
 
+### Preview
+
 **Preview** (`extension/lib/plan.ts`): "show me before you do it". `preview_start` turns preview on for
 the conversation; record changes are then journalled as `planned` and nothing external changes.
 `preview_apply` shows the whole plan as one card (Apply all / Discard). Applying re-reads each record
 first and skips any that someone edited after the plan was made. Changes Rewind cannot plan (Linear,
 email) are refused while preview is on.
 
+### Undo after step N
+
 **Undo after step N**: `undo` with scope `after` and an entry id from `history` undoes every change in
 the conversation after that step (and the step itself with `inclusive`), newest first.
+
+### Classes
 
 **Classes** (`extension/lib/classify.ts`):
 
@@ -407,6 +491,12 @@ conversations. `node scripts/mcp-run.ts` checks this end to end (`SMOKE_URL=...`
 ---
 
 ## Evals and evidence
+
+**Before submitting** (2026-12-11): `scripts/smoke-live.ts` ran 20 checks against the production
+deployment: pages and logins, webhook signatures, then a real conversation: a read, a write to Linear
+(read back from Linear's own API), "Undo that.", and an email held for approval and denied.
+[Trial 2: 20 of 20](evidence/runs/20261211T-smoke-live-trial2/README.md) ([trial 1](evidence/runs/20261211T-smoke-live-trial1/README.md)
+had a bug in the test itself, explained there).
 
 Everything below was produced by `pnpm evidence` (`scripts/evidence.ts`) on 2026-12-04 and is saved
 under [`evidence/runs/`](evidence/runs). Re-check it:
