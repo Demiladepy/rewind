@@ -67,7 +67,7 @@ const CORE: Feature[] = [
 ];
 
 const EXTENDED: Feature[] = [
-  { name: "Everyday records", what: "Calendar, inbox, budget sheet, files and notes: create, update and delete through one adapter interface, deletes go to a trash so they can come back.", code: "packages/eve-rewind/extension/lib/records.ts", evidence: [["model trial 3", "20261205T-life-model-trial3"]], where: "Simulator" },
+  { name: "Life admin (everyday records)", what: "Calendar, inbox, budget sheet, files and notes through one adapter interface. \"Show me first\" plans every change on one card; Apply makes them; Undo puts them all back. Deletes go to a trash. In the demo as the Life admin tab.", code: "packages/eve-rewind/extension/lib/records.ts", evidence: [["model trial 3", "20261205T-life-model-trial3"]], where: "Simulator, live demo" },
   { name: "GitHub, Google, Notion, Vercel, SQL", what: "Adapters for a scratch GitHub repo, Google Calendar/Gmail/Sheets/Drive, a Notion database, Vercel env vars and project settings, and your own Postgres tables.", code: "packages/eve-rewind/extension/lib/github.ts", evidence: [["GitHub hosted", "20261205T-github-hosted-trial4"]], where: "Live accounts (see README)" },
   { name: "eve connections (OpenAPI, MCP)", what: "Writes through eve's OpenAPI and MCP connections are journalled just before eve sends them, so they can be undone too.", code: "packages/eve-rewind/extension/lib/connections.ts", evidence: [["OpenAPI hosted", "20261208T-openapi-github-hosted-trial2"], ["MCP hosted", "20261208T-mcp-connection-github-hosted-trial2"]], where: "Live GitHub" },
   { name: "Risk review with Jev", what: "A decision model reviews undoable writes past the limit and writes that notify people; caution goes to a person. Irreversible calls are never auto-cleared.", code: "packages/eve-rewind/extension/lib/review.ts", evidence: [["held-out set", "20261208T-jev-review-heldout-trial1"]], where: "Live (Jev)" },
@@ -159,7 +159,7 @@ export const DOCS_HTML = `<!doctype html>
 <body>
 <nav><div class="in">
   <b>Rewind</b>
-  <a href="#how">How it works</a><a href="#core">Guarantees</a><a href="#more">Features</a><a href="#channels">Channels</a><a href="#eve">eve</a><a href="#evidence">Evidence</a><a href="#install">Install</a><a href="#limits">Limits</a>
+  <a href="#try">Try it</a><a href="#how">How it works</a><a href="#core">Guarantees</a><a href="#more">Features</a><a href="#channels">Channels</a><a href="#eve">eve</a><a href="#evidence">Evidence</a><a href="#install">Install</a><a href="#status">Status</a><a href="#limits">Limits</a>
   <a href="${REPO}">GitHub</a>
 </div></nav>
 <main>
@@ -174,6 +174,16 @@ export const DOCS_HTML = `<!doctype html>
     </div>
     <p style="font-size:13px;margin-top:16px">A community project for the eve Builder Challenge. Not made, endorsed or supported by Vercel or the eve team. The demo and timeline ask for the login given in the submission.</p>
   </div>
+
+  <section id="try">
+    <h2>Try it</h2>
+    <p class="lead">The demo is the deployed agent: a chat on the left, Rewind's journal on the right. Two scenarios, one agent.</p>
+    <div class="grid">
+      <article class="card"><h3>Sprint board · real Linear</h3><p>"Cancel every stale issue and leave a one-line comment on each saying why." Status changes run; comments are held for a review, then a person. Press <b>↺ Undo</b>: statuses come back exactly, comments are deleted.</p><p class="meta"><a href="/demo">Open the demo</a> · video: <a href="${blob("docs/video-voiceover.md")}">script</a></p></article>
+      <article class="card"><h3>Life admin · calendar &amp; inbox</h3><p>"Show me first: move my dentist to Thursday, archive the two newsletters, draft a reply to Ada." One plan card, <b>Apply all</b>, then <b>↺ Undo</b>: the dentist moves back, the newsletters return, the draft is deleted.</p><p class="meta"><a href="/demo">Open the demo</a> (Life admin tab) · video: <a href="${blob("docs/video-life-admin.md")}">script</a></p></article>
+      <article class="card"><h3>From your own agent</h3><p>Add Rewind to any eve agent from its registry (below), or talk to this one from Slack, Linear, GitHub comments or an MCP client such as Claude Code.</p><p class="meta"><a href="#install">Install</a> · <a href="#channels">Channels</a></p></article>
+    </div>
+  </section>
 
   <section id="how">
     <h2>How it works</h2>
@@ -230,12 +240,18 @@ export const DOCS_HTML = `<!doctype html>
       <tr><td><code>pnpm test</code></td><td>Unit and integration tests of the engine, policy, adapters, notices, preferences and lineage.</td></tr>
       <tr><td><code>pnpm eval</code></td><td>eve evals of the agent in a harness: journalling, approvals, bulk undo, conflicts, scopes, blast radius, fail-closed tools.</td></tr>
       <tr><td><code>pnpm reverify</code></td><td>Re-derives the claims of the real-Linear and simulator runs from the saved files.</td></tr>
-      <tr><td><code>scripts/smoke-live.ts</code></td><td>20 checks against the deployed agent: pages, auth, webhook signatures, a write, its undo and the journal.</td></tr>
+      <tr><td><code>scripts/smoke-live.ts</code></td><td>20 checks against the deployed agent: pages, auth, webhook signatures, a write to real Linear read back from Linear's API, its undo, an email held for approval. <a href="${run("20261211T-smoke-live-trial2")}">20 of 20 on 2026-12-11</a>.</td></tr>
+      <tr><td>Registry install</td><td>A new <code>eve init</code> project (eve 1.11.0) installs Rewind with <code>eve add</code>, builds, and undoes a write with a real model. <a href="${run("20261211T-registry-install-trial1")}">Trial 1</a>.</td></tr>
     </table>
   </section>
 
   <section id="install">
     <h2>Install</h2>
+    <p class="lead">From Rewind's eve registry, served by this deployment. It installs the mount file and the package (0.1.0, served here too: it is not on npm).</p>
+<pre>eve registry add @rewind=https://rewind-sprint-ops.vercel.app/r/{name}.json
+eve add @rewind/rewind</pre>
+    <p>Then add <code>approval: rewindPolicy()</code> to <code>defineAgent</code> in <code>agent/agent.ts</code> (from <code>@demilade/eve-rewind/policy</code>) and set <code>REWIND_DATABASE_URL</code> to a Postgres database. Without <code>LINEAR_API_KEY</code>, a Linear simulator is used, so it runs with no Linear account. The catalog: <a href="/r/registry.json"><code>/r/registry.json</code></a> · the item: <a href="/r/rewind.json"><code>/r/rewind.json</code></a>.</p>
+    <p>By hand, the same two files:</p>
 <pre>// agent/extensions/rewind.ts
 import rewind from "@demilade/eve-rewind";
 export default rewind({ journal: { databaseUrl: process.env.REWIND_DATABASE_URL! }, linear: { apiKey: process.env.LINEAR_API_KEY! } });
@@ -244,7 +260,22 @@ export default rewind({ journal: { databaseUrl: process.env.REWIND_DATABASE_URL!
 import { defineAgent } from "eve";
 import { rewindPolicy } from "@demilade/eve-rewind/policy";
 export default defineAgent({ model: "anthropic/claude-sonnet-5.5", approval: rewindPolicy() });</pre>
-    <p>Run it locally with no Linear account: the simulator is seeded from <code>fixtures/sprint.json</code>. See the <a href="${blob("README.md")}#install">README</a> and <a href="${blob("docs/deploy.md")}">deploy guide</a>.</p>
+    <p>Rewind is not in eve's official registry: that takes an issue and a maintainer's agreement first. See the <a href="${blob("README.md")}#install">README</a> and the <a href="${blob("docs/deploy.md")}">deploy guide</a>.</p>
+  </section>
+
+  <section id="status">
+    <h2>Project status</h2>
+    <table>
+      <tr><th>Part</th><th>State</th></tr>
+      <tr><td>Journal, undo, conflicts, crash recovery, policy</td><td>Built; checked on real Linear, with scripted and real models</td></tr>
+      <tr><td>Linear, records (life admin), GitHub, Google, Notion, Vercel, SQL adapters</td><td>Built; Linear and GitHub live, records on the simulator, Google, Notion and Vercel with live tests</td></tr>
+      <tr><td>eve connections (OpenAPI, MCP), Jev review, traces</td><td>Built and checked</td></tr>
+      <tr><td>Undo window, notices, preferences (memory), subagents and remote agents</td><td>Built; checked against stand-ins and local servers</td></tr>
+      <tr><td>Channels: web, Slack, MCP</td><td>Live on the deployment</td></tr>
+      <tr><td>Channels: Linear Agent Sessions, GitHub comments</td><td>Configured on the deployment; checked against stand-ins with signed webhooks</td></tr>
+      <tr><td>Registry</td><td>Hosted here; installs into a new eve project</td></tr>
+      <tr><td>Microsoft Teams, Vercel Board, npm, eve's official registry</td><td>Not done</td></tr>
+    </table>
   </section>
 
   <section id="limits">

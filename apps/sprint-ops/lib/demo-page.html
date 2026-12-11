@@ -238,9 +238,10 @@
   for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => { scenario = b.dataset.scenario; sessionStorage.setItem("rewind-demo-scenario", scenario); renderScenario(); };
 
   function showTimeline() {
-    const q = sessionId ? "?session=" + encodeURIComponent(sessionId) : "";
-    $("timeline").src = "/eve/v1/rewind" + (q ? q + "&embed=1" : "?embed=1");
-    $("tl-open").href = "/eve/v1/rewind" + q;
+    // Before the first message, a session no change belongs to: the journal starts empty.
+    const id = sessionId || "not-started";
+    $("timeline").src = "/eve/v1/rewind?session=" + encodeURIComponent(id) + "&embed=1";
+    $("tl-open").href = "/eve/v1/rewind" + (sessionId ? "?session=" + encodeURIComponent(sessionId) : "");
   }
 
   async function api(path, body) {
@@ -464,7 +465,8 @@
   $("new").onclick = () => { sessionStorage.removeItem("rewind-demo-session"); location.reload(); };
 
   renderScenario();
-  if (sessionId) { showTimeline(); follow(); setBusy(false); }
+  showTimeline();
+  if (sessionId) { follow(); setBusy(false); }
 })();
 </script>
 </body>
