@@ -10,7 +10,7 @@ export const REGISTRY = {
       "title": "Rewind",
       "description": "Journal every write an eve agent makes, undo it exactly, keep people's later edits, and never repeat a write after a crash.",
       "dependencies": [
-        "@demilade/eve-rewind@https://raw.githubusercontent.com/Demiladepy/rewind/main/registry/demilade-eve-rewind-0.1.0.tgz"
+        "@demilade/eve-rewind@https://rewind-sprint-ops.vercel.app/r/demilade-eve-rewind-0.1.0.tgz"
       ],
       "envVars": {
         "REWIND_DATABASE_URL": "",
@@ -41,7 +41,7 @@ export const REGISTRY_ITEMS: Record<string, unknown> = {
     "title": "Rewind",
     "description": "Journal every write an eve agent makes, undo it exactly, keep people's later edits, and never repeat a write after a crash.",
     "dependencies": [
-      "@demilade/eve-rewind@https://raw.githubusercontent.com/Demiladepy/rewind/main/registry/demilade-eve-rewind-0.1.0.tgz"
+      "@demilade/eve-rewind@https://rewind-sprint-ops.vercel.app/r/demilade-eve-rewind-0.1.0.tgz"
     ],
     "envVars": {
       "REWIND_DATABASE_URL": "",

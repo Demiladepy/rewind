@@ -8,14 +8,20 @@
       "type": "registry:item",
       "title": "Rewind",
       "description": "Journal every write an eve agent makes, undo it exactly, keep people's later edits, and never repeat a write after a crash.",
-      "dependencies": ["@demilade/eve-rewind@https://raw.githubusercontent.com/Demiladepy/rewind/main/registry/demilade-eve-rewind-0.1.0.tgz"],
+      "dependencies": [
+        "@demilade/eve-rewind@https://rewind-sprint-ops.vercel.app/r/demilade-eve-rewind-0.1.0.tgz"
+      ],
       "envVars": {
         "REWIND_DATABASE_URL": "",
         "LINEAR_API_KEY": "",
         "REWIND_TIMELINE_CODE": ""
       },
       "docs": "Rewind is mounted at agent/extensions/rewind.ts. Add approval: rewindPolicy() (from @demilade/eve-rewind/policy) to defineAgent in agent/agent.ts, set REWIND_DATABASE_URL to a Postgres database, and build with it set. Without LINEAR_API_KEY a Linear simulator is used. Docs: https://rewind-sprint-ops.vercel.app/docs",
-      "categories": ["extension", "safety", "undo"],
+      "categories": [
+        "extension",
+        "safety",
+        "undo"
+      ],
       "files": [
         {
           "path": "registry/rewind/extension.ts",
